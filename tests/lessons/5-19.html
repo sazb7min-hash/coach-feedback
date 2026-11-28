@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Урок 19 · Типи алгоритмів. Лінійні алгоритми</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, fast, for 10–11 year olds; one idea per card
+   IDEA: a vertical feed of short cards, like Shorts, with a live sprite lab
+   PICTURE: simulated Windows windows (System Restore, System Protection)
+   COLOUR and TYPE: ink #14213d, sky #3aa0ff, sun #ffcf33, coral #ff6b4a, paper #fffaf0; Nunito
+   LAYOUT: full-width colour bands, content column up to 560px, sticky top bar with progress and coins */
+:root{color-scheme:light;--ink:#14213d;--sky:#3aa0ff;--sun:#ffcf33;--coral:#ff6b4a;--paper:#fffaf0;--ok:#1f9d55;--bad:#d63c3c}
+:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;scroll-padding-top:56px}
+body{margin:0;background:var(--ink);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.top{position:sticky;top:0;z-index:10;height:56px;display:flex;align-items:center;gap:12px;padding:0 max(4vw,14px);background:var(--ink);color:#fff}
+.top .t{font-weight:800;font-size:15px;white-space:nowrap}
+.prog{flex:1;height:10px;background:#ffffff26;border-radius:6px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--sun);transition:width .4s}
+.coins{background:var(--sun);color:var(--ink);font-weight:900;border-radius:20px;padding:4px 12px;white-space:nowrap}
+.coins.bump{animation:bump .4s}
+@keyframes bump{50%{transform:scale(1.25)}}
+@media(prefers-reduced-motion:reduce){.coins.bump{animation:none}.prog i{transition:none}}
+.card{min-height:calc(100svh - 56px);scroll-snap-align:start;padding:clamp(28px,5vw,56px) max(5vw,16px);display:flex;flex-direction:column;justify-content:center}
+.in{width:100%;max-width:560px;margin:0 auto}
+.c-ink{background:var(--ink);color:#fff}.c-sky{background:var(--sky);color:#fff}.c-sun{background:var(--sun)}.c-coral{background:var(--coral);color:#fff}.c-paper{background:var(--paper)}
+.kick{font-weight:800;font-size:14px;opacity:.8;margin:0 0 6px}
+h1{font-size:clamp(36px,8vw,52px);line-height:1.05;margin:0 0 12px;font-weight:900;text-wrap:balance}
+h2{font-size:clamp(28px,6vw,38px);line-height:1.08;margin:0 0 12px;font-weight:900;text-wrap:balance}
+p{margin:0 0 12px}
+.lead{font-size:19px}
+.hero{width:100%;max-width:420px;display:block;margin:10px auto 6px}
+.swipe{font-weight:800;opacity:.85;text-align:center;margin-top:8px}
+.panel{background:#fff;color:var(--ink);border-radius:20px;padding:16px;box-shadow:0 6px 0 #0000001f}
+.btn{font:inherit;font-weight:800;min-height:48px;padding:10px 18px;border-radius:14px;border:3px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn:focus-visible,.opt:focus-visible,.tile:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.btn.y{background:var(--sun)}.btn.g{background:#c9f2d9}.btn.r{background:#ffd5cc}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.stmt{font-size:21px;font-weight:800;min-height:96px;display:flex;align-items:center;justify-content:center;text-align:center;margin-bottom:12px}
+.fb{font-weight:700;min-height:26px;margin-top:10px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.dots{display:flex;gap:5px;justify-content:center;margin-bottom:10px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#14213d26}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:var(--bad)}.dots i.now{background:var(--ink)}
+.check{display:flex;gap:12px;align-items:flex-start;font-weight:800;cursor:pointer;margin-top:14px}
+.check input{width:26px;height:26px;flex:none;accent-color:var(--ok);margin:0}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.tile{font:inherit;background:#fff;border:3px solid transparent;border-radius:16px;padding:8px 6px;cursor:pointer;text-align:center;font-weight:800;color:var(--ink)}
+.tile svg{width:100%;height:70px;display:block}
+.tile.on{border-color:var(--ink)}
+.tile.seen::after{content:" ✓";color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td{padding:7px 4px;border-bottom:1px solid #14213d1a}
+td:first-child{color:#14213db0;width:42%}
+td:last-child{font-weight:800}
+.q{margin-bottom:14px}
+.q .qt{font-weight:800;font-size:18px;margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:16px;min-height:46px;padding:9px 12px;margin-bottom:7px;border-radius:12px;border:2px solid #14213d33;background:#fff;color:var(--ink);cursor:pointer}
+.opt.ok{background:#c9f2d9;border-color:var(--ok)}.opt.bad{background:#ffd5cc;border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.qx{font-size:15px;font-weight:700;margin-top:2px}
+.props{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.prop{background:#fff;color:var(--ink);border-radius:14px;padding:10px 12px}
+.prop b{display:block;font-size:13px;color:#14213da8;font-weight:800}
+.prop span{font-weight:900;font-size:19px}
+.stage{width:100%;aspect-ratio:4/3;background:#fff;border-radius:16px;display:block;touch-action:none;border:3px solid var(--ink)}
+.ctl{display:grid;gap:10px;margin-top:12px}
+.ctl label{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;align-items:center;gap:8px;font-weight:800;font-size:15px}
+.ctl output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--coral);height:28px}
+input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid #14213d55;width:100%}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg .btn{min-height:40px;padding:6px 10px;font-size:14px;box-shadow:0 3px 0 var(--ink)}
+.seg .btn.on{background:var(--sun)}
+.miss{list-style:none;padding:0;margin:12px 0 0}
+.miss li{padding:7px 0 7px 32px;position:relative;font-weight:700;border-bottom:1px solid #ffffff22}
+.miss li::before{content:"○";position:absolute;left:4px;font-weight:900}
+.miss li.done{opacity:.75;text-decoration:line-through}
+.miss li.done::before{content:"✓";color:var(--sun)}
+.c-paper .miss li{border-color:#14213d1a}.c-paper .miss li.done::before{color:var(--ok)}
+.pane{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px}
+.sp{flex:none;font:inherit;font-weight:800;font-size:13px;width:78px;padding:6px;border-radius:12px;border:3px solid #14213d33;background:#fff;cursor:pointer;color:var(--ink)}
+.sp svg{width:100%;height:44px;display:block}
+.sp.on{border-color:var(--coral)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.acts .btn{min-height:44px;padding:8px 12px;font-size:15px}
+.lib{display:none;gap:8px;flex-wrap:wrap;margin-top:8px}
+.lib.open{display:flex}
+.note{font-size:14px;opacity:.8;margin-top:10px}
+.note a{color:inherit;font-weight:800}
+.big{font-size:clamp(56px,14vw,88px);font-weight:900;line-height:1;margin:6px 0}
+.hw{background:#fff;color:var(--ink);border-radius:18px;padding:14px 16px;margin:10px 0;font-weight:800}
+.hw small{display:block;font-weight:700;color:#14213da8}
+ul.sum{padding-left:1.2em;margin:0 0 12px}
+ul.sum li{margin-bottom:4px}
+#toast{pointer-events:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--sun);color:var(--ink);font-weight:900;padding:10px 18px;border-radius:24px;box-shadow:0 6px 18px #0005;display:none;z-index:20;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.window{width:100%;display:block;margin:6px 0 14px}
+@media(max-width:600px){body{font-size:16px}.top .t{display:none}.ctl label{grid-template-columns:6.6em minmax(0,1fr) 3em;font-size:14px}.stmt{font-size:19px}}
+</style>
+<style>
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fb .ok{color:var(--ok)}.fb .bad{color:var(--bad)}
+.tiles4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tiles4.one{grid-template-columns:1fr}
+.tiles4 .tile{border:3px solid #14213d33;min-height:52px;text-align:left;padding:10px 12px}
+.tile:disabled{opacity:.45;cursor:default}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:36px;margin-bottom:10px;font-weight:800;font-size:14px}
+.chain.col{flex-direction:column;align-items:stretch}
+.chain span{background:var(--sun);border-radius:10px;padding:6px 10px}
+.chain .muted{background:none;opacity:.6}
+.pBtn{font:inherit;font-weight:900;min-width:46px;min-height:46px;border-radius:12px;border:2px solid #ffffff55;background:#ffffff1a;color:#fff;cursor:pointer;padding:4px 10px}
+.pBtn.sm{min-height:34px;min-width:0;font-size:13px;padding:4px 10px}
+.tools td{color:#fff;border-color:#ffffff22}.tools td:first-child{color:#ffffffb8}.tools td:last-child{color:var(--sun);font-family:Consolas,"Courier New",monospace}
+.term{margin-top:14px;border-radius:14px;overflow:hidden;border:3px solid #ffffff33;background:#0c0c0c}
+.termBar{background:#2b2b2b;color:#fff;font-size:13px;font-weight:800;padding:6px 12px}
+.termBody{font:14px/1.45 Consolas,"Courier New",monospace;color:#e8e8e8;padding:10px 12px;min-height:110px;max-height:230px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.termIn{display:flex;gap:6px;align-items:center;padding:8px 10px;border-top:1px solid #ffffff22;font:14px Consolas,"Courier New",monospace;color:#e8e8e8}
+.termIn input{flex:1;background:#1b1b1b;color:#fff;border:1px solid #ffffff44;border-radius:8px;padding:8px;font:inherit}
+.win{background:#fff;border:3px solid var(--ink);border-radius:16px;overflow:hidden;color:var(--ink)}
+.winBar{background:#e9eef7;font-weight:900;font-size:14px;padding:8px 12px;border-bottom:2px solid #14213d22}
+.dm{padding:8px 6px;font-size:15px}
+.dmRow{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;background:none;border:0;border-radius:8px;padding:7px 8px;cursor:pointer;color:var(--ink);min-height:40px}
+.dmRow:hover,.dmRow.sel{background:#dbe7ff}
+.dmRow.dev{padding-left:34px}
+.dmIc{flex:none;width:24px;height:20px;border-radius:4px;background:#9aa6bf;position:relative}
+.dmRow.dev .dmIc{background:#3a7bd5}
+.dmIc .bad{position:absolute;right:-8px;bottom:-6px;font-size:14px;line-height:1}
+.dmMenu{margin:2px 8px 8px 34px;background:#fff;border:2px solid #14213d33;border-radius:10px;box-shadow:0 6px 16px #0002;overflow:hidden}
+.dmMenu button{display:block;width:100%;text-align:left;font:inherit;font-size:15px;background:none;border:0;padding:9px 12px;cursor:pointer;color:var(--ink)}
+.dmMenu button:hover{background:#eef3ff}
+.dmMenu .info{padding:9px 12px;font-size:14px;background:#f6f8fc}
+.miss.dark li{border-color:#14213d1a}.miss.dark li.done::before{color:var(--ok)}
+.tm{padding:12px}
+.frozen{background:#0e1630;color:#fff;border-radius:12px;padding:16px;text-align:center}
+.spin{display:inline-block;width:40px;height:40px;border:5px solid #ffffff33;border-top-color:var(--sun);border-radius:50%;animation:sp 1s linear infinite;margin:6px 0}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.cad{display:grid;gap:6px;margin-top:10px}
+.cad button{font:inherit;font-weight:800;border:2px solid #14213d33;background:#f6f8fc;border-radius:10px;padding:10px;cursor:pointer;color:var(--ink)}
+.proc{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.proc th{text-align:left;font-size:12px;color:#14213da8;padding:6px 4px;border-bottom:2px solid #14213d22}
+.proc td{padding:8px 4px;border-bottom:1px solid #14213d14;width:auto;color:var(--ink);font-weight:700}
+.proc td:first-child{width:auto;color:var(--ink)}
+.proc tr{cursor:pointer}.proc tr.sel td{background:#dbe7ff}
+.proc .hot{color:var(--bad);font-weight:900}
+.pj{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:10px 0}
+.pjScr{background:#0e1630;border:3px solid #ffffff33;border-radius:14px;padding:8px}
+.pjLbl{font-weight:800;font-size:13px;margin-bottom:6px}
+.pjView{aspect-ratio:16/10;border-radius:8px;background:#000;display:grid;place-items:center;text-align:center;font-weight:800;font-size:14px;color:#ffffff99;padding:6px;overflow:hidden}
+.pjView.on{background:linear-gradient(135deg,#3aa0ff,#7b3fe4);color:#fff}
+.pjView.desk{background:linear-gradient(135deg,#1f9d55,#3aa0ff);color:#fff}
+.pjCtl{display:grid;gap:10px}
+.pjCtl b{display:block;font-size:14px;margin-bottom:4px}
+.chips2{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chips2 button{font:inherit;font-weight:800;font-size:15px;border:3px solid #14213d33;background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;color:var(--ink)}
+.chips2 button.on{background:var(--sun);border-color:var(--ink)}
+.stepIn{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.stepIn b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:14px}
+.taskDone{background:#c9f2d9;border-radius:12px;padding:10px 12px;font-weight:700}
+@media(max-width:600px){.pj{grid-template-columns:1fr 1fr;gap:6px}.pjView{font-size:12px}}
+.cats.many{grid-template-columns:repeat(2,minmax(0,1fr))}.cats.many .btn{font-size:14px;padding:8px 6px;min-height:46px}
+.story{background:#ffffff26;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-weight:700}
+.winBar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wx{font:inherit;font-weight:900;border:0;background:none;cursor:pointer;font-size:16px;color:var(--ink);padding:0 4px}
+.desk{position:relative;height:280px;background:linear-gradient(135deg,#1e6fd9,#5aa9ff);display:flex;gap:14px;padding:14px;align-items:flex-start}
+.deskIc{color:#fff;font-size:30px;text-align:center;width:70px}.deskIc small{display:block;font-size:12px;font-weight:800}
+.taskbar{position:absolute;left:0;right:0;bottom:0;height:46px;background:#14213dee;display:flex;align-items:center;justify-content:space-between;padding:0 8px;color:#fff;font-size:13px;font-weight:800}
+.startBtn{font:inherit;font-weight:900;background:#3aa0ff;color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+.start{position:absolute;left:8px;bottom:52px;background:#fff;border-radius:12px;box-shadow:0 8px 24px #0005;display:grid;min-width:210px;overflow:hidden}
+.start button,.lnk{font:inherit;text-align:left;background:none;border:0;padding:11px 14px;cursor:pointer;color:var(--ink);font-weight:800}
+.start button:hover{background:#eef3ff}
+.ws{padding:12px;font-size:15px}
+.ws small{display:block;color:#14213d99;font-size:12.5px;margin:0 0 8px 6px}
+.lnk{display:block;color:#1e5fd0;padding:8px 6px 2px}
+.cpGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cpGrid button{font:inherit;font-weight:800;display:flex;align-items:center;gap:10px;border:2px solid #14213d22;background:#f6f8fc;border-radius:12px;padding:12px;cursor:pointer;color:var(--ink);font-size:24px}
+.cpGrid span{font-size:15px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.tabs span{font-size:12px;border:1px solid #14213d33;border-radius:6px 6px 0 0;padding:4px 7px;color:#14213d99}
+.tabs .on{background:#dbe7ff;color:var(--ink);font-weight:800;border-color:#1e5fd0}
+.sm{font-size:13.5px;margin:6px 0}
+.warn{color:var(--bad);font-weight:800}
+.disks,.pts{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}
+.disks th,.pts th{text-align:left;font-size:12px;color:#14213d99;border-bottom:2px solid #14213d22;padding:5px 4px}
+.disks td,.pts td{padding:7px 4px;border-bottom:1px solid #14213d14;color:var(--ink);font-weight:700;width:auto}
+.pts tr{cursor:pointer}.pts tr.sel td{background:#1e5fd0;color:#fff}
+.wbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.wbtns button{font:inherit;font-size:14px;font-weight:800;border:2px solid #14213d44;background:#f6f8fc;border-radius:8px;padding:8px 12px;cursor:pointer;color:var(--ink)}
+.wbtns button.pri{background:#1e5fd0;color:#fff;border-color:#1e5fd0}
+.wbtns button:disabled{opacity:.45;cursor:default}
+.rad{display:flex;gap:8px;align-items:center;font-weight:700;margin:6px 0;cursor:pointer}.rad input{width:20px;height:20px;accent-color:#1e5fd0}
+.sl{display:grid;gap:4px;font-weight:700;font-size:14px;margin-top:6px}.sl input{accent-color:#1e5fd0}
+.big2{font-size:19px;font-weight:900;color:#1e5fd0;margin-bottom:6px}
+.ws input[type=text]{margin-top:6px}
+.pbar{height:12px;background:#14213d1a;border-radius:6px;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:#1e9d55;animation:pb 1.4s linear forwards}
+@keyframes pb{to{width:100%}}
+.wfoot{border-top:1px solid #14213d14;padding:6px 10px;text-align:right}
+.wfoot button{font:inherit;font-size:13px;font-weight:800;border:0;background:none;color:#14213d99;cursor:pointer}
+.reasons{display:grid;gap:8px}
+.rs{display:grid;grid-template-columns:44px 1fr;align-items:center;column-gap:10px;text-align:left;font:inherit;background:#ffffff14;border:2px solid #ffffff33;border-radius:16px;padding:12px;color:#fff;cursor:pointer}
+.rs .ri{font-size:28px;grid-row:span 2;text-align:center}.rs b{font-size:17px}
+.rs.seen b::after{content:" ✓";color:var(--sun)}
+.rs.open{background:#fff;color:var(--ink);border-color:var(--sun)}
+.rs .rt{grid-column:2;font-size:15px;margin-top:6px;font-weight:600}
+.app{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 2px;border-bottom:1px solid #14213d14}
+.app small{display:block;color:#14213d99;font-size:12.5px}
+.app button{font:inherit;font-weight:800;border:2px solid #1e5fd0;background:#1e5fd0;color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer}
+.word{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-bottom:12px}
+.word span{width:30px;height:38px;border-bottom:4px solid var(--ink);display:grid;place-items:center;font-weight:900;font-size:22px}
+.word span.on{color:var(--ok)}
+.letters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.letters button{width:48px;height:48px;font:inherit;font-weight:900;font-size:22px;border:3px solid var(--ink);border-radius:12px;background:#fff;cursor:pointer;box-shadow:0 3px 0 var(--ink);color:var(--ink)}
+.letters button:disabled{opacity:.25;box-shadow:none}
+.chips2.sm button{font-size:13.5px;padding:6px 10px}
+.theory{background:#ffffffd9;color:var(--ink);border-radius:16px;padding:12px 14px;margin:8px 0 12px;font-size:15.5px;border-left:6px solid var(--sun)}
+.theory ul{margin:6px 0 0;padding-left:20px}.theory li{margin:4px 0}
+.theory.light{background:#ffffff26;color:inherit}
+@media(max-width:600px){.word span{width:24px;font-size:19px}.letters button{width:42px;height:42px}}
+</style>
+
+<style>
+/* 5-19: типи алгоритмів, події, координати, МініСкретч */
+.types{display:grid;gap:10px;margin-top:6px}
+.ty{display:flex;gap:12px;align-items:flex-start;border-radius:18px;padding:12px 14px;color:var(--ink)}
+.ty .tt{display:block;font-size:21px;font-weight:900}
+.ty span{display:block;font-size:16px}
+.ty em{display:block;font-style:normal;font-size:15px;margin-top:4px;opacity:.85}
+.ty.t1{background:#c9f2d9}.ty.t2{background:#ffe6a3}.ty.t3{background:#ffd5cc}
+.tyI{font-size:30px;line-height:1;flex:none;width:44px;height:44px;display:grid;place-items:center;background:#fff;border-radius:12px}
+.evs{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;margin:4px 0 14px;font-size:15px}
+.hat{background:#ffbf00;color:var(--ink);font-weight:800;font-size:14px;padding:12px 12px 8px;border-radius:18px 18px 8px 8px;white-space:nowrap;box-shadow:0 3px 0 #c99700}
+.hat i{background:#fff;border-radius:10px;padding:0 6px;font-style:normal}
+@media(max-width:600px){.evs{grid-template-columns:1fr}.evs span{margin-bottom:6px}}
+.grps{display:grid;gap:6px;margin:4px 0 14px;font-size:15.5px}
+.grps i{display:inline-block;width:16px;height:16px;border-radius:5px;margin-right:6px;vertical-align:-2px}
+.coTask{font-weight:900;font-size:19px;text-align:center;margin-bottom:8px}
+.coTask .pt{background:var(--sun);border-radius:10px;padding:2px 10px}
+canvas.stage{cursor:crosshair}
+.in.wide{max-width:1040px}
+.lab{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1.25fr);gap:12px;align-items:start}
+@media(max-width:900px){.lab{grid-template-columns:1fr}}
+.labR{position:sticky;top:70px}
+@media(max-width:900px){.labR{position:static}}
+.labL,.labM,.labR{background:#fff;border-radius:18px;padding:10px;box-shadow:0 6px 0 #0000001f}
+.pal{display:grid;gap:6px}
+.pal button,.blk{font:inherit;font-size:14px;font-weight:800;color:#fff;border:0;border-radius:8px;padding:8px 10px;text-align:left;cursor:pointer;box-shadow:0 3px 0 #0003}
+.pal button:active{transform:translateY(2px);box-shadow:0 1px 0 #0003}
+.g-mo{background:#4c97ff}.g-lo{background:#9966ff}.g-ct{background:#ffab19}.g-pe{background:#0fbd8c}
+.scr{min-height:240px;background:#f3f6fb;border-radius:12px;padding:8px;margin-bottom:10px;display:flex;flex-direction:column;gap:3px}
+.scr .hatb{background:#ffbf00;color:var(--ink);font-weight:900;font-size:14px;padding:12px 10px 8px;border-radius:16px 16px 6px 6px;align-self:flex-start;min-width:170px}
+.blk{display:flex;align-items:center;gap:4px;flex-wrap:wrap;cursor:default;padding:6px 6px 6px 10px}
+.blk.cur{outline:4px solid var(--coral)}
+.blk input{font:inherit;font-size:14px;font-weight:800;width:56px;border:0;border-radius:999px;padding:3px 6px;text-align:center;color:var(--ink)}
+.blk input.t{width:96px}
+.blk .ctl{margin-left:auto;display:flex;gap:2px}
+.blk .ctl button{font:inherit;font-size:12px;width:26px;height:26px;border:0;border-radius:7px;background:#ffffff40;color:#fff;cursor:pointer}
+.scr .empty{opacity:.55;font-size:14px;padding:6px}
+.xy{font-weight:800;font-size:14px;text-align:center;margin-top:6px}
+.lab .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lab .btn{font-size:15px;padding:8px 10px;min-height:44px}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="t" id="topT">5 клас · Урок 19</span>
+  <div class="prog" aria-label="Прогрес уроку"><i id="prog"></i></div>
+  <span class="coins" id="coins">🪙 0</span>
+</header>
+
+<main id="feed">
+
+<!-- 1. Титул -->
+<section class="card c-ink">
+  <div class="in">
+    <p class="kick">Інформатика · 5 клас · Уроки 19–21</p>
+    <h1>Типи алгоритмів. Лінійні алгоритми</h1>
+    <svg class="hero" viewBox="0 0 420 260" role="img" aria-label="Блоки Скретчу і кіт, що малює квадрат">
+      <rect width="420" height="260" rx="22" fill="#1d2d52"/>
+      <g font-family="Nunito,sans-serif" font-weight="800" font-size="14">
+        <path d="M22 26 h150 a10 10 0 0 1 10 10 v20 h-160 z" fill="#ffbf00"/><text x="34" y="48" fill="#14213d">коли 🏴 натиснуто</text>
+        <rect x="22" y="58" width="160" height="30" rx="7" fill="#0fbd8c"/><text x="34" y="78" fill="#fff">опустити олівець</text>
+        <rect x="22" y="90" width="160" height="30" rx="7" fill="#4c97ff"/><text x="34" y="110" fill="#fff">перемістити на 100</text>
+        <rect x="22" y="122" width="160" height="30" rx="7" fill="#4c97ff"/><text x="34" y="142" fill="#fff">поворот ↻ на 90°</text>
+        <rect x="22" y="154" width="160" height="30" rx="7" fill="#4c97ff"/><text x="34" y="174" fill="#fff">перемістити на 100</text>
+        <rect x="22" y="186" width="160" height="30" rx="7" fill="#ffab19"/><text x="34" y="206" fill="#fff">чекати 1 секунд</text>
+      </g>
+      <rect x="214" y="26" width="184" height="196" rx="14" fill="#fff"/>
+      <path d="M250 80 h100 v100 h-100 z" fill="none" stroke="#ff6b4a" stroke-width="6" stroke-linejoin="round" stroke-dasharray="400" stroke-dashoffset="400">
+        <animate attributeName="stroke-dashoffset" values="400;0;0" keyTimes="0;.7;1" dur="4s" repeatCount="indefinite"/>
+      </path>
+      <g>
+        <animateMotion dur="4s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.7;1" calcMode="linear" path="M250 80 h100 v100 h-100 z"/>
+        <circle r="15" fill="#ff8c1a"/><path d="M-12 -8 l4 -12 l8 9 z M12 -8 l-4 -12 l-8 9 z" fill="#ff8c1a"/>
+        <circle cx="-5" cy="-3" r="2.5" fill="#14213d"/><circle cx="5" cy="-3" r="2.5" fill="#14213d"/>
+      </g>
+      <text x="306" y="246" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="15" fill="#ffcf33">команди одна за одною ↓</text>
+    </svg>
+    <p class="lead">Роботи, ігри й мультики в Скретчі «оживають» завдяки <b>алгоритмам</b>. Сьогодні ти дізнаєшся, які бувають <b>типи алгоритмів</b>, навчишся будувати <b>лінійні алгоритми</b> і змусиш кота в мініСкретчі намалювати квадрат!</p>
+    <p class="swipe">Гортай униз ↓ · за кожне завдання — монети 🪙</p>
+  </div>
+</section>
+
+<!-- 2. БЖД -->
+<section class="card c-sun">
+  <div class="in">
+    <p class="kick">Інструктаж з БЖД</p>
+    <h2>Можна чи не можна?</h2>
+    <p>Прочитай правило й обери відповідь. Кожна правильна — 🪙 5.</p>
+    <div class="panel">
+      <div class="dots" id="bjdDots"></div>
+      <div class="stmt" id="bjdStmt"></div>
+      <div class="row2" id="bjdBtns">
+        <button type="button" class="btn g" data-bjd="1">✅ Можна</button>
+        <button type="button" class="btn r" data-bjd="0">⛔ Не можна</button>
+      </div>
+      <div class="fb" id="bjdFb" role="status"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="bjdOk"> Я ознайомився(-лася) з інструкцією та виконуватиму правила безпеки в кабінеті інформатики</label>
+  </div>
+</section>
+
+<!-- 3. Розминка: середовище -->
+<section class="card c-sky">
+  <div class="in">
+    <p class="kick">Розминка · 🪙 5 за відповідь</p>
+    <h2>Хто де діє?</h2>
+    <div class="theory light"><b>Пригадай:</b> кожен виконавець діє у своєму <b>середовищі</b> — місці, де він виконує команди. Учень працює в класі, водій — на дорозі, а спрайт у Скретчі — на <b>сцені</b>.</div>
+    <div class="panel"><div id="qEnv"></div></div>
+  </div>
+</section>
+
+<!-- 4. Роботи -->
+<section class="card c-paper">
+  <div class="in">
+    <p class="kick">Обговорімо · 🪙 10 за відповідь</p>
+    <h2>Навіщо людям роботи?</h2>
+    <p class="lead">Роботи виконують <b>важку, небезпечну або одноманітну</b> роботу: збирають автомобілі, прибирають, досліджують дно океану й Марс. Є навіть <b>роботи-художники</b>, які малюють портрети!</p>
+    <div class="theory"><b>Як робот знає, що робити?</b>
+      <ul>
+        <li>Робот <b>сам нічого не вирішує</b> — ним керує <b>людина</b>, яка склала для нього програму.</li>
+        <li><b>Запрограмувати робота</b> — означає скласти для нього <b>алгоритм</b> (чітку послідовність команд) мовою, яку він «розуміє».</li>
+        <li>Що робот уміє, залежить від його <b>будови</b> (руки, колеса, датчики) і від <b>програми</b>.</li>
+        <li>Робот-художник малює так: <i>взяти пензель → перемістити руку в точку → опустити пензель → провести лінію → підняти пензель…</i> Це теж алгоритм!</li>
+      </ul>
+    </div>
+    <div class="panel"><div id="qRobot"></div></div>
+  </div>
+</section>
+
+<!-- 5. Три типи -->
+<section class="card c-ink">
+  <div class="in">
+    <p class="kick">Головне правило уроку</p>
+    <h2>Три алгоритмічні структури</h2>
+    <p>Команди в алгоритмі можна поєднувати по-різному. Для цього використовують <b>три алгоритмічні структури</b>:</p>
+    <div class="types">
+      <div class="ty t1"><div class="tyI">➡</div><div><b class="tt">Слідування</b><span>Команди виконуються <b>одна за одною</b>, кожна — <b>один раз</b>. Наступна починається, лише коли закінчилась попередня.</span><em>Алгоритм зі слідуванням називають <b>лінійним</b>.</em></div></div>
+      <div class="ty t2"><div class="tyI">🔁</div><div><b class="tt">Повторення</b><span>Ті самі команди виконуються <b>кілька разів</b>. Щоб намалювати квадрат, <b>4 рази</b> повторюємо: «лінія + поворот на 90°».</span><em>Алгоритм із повторенням називають <b>циклічним</b>.</em></div></div>
+      <div class="ty t3"><div class="tyI">🔀</div><div><b class="tt">Розгалуження</b><span>Виконавець <b>обирає</b>, що робити, залежно від <b>умови</b>: «<b>якщо</b> йде дощ — беру парасольку, <b>інакше</b> — кепку».</span><em>Умова може бути істинною або хибною.</em></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Сортування типів -->
+<section class="card c-sun">
+  <div class="in">
+    <p class="kick">Перевір себе · 🪙 5 за кожну правильну відповідь</p>
+    <h2>Який це алгоритм?</h2>
+    <div class="theory"><b>Підказка:</b> шукай ключові слова.
+      <ul><li>«потім», «після цього», кожна дія один раз → <b>слідування</b></li>
+      <li>«4 рази», «10 разів», «поки…» → <b>повторення</b></li>
+      <li>«якщо… то…», «інакше» → <b>розгалуження</b></li></ul></div>
+    <div class="panel" id="sortType"></div>
+  </div>
+</section>
+
+<!-- 7. Лінійний алгоритм: порядок -->
+<section class="card c-paper">
+  <div class="in">
+    <p class="kick">Лінійний алгоритм · 🪙 20</p>
+    <h2>Склади алгоритм для кота</h2>
+    <div class="theory"><b>Лінійний алгоритм</b> — це алгоритм, у якому команди виконуються <b>послідовно, одна за одною</b>, і кожна — лише <b>один раз</b>.
+      <ul><li>У Скретчі такий алгоритм — це «стовпчик» блоків, приєднаних один під одним.</li>
+      <li>Програма починається з <b>події</b>, наприклад «коли 🏴 натиснуто».</li>
+      <li><b>Порядок важливий!</b> Якщо переставити команди, результат зміниться.</li></ul></div>
+    <p>Кіт має: стати на лівий край сцени, почекати секунду, добігти до м’яча й крикнути «Гол!». Натискай блоки <b>у правильному порядку</b>.</p>
+    <div class="panel">
+      <div class="chain col" id="ordDone"></div>
+      <div class="tiles4 one" id="ord"></div>
+      <div class="fb" id="ordFb" role="status"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Події -->
+<section class="card c-sky">
+  <div class="in">
+    <p class="kick">Події в Скретчі · 🪙 5 за кожну правильну відповідь</p>
+    <h2>Що запустить програму?</h2>
+    <p>Програма в Скретчі починає працювати, коли стається <b>подія</b>. До блока події приєднують інші команди.</p>
+    <div class="evs">
+      <div class="hat">коли 🏴 натиснуто</div><span>користувач натискає зелений прапорець — <b>Виконати</b></span>
+      <div class="hat">коли клавішу <i>пропуск</i> натиснуто</div><span>клавішу обирають зі списку: пропуск, стрілки, літери, цифри</span>
+      <div class="hat">коли спрайт натиснуто</div><span>клацнули мишею по об’єкту — так роблять кнопки <b>Старт</b>, <b>Грати</b></span>
+      <div class="hat">коли тло змінюється на…</div><span>подія без користувача: автоматично, коли змінилося тло сцени (або стало гучно)</span>
+    </div>
+    <div class="panel" id="sortEv"></div>
+  </div>
+</section>
+
+<!-- 9. Групи команд -->
+<section class="card c-paper">
+  <div class="in">
+    <p class="kick">Групи команд · 🪙 5 за кожну правильну відповідь</p>
+    <h2>Розклади блоки по групах</h2>
+    <p>Після події йдуть команди — що саме робитиме спрайт. Вони об’єднані в <b>групи</b>, і кожна група має свій колір:</p>
+    <div class="grps">
+      <div><i style="background:#4c97ff"></i><b>Рух</b> — переміщення, повороти, перейти в точку</div>
+      <div><i style="background:#9966ff"></i><b>Вигляд</b> — казати, думати, змінити образ, розмір</div>
+      <div><i style="background:#cf63cf"></i><b>Звук</b> — грати звуки, гучність</div>
+      <div><i style="background:#ffab19"></i><b>Керування</b> — «чекати 1 секунд» <b>призупиняє</b> виконання команд</div>
+      <div><i style="background:#0fbd8c"></i><b>Олівець</b> — малювати лініями. Це <b>розширення</b>: його додають кнопкою <b>«Додати розширення»</b> у нижньому лівому куті вікна Скретчу</div>
+    </div>
+    <div class="panel" id="sortGrp"></div>
+  </div>
+</section>
+
+<!-- 10. Координати -->
+<section class="card c-ink">
+  <div class="in">
+    <p class="kick">Сцена й координати · 🪙 5 за кожну точку</p>
+    <h2>Де стоїть спрайт?</h2>
+    <div class="theory light"><b>Як влаштована сцена Скретчу:</b>
+      <ul>
+        <li>Положення спрайта задають два числа: <b>x</b> — по горизонталі, <b>y</b> — по вертикалі.</li>
+        <li>У <b>центрі сцени x = 0 і y = 0</b>.</li>
+        <li><b>Праворуч і вгору</b> від центру — числа зі знаком <b>«+»</b>, <b>ліворуч і вниз</b> — зі знаком <b>«–»</b>.</li>
+        <li>Сцена має ширину від x = –240 до 240 і висоту від y = –180 до 180.</li>
+        <li>Приклад: точка (100; 50) — на 100 кроків праворуч і на 50 угору від центру.</li>
+      </ul></div>
+    <p>Клацни на сцені в точку, яку просить кіт:</p>
+    <div class="panel">
+      <div class="coTask" id="coTask"></div>
+      <canvas class="stage" id="coStage" width="480" height="360" aria-label="Сцена з координатною сіткою"></canvas>
+      <div class="fb" id="coFb" role="status"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11. МініСкретч -->
+<section class="card c-sun">
+  <div class="in wide">
+    <p class="kick">Працюємо за комп’ютером · 🪙 15 за кожну місію</p>
+    <h2>МініСкретч: побудуй лінійний алгоритм</h2>
+    <div class="theory"><b>Як працювати:</b>
+      <ul><li>Натискай блоки в палітрі — вони додаються <b>вниз</b> програми, під «коли 🏴 натиснуто».</li>
+      <li>Числа в блоках можна змінювати. ▲▼ — пересунути блок, ✕ — видалити.</li>
+      <li>Натисни <b>🏴 Виконати</b>. Перед кожним запуском кіт повертається в центр (0; 0) і дивиться праворуч.</li>
+      <li>Щоб кіт малював, спочатку <b>опусти олівець</b>!</li>
+      <li>Квадрат — це 4 однакові сторони й 4 повороти на 90°.</li></ul></div>
+    <div class="lab">
+      <div class="labL">
+        <div class="pal" id="pal"></div>
+      </div>
+      <div class="labM">
+        <div class="scr" id="scr"></div>
+        <div class="row2"><button type="button" class="btn g" id="run">🏴 Виконати</button><button type="button" class="btn" id="clr">🗑 Очистити програму</button></div>
+      </div>
+      <div class="labR">
+        <canvas class="stage" id="labStage" width="480" height="360" aria-label="Сцена МініСкретчу"></canvas>
+        <div class="xy" id="labXY">x: 0 &nbsp; y: 0 &nbsp; напрям: 90</div>
+      </div>
+    </div>
+    <ul class="miss" id="missL"></ul>
+  </div>
+</section>
+
+<!-- 12. Слово -->
+<section class="card c-paper">
+  <div class="in">
+    <p class="kick">Ребус · 🪙 15</p>
+    <h2>Збери слово</h2>
+    <p>Як називається алгоритмічна структура, у якій команди виконуються одна за одною? Збери слово з літер.</p>
+    <div class="panel">
+      <div class="word" id="wordDone"></div>
+      <div class="letters" id="letters"></div>
+      <div class="fb" id="wordFb" role="status"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13. Підсумковий квіз -->
+<section class="card c-coral">
+  <div class="in">
+    <p class="kick">Підсумок · 🪙 10 за кожну правильну відповідь</p>
+    <h2>Сім запитань</h2>
+    <div class="panel" id="qFin"></div>
+  </div>
+</section>
+
+<!-- 14. Завдання -->
+<section class="card c-paper">
+  <div class="in">
+    <p class="kick">Завдання уроку · 🪙 40</p>
+    <h2>Мій лінійний алгоритм</h2>
+    <div class="theory"><b>Як скласти лінійний алгоритм:</b>
+      <ul><li>Кожен крок — <b>одна чітка дія</b> («налити воду в чайник», а не «зробити чай»).</li>
+      <li>Кроки йдуть <b>по порядку</b>, кожен виконується <b>один раз</b>.</li>
+      <li>Без «якщо» і без «повторити» — тоді алгоритм буде саме <b>лінійним</b>.</li></ul></div>
+    <p>Обери тему й запиши алгоритм — щонайменше <b>5 кроків</b>. Учитель побачить твою роботу.</p>
+    <div class="panel">
+      <div class="chips2" id="taskPick"></div>
+      <div id="taskForm"></div>
+      <div class="fb" id="taskFb" role="status"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 15. Фініш -->
+<section class="card c-ink">
+  <div class="in">
+    <p class="kick">Урок завершено</p>
+    <h2>Твій результат</h2>
+    <div class="big" id="total">🪙 0</div>
+    <p id="totalTxt"></p>
+    <ul class="sum">
+      <li>Алгоритмічні структури: <b>слідування</b>, <b>повторення</b>, <b>розгалуження</b>.</li>
+      <li>Слідування — команди виконуються одна за одною, кожна один раз. Такі алгоритми — <b>лінійні</b>.</li>
+      <li>Алгоритм із повтореннями — <b>циклічний</b>; розгалуження — вибір дій залежно від умови.</li>
+      <li>Програма в Скретчі починається з <b>події</b>: прапорець, клавіша, клацання по спрайту, зміна тла.</li>
+      <li>Центр сцени — <b>x = 0, y = 0</b>; праворуч і вгору — «+», ліворуч і вниз — «–».</li>
+    </ul>
+    <div class="hw">Домашнє завдання<small>Опрацювати у підручнику с. 94–105</small></div>
+    <div class="hw">Працюємо за комп’ютером<small>Практичні завдання: с. 98–99, 102–105</small></div>
+    <button type="button" class="btn y" id="send" style="margin-top:8px">Надіслати результат учителю</button>
+    <p class="note" id="sendNote">Демо-урок: результати не зберігаються й нікуди не надсилаються.</p>
+  </div>
+</section>
+
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const S = {coins:0, got:{}, ans:{}, w:{}};
+const MAX = 45 + 15 + 20 + 40 + 20 + 30 + 45 + 25 + 60 + 15 + 70 + 40;
+const LESSON_TITLE = "5 клас · Урок 19";
+const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+
+let tt;
+function toast(m){ const t=$("toast"); t.textContent=m; t.style.display="block"; clearTimeout(tt); tt=setTimeout(()=>{t.style.display="none";},2000); }
+function showCoins(){ $("coins").textContent = "🪙 " + S.coins; $("total").textContent = "🪙 " + S.coins; $("totalTxt").textContent = `Зібрано ${S.coins} з ${MAX} можливих монет.`; }
+function award(key, n, msg){
+  if(S.got[key]) return false;
+  S.got[key] = 1; S.coins += n;
+  const c = $("coins"); showCoins(); c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
+  toast(msg || ("+" + n + " 🪙")); missions();
+  return true;
+}
+
+/* прогрес за переглянутими картками */
+const cards = [...document.querySelectorAll(".card")]; const seen = new Set(); let curCard = 0;
+const showProg = () => { $("prog").style.width = (seen.size / cards.length * 100) + "%"; };
+const io = new IntersectionObserver(es => { es.forEach(e => { if(e.isIntersecting){ seen.add(e.target); curCard = cards.indexOf(e.target); } }); showProg(); }, {threshold:.35});
+cards.forEach(c => io.observe(c));
+
+
+/* ---------- БЖД ---------- */
+const BJD = [
+  ["Самостійно знімати кришку системного блока, щоб полагодити комп’ютер", 0],
+  ["Помітив іскри, запах горілого чи дим — припинити роботу й одразу сказати вчителю", 1],
+  ["Встановлювати на шкільний комп’ютер програми без дозволу вчителя", 0],
+  ["Вимикати комп’ютер, висмикуючи вилку з розетки", 0],
+  ["Робити перерви й вправи для очей під час роботи", 1],
+  ["Їсти й пити біля комп’ютера", 0],
+  ["Сидіти рівно, екран — на відстані 50–70 см від очей", 1]
+];
+let bi = 0; const bres = [];
+function bjdDraw(){
+  $("bjdDots").innerHTML = BJD.map((_,i) => `<i class="${bres[i]===1?"ok":bres[i]===0?"bad":i===bi?"now":""}"></i>`).join("");
+  if(bi < BJD.length){ $("bjdStmt").textContent = BJD[bi][0]; $("bjdBtns").style.display = ""; }
+  else { $("bjdStmt").textContent = `Готово! Правильно: ${bres.filter(x=>x===1).length} з ${BJD.length}`; $("bjdBtns").style.display = "none"; }
+}
+$("bjdBtns").addEventListener("click", e => {
+  const b = e.target.closest("[data-bjd]"); if(!b || bi >= BJD.length) return;
+  const ans = +b.dataset.bjd, right = BJD[bi][1], fb = $("bjdFb");
+  if(ans === right){ bres[bi]=1; fb.className="fb ok"; fb.textContent = right ? "Так, це правило безпеки ✓" : "Правильно — так робити не можна ✓"; award("bjd"+bi, 5); }
+  else { bres[bi]=0; fb.className="fb bad"; fb.textContent = right ? "Насправді це можна й потрібно робити." : "Ні, це небезпечно — так робити не можна!"; }
+  bi++; setTimeout(bjdDraw, 250);
+});
+$("bjdOk").addEventListener("change", e => { if(e.target.checked){ award("bjdOk", 10, "Інструктаж пройдено ✓ +10 🪙"); LINK.saveNow(); } });
+bjdDraw();
+
+
+/* ---------- Сортування ---------- */
+const SORTS = [];
+function sorter(el, items, cats, key, pts, group){
+  const st = {el, items, cats, key, group, i:0};
+  SORTS.push(st);
+  const draw = () => {
+    st.i = items.findIndex((_,k) => S.ans[key+k] === undefined); if(st.i < 0) st.i = items.length;
+    const dots = items.map((it,k) => { const a = S.ans[key+k]; return `<i class="${a===undefined ? (k===st.i?"now":"") : a===it[1] ? "ok" : "bad"}"></i>`; }).join("");
+    const right = items.filter((it,k) => S.ans[key+k] === it[1]).length;
+    el.innerHTML = `<div class="dots">${dots}</div>` + (st.i < items.length
+      ? `<div class="stmt">${items[st.i][0]}</div><div class="cats${cats.length > 2 ? " many" : ""}">${cats.map((c,j) => `<button type="button" class="btn" data-c="${j}">${c}</button>`).join("")}</div>`
+      : `<div class="stmt">Готово! Правильно: ${right} з ${items.length}</div>`) + `<div class="fb" role="status">${st.fb || ""}</div>`;
+  };
+  el.addEventListener("click", e => {
+    const b = e.target.closest("[data-c]"); if(!b || st.i >= items.length) return;
+    const j = +b.dataset.c, it = items[st.i], k = st.i;
+    S.ans[key+k] = j;
+    if(j === it[1]){ st.fb = `<span class="ok">✓ ${cats[it[1]]}${it[2] ? ". " + it[2] : ""}</span>`; award(key+k, pts); }
+    else { st.fb = `<span class="bad">✗ Правильно: ${cats[it[1]]}${it[2] ? ". " + it[2] : ""}</span>`; LINK.saveNow(); }
+    draw();
+  });
+  st.draw = draw; draw();
+}
+
+/* ---------- Квізи ---------- */
+const QZ = [];
+function quizMark(box, q, j){
+  box.dataset.done = 1;
+  box.querySelectorAll(".opt").forEach((o,k) => { o.disabled = true; if(k===q.r) o.classList.add("ok"); else if(k===j) o.classList.add("bad"); });
+  box.querySelector(".qx").textContent = (j===q.r ? "✓ " : "✗ ") + q.x;
+}
+function quiz(el, items, key, pts, group){
+  QZ.push({el, items, key, group});
+  el.innerHTML = items.map((q,i) => `<div class="q" data-qi="${i}"><div class="qt">${q.q}</div>${q.a.map((a,j)=>`<button type="button" class="opt" data-a="${j}">${a}</button>`).join("")}<div class="qx"></div></div>`).join("");
+  el.addEventListener("click", e => {
+    const b = e.target.closest("[data-a]"); if(!b) return;
+    const box = b.closest(".q"), i = +box.dataset.qi, q = items[i], j = +b.dataset.a;
+    if(box.dataset.done) return;
+    S.ans[key+i] = j; quizMark(box, q, j);
+    if(j === q.r) award(key+i, pts); else LINK.saveNow();
+  });
+}
+
+/* ---------- Розминка і роботи ---------- */
+// правильна відповідь не завжди перша: стабільно зсуваємо варіанти (індекси відповідей зберігаються між сесіями)
+const mixQ = items => items.map((q,i) => { const n = q.a.length, s = (i * 2 + 1) % n; return Object.assign({}, q, {a: q.a.map((_,j) => q.a[(j + s) % n]), r: (q.r - s + n) % n}); });
+const GROUPS = {env:["Розминка: середовище виконавця","Середовище"], robot:["Роботи й алгоритми","Роботи"], types:["Типи алгоритмів","Типи"], ev:["Події в Скретчі","Події"], grp:["Групи команд Скретчу","Групи команд"], fin:["Підсумкові запитання","Підсумок"]};
+quiz($("qEnv"), mixQ([
+  {q:"🐬 Середовище дельфіна — це…", a:["Море","Цирк","Літак"], r:0, x:"Дельфін живе й діє в морі."},
+  {q:"🚦 Середовище світлофора — це…", a:["Клас","Перехрестя","Човен"], r:1, x:"Світлофор керує рухом на перехресті."},
+  {q:"🐱 Середовище спрайта в Скретчі — це…", a:["Сцена","Кошик","Робочий стіл Windows"], r:0, x:"Спрайти діють на сцені проєкту."}
+]), "env", 5, "env");
+quiz($("qRobot"), mixQ([
+  {q:"Що означає запрограмувати робота?", a:["Скласти для нього алгоритм — послідовність команд, яку він виконає","Пофарбувати робота","Увімкнути робота в розетку"], r:0, x:"Програма — це алгоритм, записаний мовою, зрозумілою виконавцю."},
+  {q:"Хто керує діяльністю робота?", a:["Людина, яка склала для нього програму","Робот сам вирішує все","Ніхто не керує"], r:0, x:"Робот виконує лише ті команди, які склала людина."}
+]), "rb", 10, "robot");
+
+/* ---------- Типи, події, групи ---------- */
+const TYPES = ["➡ Слідування", "🔁 Повторення", "🔀 Розгалуження"];
+sorter($("sortType"), [
+  ["Вранці: прокинутися, вмитися, одягтися, поснідати", 0, "дії одна за одною, кожна один раз"],
+  ["Намалювати квадрат: 4 рази «лінія + поворот на 90°»", 1, "одні й ті самі дії 4 рази"],
+  ["Якщо йде дощ — беру парасольку, інакше — кепку", 2, "вибір залежно від умови"],
+  ["Зробити 10 присідань", 1],
+  ["Якщо світлофор зелений — переходжу дорогу, якщо червоний — чекаю", 2],
+  ["Набрати номер телефону, потім натиснути «Виклик»", 0],
+  ["Плескати в долоні, поки грає пісня", 1, "«поки» — ознака повторення"],
+  ["Какао: налити молоко, додати какао, розмішати", 0]
+], TYPES, "ty", 5, "types");
+const EVS = ["🏴 Коли прапорець натиснуто", "⌨ Коли клавішу натиснуто", "🖱 Коли спрайт натиснуто", "🖼 Коли тло змінюється"];
+sorter($("sortEv"), [
+  ["Гра починається, коли гравець натискає зелений прапорець", 0],
+  ["Кіт стрибає, коли натискаєш пропуск", 1],
+  ["Гра стартує, коли клацаєш на намальовану кнопку «Грати»", 2, "кнопка — це спрайт"],
+  ["Коли на сцені з’являється тло «Ніч», сова починає ухкати", 3, "подія відбувається без користувача"],
+  ["Ракета летить угору, коли натискаєш стрілку вгору", 1],
+  ["Персонаж каже «Ой!», коли по ньому клацнули мишею", 2]
+], EVS, "ev", 5, "ev");
+const GRPS = ["🔵 Рух", "🟣 Вигляд", "🩷 Звук", "🟠 Керування", "🟢 Олівець"];
+sorter($("sortGrp"), [
+  ["перемістити на 10 кроків", 0],
+  ["казати «Привіт!» 2 секунди", 1],
+  ["грати звук «Мяу»", 2],
+  ["опустити олівець", 4],
+  ["чекати 1 секунд", 3, "призупиняє виконання програми"],
+  ["поворот ↻ на 15 градусів", 0],
+  ["змінити образ на…", 1],
+  ["очистити все (стерти малюнки)", 4],
+  ["перейти в x: 0 y: 0", 0]
+], GRPS, "gr", 5, "grp");
+quiz($("qFin"), mixQ([
+  {q:"Як називається структура, у якій команди виконуються одна за одною, кожна — один раз?", a:["Слідування","Повторення","Розгалуження"], r:0, x:"Це слідування."},
+  {q:"Як називають алгоритм зі структурою слідування?", a:["Лінійний","Циклічний","Круглий"], r:0, x:"Слідування → лінійний алгоритм."},
+  {q:"Алгоритм, у якому деякі команди повторюються, називають…", a:["Циклічним","Лінійним","Подвійним"], r:0, x:"Повторення → циклічний алгоритм."},
+  {q:"Що таке розгалуження?", a:["Вибір подальших дій залежно від того, чи істинна умова","Повторення команд 3 рази","Малювання дерева"], r:0, x:"«Якщо… то… інакше…»."},
+  {q:"Де розміщено центр сцени Скретчу?", a:["x = 0, y = 0","x = 240, y = 180","x = 100, y = 100"], r:0, x:"У центрі обидві координати дорівнюють нулю."},
+  {q:"Спрайт перемістили ліворуч від центру. Яким буде x?", a:["Зі знаком «–»","Зі знаком «+»","Завжди 0"], r:0, x:"Ліворуч і вниз — знак «–»."},
+  {q:"Як додати до Скретчу блок «Олівець»?", a:["Кнопкою «Додати розширення» в нижньому лівому куті","Через меню «Файл → Зберегти»","Він з’являється сам після запуску"], r:0, x:"Олівець — це розширення."}
+]), "fin", 10, "fin");
+
+/* ---------- Порядок: кіт і м’яч ---------- */
+const ORD = ["🏴 коли прапорець натиснуто", "🔵 перейти в x: –200 y: 0", "🟠 чекати 1 секунд", "🔵 перемістити на 200 кроків", "🟣 казати «Гол!» 2 секунди"];
+const ordMix = [3, 0, 4, 2, 1];
+function ordDraw(){
+  const done = S.got.ord ? ORD.length : (S.w.ord || 0);
+  $("ordDone").innerHTML = ORD.slice(0, done).map((x,i) => `<span>${i + 1}. ${x}</span>`).join("") || `<span class="muted">Почни з першого блока…</span>`;
+  $("ord").innerHTML = ordMix.map(i => `<button type="button" class="tile${i < done ? " seen" : ""}" data-or="${i}" ${i < done ? "disabled" : ""}>${ORD[i]}</button>`).join("");
+  if(S.got.ord){ $("ordFb").className = "fb ok"; $("ordFb").textContent = "Готово! Це лінійний алгоритм: блоки виконуються один за одним ✓"; }
+}
+$("ord").addEventListener("click", e => {
+  const b = e.target.closest("[data-or]"); if(!b || S.got.ord) return;
+  const i = +b.dataset.or, pos = S.w.ord || 0;
+  if(i === pos){ S.w.ord = pos + 1; $("ordFb").className = "fb"; $("ordFb").textContent = ""; if(S.w.ord === ORD.length) award("ord", 20, "Алгоритм складено! +20 🪙"); LINK.saveNow(); }
+  else { $("ordFb").className = "fb bad"; $("ordFb").textContent = pos === 0 ? "Програма завжди починається з події 🏴" : "Не той блок. Що має відбутися далі?"; }
+  ordDraw();
+});
+
+/* ---------- Сцена: малювання ---------- */
+function stageBase(cx, opt){
+  cx.setTransform(1,0,0,1,0,0); cx.fillStyle = "#fff"; cx.fillRect(0,0,480,360);
+  cx.strokeStyle = "#e6ecf5"; cx.lineWidth = 1;
+  for(let x = 0; x <= 480; x += 40){ cx.beginPath(); cx.moveTo(x,0); cx.lineTo(x,360); cx.stroke(); }
+  for(let y = 0; y <= 360; y += 40){ cx.beginPath(); cx.moveTo(0,y); cx.lineTo(480,y); cx.stroke(); }
+  cx.strokeStyle = "#9fb3d1"; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(0,180); cx.lineTo(480,180); cx.moveTo(240,0); cx.lineTo(240,360); cx.stroke();
+  cx.fillStyle = "#6b7fa3"; cx.font = "bold 13px Nunito,sans-serif"; cx.textAlign = "left";
+  cx.fillText("x", 466, 172); cx.fillText("y", 248, 14); cx.fillText("0", 244, 194);
+  if(opt && opt.labels){ [[-200,"–200"],[-100,"–100"],[100,"100"],[200,"200"]].forEach(([v,t]) => { cx.fillText(t, 240 + v - 12, 196); }); [[-100,"–100"],[100,"100"]].forEach(([v,t]) => cx.fillText(t, 246, 180 - v + 4)); }
+}
+const toPx = (x, y) => [240 + x, 180 - y];
+function drawCat(cx, x, y, dir, say){
+  const [px, py] = toPx(x, y); cx.save(); cx.translate(px, py); cx.rotate((dir - 90) * Math.PI / 180);
+  cx.fillStyle = "#ff8c1a"; cx.strokeStyle = "#14213d"; cx.lineWidth = 2;
+  cx.beginPath(); cx.moveTo(-12,-8); cx.lineTo(-8,-21); cx.lineTo(0,-12); cx.closePath(); cx.fill(); cx.stroke();
+  cx.beginPath(); cx.moveTo(12,-8); cx.lineTo(8,-21); cx.lineTo(0,-12); cx.closePath(); cx.fill(); cx.stroke();
+  cx.beginPath(); cx.arc(0,0,15,0,7); cx.fill(); cx.stroke();
+  cx.fillStyle = "#14213d"; cx.beginPath(); cx.arc(3,-4,2.4,0,7); cx.arc(3,5,2.4,0,7); cx.fill();
+  cx.fillStyle = "#ff6b4a"; cx.beginPath(); cx.moveTo(15,-4); cx.lineTo(23,0); cx.lineTo(15,4); cx.fill();
+  cx.restore();
+  if(say){ cx.font = "bold 15px Nunito,sans-serif"; const w = cx.measureText(say).width + 20, bx = Math.min(470 - w, Math.max(10, px + 12)), by = Math.max(8, py - 58);
+    cx.fillStyle = "#fff"; cx.strokeStyle = "#14213d"; cx.lineWidth = 2; cx.beginPath(); cx.roundRect(bx, by, w, 30, 12); cx.fill(); cx.stroke();
+    cx.fillStyle = "#14213d"; cx.textAlign = "left"; cx.fillText(say, bx + 10, by + 20); }
+}
+const stagePt = (cv, e) => { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * 480 - 240), Math.round(180 - (e.clientY - r.top) / r.height * 360)]; };
+
+/* ---------- Координати ---------- */
+const CO = [[0,0,"центр сцени"],[100,50],[-150,100],[0,-120],[-200,-140]];
+const coS = () => S.w.co || (S.w.co = {i:0, last:null});
+function coDraw(){
+  const st = coS(), cv = $("coStage"), cx = cv.getContext("2d"); stageBase(cx, {labels:1});
+  CO.forEach((p,i) => { if(i < st.i || S.got["co"+i]){ const [px,py] = toPx(p[0],p[1]); cx.fillStyle = "#1f9d55"; cx.beginPath(); cx.arc(px,py,7,0,7); cx.fill(); cx.fillStyle = "#14213d"; cx.font = "bold 12px Nunito,sans-serif"; cx.fillText(`(${p[0]}; ${p[1]})`, px + 9, py - 8); } });
+  if(st.last){ const [px,py] = toPx(st.last[0], st.last[1]); cx.strokeStyle = "#d63c3c"; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(px-7,py-7); cx.lineTo(px+7,py+7); cx.moveTo(px+7,py-7); cx.lineTo(px-7,py+7); cx.stroke(); }
+  if(st.i < CO.length){ const p = CO[st.i]; $("coTask").innerHTML = `🐱 Постав мене в точку <span class="pt">x = ${p[0]}, y = ${p[1]}</span>${p[2] ? " — " + p[2] : ""} &nbsp;(${st.i + 1} з ${CO.length})`; }
+  else { $("coTask").innerHTML = "🎉 Усі точки знайдено!"; const p = CO[CO.length - 1]; drawCat(cx, p[0], p[1], 90, "Дякую!"); }
+}
+$("coStage").addEventListener("click", e => {
+  const st = coS(); if(st.i >= CO.length) return;
+  const [x, y] = stagePt($("coStage"), e), p = CO[st.i], ok = Math.hypot(x - p[0], y - p[1]) <= 22;
+  if(ok){ st.last = null; $("coFb").className = "fb ok"; $("coFb").textContent = `✓ Так! (${p[0]}; ${p[1]})`; award("co" + st.i, 5); st.i++; LINK.saveNow(); }
+  else { st.last = [x, y]; $("coFb").className = "fb bad"; $("coFb").textContent = `Ти клацнув у точку (${x}; ${y}). ${Math.sign(p[0]) !== Math.sign(x) && p[0] !== 0 ? "Перевір знак x: «+» — праворуч, «–» — ліворуч. " : ""}${Math.sign(p[1]) !== Math.sign(y) && p[1] !== 0 ? "Перевір знак y: «+» — угору, «–» — униз." : "Спробуй ще раз."}`; }
+  coDraw();
+});
+
+/* ---------- МініСкретч ---------- */
+const BL = {
+  go:   {g:"mo", t:(a,b) => `перейти в x: ${a} y: ${b}`, d:[0,0], n:2},
+  mv:   {g:"mo", t:a => `перемістити на ${a} кроків`, d:[100], n:1},
+  tr:   {g:"mo", t:a => `поворот ↻ на ${a} градусів`, d:[90], n:1},
+  tl:   {g:"mo", t:a => `поворот ↺ на ${a} градусів`, d:[90], n:1},
+  say:  {g:"lo", t:a => `казати ${a}`, d:["Привіт!"], n:1, txt:1},
+  wt:   {g:"ct", t:a => `чекати ${a} секунд`, d:[1], n:1},
+  pd:   {g:"pe", t:() => `опустити олівець`, d:[], n:0},
+  pu:   {g:"pe", t:() => `підняти олівець`, d:[], n:0},
+  clr:  {g:"pe", t:() => `очистити все`, d:[], n:0}
+};
+const PAL_ORDER = ["mv","tr","tl","go","say","wt","pd","pu","clr"];
+const LM = [["lab1","Кіт сказав «Привіт!» (блок «казати»)"],["lab2","Намалюй відрізок завдовжки щонайменше 100 кроків"],["lab3","Намалюй квадрат — лінійним алгоритмом"],["lab4","Програма закінчується, коли кіт у точці x: 100, y: 100"]];
+const labS = () => S.w.lab || (S.w.lab = {s:[]});
+let R = {x:0, y:0, dir:90, pen:0, lines:[], say:"", cur:-1, running:false};
+function blkLabel(b, i){
+  const B = BL[b.k]; let k = 0;
+  const inp = v => { const j = k++; return `<input class="${B.txt ? "t" : ""}" data-i="${i}" data-v="${j}" value="${esc(v)}" ${B.txt ? 'maxlength="24"' : 'inputmode="numeric"'} aria-label="значення">`; };
+  return B.t(...(B.n ? b.v.map(v => inp(v)) : []));
+}
+function labDraw(){
+  const st = labS();
+  $("pal").innerHTML = PAL_ORDER.map(k => `<button type="button" class="g-${BL[k].g}" data-add="${k}">${BL[k].t(...BL[k].d)}</button>`).join("");
+  $("scr").innerHTML = `<div class="hatb">коли 🏴 натиснуто</div>` + (st.s.length ? st.s.map((b,i) => `<div class="blk g-${BL[b.k].g}${R.cur === i ? " cur" : ""}">${blkLabel(b,i)}<span class="ctl"><button type="button" data-up="${i}" aria-label="Вгору">▲</button><button type="button" data-dn="${i}" aria-label="Вниз">▼</button><button type="button" data-del="${i}" aria-label="Видалити">✕</button></span></div>`).join("") : `<div class="empty">Натискай блоки в палітрі — вони з’являться тут</div>`);
+  $("missL").innerHTML = LM.map(m => `<li class="${S.got[m[0]] ? "done" : ""}">${m[1]}</li>`).join("");
+  labRender();
+}
+function labRender(){
+  const cx = $("labStage").getContext("2d"); stageBase(cx, {labels:1});
+  cx.lineCap = "round"; cx.lineWidth = 4; cx.strokeStyle = "#ff3b5c";
+  R.lines.forEach(l => { const [a,b] = toPx(l[0], l[1]), [c,d] = toPx(l[2], l[3]); cx.beginPath(); cx.moveTo(a,b); cx.lineTo(c,d); cx.stroke(); });
+  drawCat(cx, R.x, R.y, R.dir, R.say);
+  $("labXY").innerHTML = `x: ${Math.round(R.x)} &nbsp; y: ${Math.round(R.y)} &nbsp; напрям: ${((Math.round(R.dir) % 360) + 360) % 360} &nbsp; олівець: ${R.pen ? "опущено ✏" : "піднято"}`;
+}
+$("pal").addEventListener("click", e => { const b = e.target.closest("[data-add]"); if(!b || R.running) return; const st = labS(); if(st.s.length >= 24){ toast("Забагато блоків 🙂"); return; } st.s.push({k:b.dataset.add, v:[...BL[b.dataset.add].d]}); labDraw(); LINK.saveNow(); });
+$("scr").addEventListener("click", e => {
+  if(R.running) return; const st = labS(), b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.del !== undefined) st.s.splice(+b.dataset.del, 1);
+  else if(b.dataset.up !== undefined){ const i = +b.dataset.up; if(i > 0) [st.s[i-1], st.s[i]] = [st.s[i], st.s[i-1]]; }
+  else if(b.dataset.dn !== undefined){ const i = +b.dataset.dn; if(i < st.s.length - 1) [st.s[i+1], st.s[i]] = [st.s[i], st.s[i+1]]; }
+  else return;
+  labDraw(); LINK.saveNow();
+});
+$("scr").addEventListener("input", e => { const t = e.target; if(t.dataset.i === undefined) return; const b = labS().s[+t.dataset.i]; if(!b) return;
+  b.v[+t.dataset.v] = BL[b.k].txt ? t.value.slice(0, 24) : t.value.replace(/[^\d\-]/g, "").slice(0, 5); });
+$("scr").addEventListener("change", () => LINK.saveNow());
+$("clr").addEventListener("click", () => { if(R.running) return; labS().s = []; R = {x:0, y:0, dir:90, pen:0, lines:[], say:"", cur:-1, running:false}; labDraw(); LINK.saveNow(); });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const numv = (v, lim) => { const n = parseInt(v, 10); return isNaN(n) ? 0 : Math.max(-lim, Math.min(lim, n)); };
+async function anim(fn, ms){ const t0 = performance.now(); for(;;){ const k = Math.min(1, (performance.now() - t0) / ms); fn(k); labRender(); if(k >= 1) break; await sleep(16); } }
+async function moveTo(nx, ny, ms){
+  const sx = R.x, sy = R.y, line = R.pen ? [sx, sy, sx, sy] : null; if(line) R.lines.push(line);
+  await anim(k => { R.x = sx + (nx - sx) * k; R.y = sy + (ny - sy) * k; if(line){ line[2] = R.x; line[3] = R.y; } }, ms);
+  R.x = nx; R.y = ny; if(line){ line[2] = nx; line[3] = ny; }
+}
+$("run").addEventListener("click", async () => {
+  if(R.running) return; const prog = labS().s.map(b => ({k:b.k, v:[...b.v]}));
+  R = {x:0, y:0, dir:90, pen:0, lines:[], say:"", cur:-1, running:true}; $("run").disabled = true; labDraw();
+  let said = false;
+  try {
+    for(let i = 0; i < prog.length; i++){
+      const b = prog[i]; R.cur = i; labDraw();
+      if(b.k === "mv"){ const n = numv(b.v[0], 600), a = (R.dir) * Math.PI / 180; await moveTo(Math.max(-240, Math.min(240, R.x + n * Math.sin(a))), Math.max(-180, Math.min(180, R.y + n * Math.cos(a))), 250 + Math.abs(n) * 2); }
+      else if(b.k === "go"){ await moveTo(Math.max(-240, Math.min(240, numv(b.v[0], 240))), Math.max(-180, Math.min(180, numv(b.v[1], 180))), 350); }
+      else if(b.k === "tr" || b.k === "tl"){ const d = numv(b.v[0], 720) * (b.k === "tr" ? 1 : -1), s0 = R.dir; await anim(k => { R.dir = s0 + d * k; }, 300); }
+      else if(b.k === "say"){ R.say = String(b.v[0] || "").slice(0, 24); said = said || /привіт/i.test(R.say); labRender(); await sleep(500); }
+      else if(b.k === "wt"){ await sleep(Math.max(0, Math.min(3, parseFloat(b.v[0]) || 0)) * 1000); }
+      else if(b.k === "pd"){ R.pen = 1; labRender(); await sleep(150); }
+      else if(b.k === "pu"){ R.pen = 0; labRender(); await sleep(150); }
+      else if(b.k === "clr"){ R.lines = []; labRender(); await sleep(150); }
+    }
+  } finally { R.running = false; R.cur = -1; $("run").disabled = false; labDraw(); }
+  labCheck(said);
+});
+function labCheck(said){
+  const got = [];
+  if(said && award("lab1", 15, "Місію виконано: кіт привітався! +15 🪙")) got.push(1);
+  const L = R.lines.map(l => ({l, len:Math.hypot(l[2] - l[0], l[3] - l[1])})).filter(s => s.len > 2);
+  if(L.some(s => s.len >= 99) && award("lab2", 15, "Місію виконано: відрізок! +15 🪙")) got.push(2);
+  for(let i = 0; i + 3 < L.length; i++){
+    const q = L.slice(i, i + 4), len = q[0].len;
+    if(len < 30 || q.some(s => Math.abs(s.len - len) > 2)) continue;
+    let ok = true;
+    for(let j = 0; j < 4; j++){ const a = q[j].l, b = q[(j + 1) % 4].l;
+      if(Math.hypot(a[2] - b[0], a[3] - b[1]) > 3){ ok = false; break; }
+      const dot = (a[2] - a[0]) * (b[2] - b[0]) + (a[3] - a[1]) * (b[3] - b[1]); if(Math.abs(dot) > len * len * 0.05){ ok = false; break; } }
+    if(ok){ if(award("lab3", 15, "Квадрат! Ти справжній програміст +15 🪙")) got.push(3); break; }
+  }
+  if(Math.hypot(R.x - 100, R.y - 100) < 3 && award("lab4", 15, "Кіт у точці (100; 100)! +15 🪙")) got.push(4);
+  if(got.length) LINK.saveNow();
+  labDraw();
+}
+
+/* ---------- Слово ---------- */
+const WORD = "СЛІДУВАННЯ";
+const WMIX = [4, 8, 1, 6, 0, 9, 3, 7, 2, 5];
+function wordDraw(){
+  const w = S.w.word || (S.w.word = {used:[]}), pos = S.got.word ? WORD.length : w.used.length;
+  $("wordDone").innerHTML = WORD.split("").map((ch,i) => `<span class="${i < pos ? "on" : ""}">${i < pos ? ch : ""}</span>`).join("");
+  $("letters").innerHTML = WMIX.map(i => `<button type="button" data-l="${i}" ${S.got.word || w.used.includes(i) ? "disabled" : ""}>${WORD[i]}</button>`).join("");
+  if(S.got.word){ $("wordFb").className = "fb ok"; $("wordFb").textContent = "СЛІДУВАННЯ — команди виконуються одна за одною ✓"; }
+}
+$("letters").addEventListener("click", e => {
+  const b = e.target.closest("[data-l]"); if(!b || S.got.word) return; const w = S.w.word, i = +b.dataset.l;
+  if(WORD[i] === WORD[w.used.length]){ w.used.push(i); $("wordFb").className = "fb"; $("wordFb").textContent = ""; if(w.used.length === WORD.length) award("word", 15, "Слово зібрано! +15 🪙"); LINK.saveNow(); }
+  else { $("wordFb").className = "fb bad"; $("wordFb").textContent = "Не та літера — спробуй іншу 🙂"; }
+  wordDraw();
+});
+
+/* ---------- Завдання: мій лінійний алгоритм ---------- */
+const TOPICS = ["🌅 Ранок перед школою", "🫖 Заварити чай", "🌱 Посадити квітку", "🐱 Кіт у Скретчі біжить до м’яча", "✏ Своя тема"];
+function taskState(){ return S.w.task || (S.w.task = {p:-1, own:"", steps:["","","","","","","",""], done:0}); }
+function taskDraw(){
+  const st = taskState();
+  $("taskPick").innerHTML = TOPICS.map((p,i) => `<button type="button" class="${st.p === i ? "on" : ""}" data-pb="${i}" ${st.done ? "disabled" : ""}>${p}</button>`).join("");
+  if(st.p < 0){ $("taskForm").innerHTML = `<p class="note" style="margin:0">Обери тему вище 👆</p>`; return; }
+  const title = st.p === TOPICS.length - 1 ? (st.own || "Своя тема") : TOPICS[st.p];
+  if(st.done){
+    $("taskForm").innerHTML = `<div class="taskDone"><b>${esc(title)}</b><ol style="margin:6px 0 0;padding-left:20px">${st.steps.filter(x => x.trim()).map(x => `<li>${esc(x)}</li>`).join("")}</ol></div><button type="button" class="btn" id="taskEdit" style="margin-top:10px">✏ Змінити</button>`;
+    return;
+  }
+  $("taskForm").innerHTML = (st.p === TOPICS.length - 1 ? `<p style="margin:4px 0 6px;font-weight:800">Назва твого алгоритму:</p><input type="text" id="taskOwn" maxlength="60" placeholder="Наприклад: Зібрати портфель" value="${esc(st.own)}" style="margin-bottom:8px">` : "") +
+    `<p style="margin:4px 0 6px;font-weight:800">Кроки алгоритму (мінімум 5):</p>` + st.steps.map((v,i) => `<div class="stepIn"><b>${i + 1}</b><input type="text" maxlength="120" data-st="${i}" value="${esc(v)}" placeholder="${i < 5 ? "Крок " + (i + 1) + " (обов’язково)" : "Крок " + (i + 1) + " (за бажанням)"}"></div>`).join("") +
+    `<button type="button" class="btn y" id="taskOk">Готово ✓</button>`;
+}
+$("taskPick").addEventListener("click", e => { const b = e.target.closest("[data-pb]"); if(!b) return; const st = taskState(); if(st.done) return; st.p = +b.dataset.pb; taskDraw(); LINK.saveNow(); });
+$("taskForm").addEventListener("input", e => { const st = taskState(); if(e.target.dataset.st !== undefined) st.steps[+e.target.dataset.st] = e.target.value; if(e.target.id === "taskOwn") st.own = e.target.value; });
+$("taskForm").addEventListener("click", e => {
+  const st = taskState();
+  if(e.target.id === "taskEdit"){ st.done = 0; taskDraw(); return; }
+  if(e.target.id !== "taskOk") return;
+  const good = st.steps.filter(x => x.trim().length >= 3).length, fb = $("taskFb");
+  if(st.p === TOPICS.length - 1 && st.own.trim().length < 3){ fb.className = "fb bad"; fb.textContent = "Напиши назву свого алгоритму."; return; }
+  if(good < 5){ fb.className = "fb bad"; fb.textContent = "Потрібно щонайменше 5 кроків (кожен — хоча б кілька слів)."; return; }
+  if(st.steps.some(x => /^\s*(якщо|повтори|повторити|поки)\b/i.test(x))){ fb.className = "fb bad"; fb.textContent = "У лінійному алгоритмі немає «якщо» чи «повторити» — перепиши ці кроки звичайними діями."; return; }
+  st.done = 1; fb.className = "fb ok"; fb.textContent = "Алгоритм збережено — учитель його побачить ✓";
+  award("task", 40, "Лінійний алгоритм готовий! +40 🪙"); taskDraw(); LINK.saveNow();
+});
+
+function missions(){ if($("missL")) $("missL").innerHTML = LM.map(m => `<li class="${S.got[m[0]] ? "done" : ""}">${m[1]}</li>`).join(""); }
+function drawAll(){ ordDraw(); coDraw(); labDraw(); wordDraw(); taskDraw(); missions(); }
+drawAll(); showCoins();
+
+/* ================= Зв’язок із TESTER ================= */
+/* ================= Зв’язок із TESTER ================= */
+const LINK = (() => {
+  const qs = new URLSearchParams(location.search);
+  const RUN = qs.get("r"), TOK = qs.get("k");
+  const API = qs.get("api") || "https://script.google.com/macros/s/AKfycbw-6oJv1cLc1mamx-NAxNyTE-yqobas_anOboLRF3RXni_rDG-Q16o9E2t2cPiHSYZu/exec";
+  const LS = "tester_lesson_" + RUN;
+  const on = !!(RUN && TOK);
+  let ready = false, lastSent = "", saving = false, active = 0, lastAct = Date.now(), sentAt = 0, studentId = "";
+  async function api(action, data){
+    const r = await fetch(API, {method:"POST", body:JSON.stringify(Object.assign({action, runId:RUN, token:TOK}, data))});
+    const j = await r.json(); if(!j.ok) throw new Error(j.error || "Помилка"); return j;
+  }
+  function snap(){
+    return {got:S.got, coins:S.coins, ans:S.ans, bi, bres:[...Array(BJD.length)].map((_,i)=>bres[i]===undefined?null:bres[i]), bjdOk:$("bjdOk").checked,
+      seen:[...seen].map(c=>cards.indexOf(c)), cur:curCard, active, w:S.w};
+  }
+  function quizData(){
+    const groups = [{k:"bjd", t:"БЖД: можна чи не можна", s:"БЖД", n:BJD.length,
+      items:BJD.map((b,i)=>bres[i]===undefined||bres[i]===null?null:{q:b[0], a:(bres[i]===1)===(b[1]===1)?"Можна":"Не можна", ok:bres[i]}).filter(Boolean)}];
+    Object.keys(GROUPS).forEach(gk => {
+      const items = []; let n = 0;
+      QZ.filter(g => g.group === gk).forEach(g => { n += g.items.length; g.items.forEach((q,i) => { const j = S.ans[g.key+i]; if(j !== undefined) items.push({q:q.q, a:q.a[j], ok:j===q.r?1:0}); }); });
+      SORTS.filter(s => s.group === gk).forEach(s => { n += s.items.length; s.items.forEach((it,i) => { const j = S.ans[s.key+i]; if(j !== undefined) items.push({q:it[0], a:s.cats[j], ok:j===it[1]?1:0}); }); });
+      groups.push({k:gk, t:GROUPS[gk][0], s:GROUPS[gk][1], n, items});
+    });
+    const pr = [["ord","Порядок блоків: кіт і м’яч"]].concat(CO.map((p,i) => ["co"+i, `Координати: точка (${p[0]}; ${p[1]})`]), LM, [["word","Зібрав слово «Слідування»"]]);
+    groups.push({k:"pr", t:"Практика: тренажери й МініСкретч", s:"Практика", n:pr.length, items:pr.filter(x => S.got[x[0]]).map(x => ({q:x[1], a:"виконано", ok:1}))});
+    const tk = S.w.task;
+    if(tk && tk.done){ const ttl = tk.p === TOPICS.length - 1 ? tk.own : TOPICS[tk.p]; groups.push({k:"task", t:"Завдання: мій лінійний алгоритм", s:"Завдання", n:1, items:[{q:"Тема", a:ttl, ok:1}].concat(tk.steps.filter(x => x.trim()).map((x,i) => ({q:"Крок " + (i + 1), a:x, ok:1})))}); }
+    else groups.push({k:"task", t:"Завдання: мій лінійний алгоритм", s:"Завдання", n:1, items:[]});
+    const lab = S.w.lab;
+    if(lab && lab.s && lab.s.length) groups.push({k:"prog", t:"Програма в МініСкретчі", s:"Програма", n:1, items:[{q:"коли 🏴 натиснуто", a:lab.s.map(b => BL[b.k].t(...b.v)).join(" → "), ok:1}]});
+    return {groups};
+  }
+  function apply(z){
+    if(!z) return;
+    S.got = z.got || {}; S.coins = z.coins || 0; S.ans = z.ans || {}; showCoins(); missions();
+    bres.length = 0; (z.bres || []).forEach((v,i)=>{ if(v!==null && v!==undefined) bres[i]=v; }); bi = z.bi || 0; bjdDraw();
+    $("bjdOk").checked = !!z.bjdOk;
+    QZ.forEach(g => g.el.querySelectorAll(".q").forEach(box => { const i = +box.dataset.qi, j = S.ans[g.key+i]; if(j!==undefined) quizMark(box, g.items[i], j); }));
+    SORTS.forEach(s => s.draw()); S.w = z.w || {}; drawAll();
+    (z.seen || []).forEach(i => cards[i] && seen.add(cards[i])); showProg();
+    active = z.active || 0;
+    if(z.cur > 0 && cards[z.cur]) setTimeout(() => cards[z.cur].scrollIntoView({block:"start"}), 60);
+  }
+  function local(){ try { return JSON.parse(localStorage.getItem(LS) || "null"); } catch(e){ return null; } }
+  function keep(z){ try { localStorage.setItem(LS, JSON.stringify(Object.assign({ts:Date.now()}, z))); } catch(e){} }
+  function note2(t){ $("sendNote").innerHTML = t; }
+  const hhmm = ms => new Date(ms).toLocaleTimeString("uk-UA", {hour:"2-digit", minute:"2-digit"});
+  const apiQ = () => qs.get("api") ? "&api=" + encodeURIComponent(qs.get("api")) : "";
+  function backLink(){ return studentId ? ` <a href="../index.html?ls=${encodeURIComponent(studentId)}${apiQ()}">До моїх уроків</a>` : ""; }
+  function sentNote(bal){
+    note2(`Надіслано вчителю о ${hhmm(sentAt)}. Можеш продовжити урок — зміни теж збережуться.${bal != null ? ` На твоєму рахунку: 🪙 ${bal}.` : ""}${backLink()}`);
+    if(studentId && !$("toGame")){
+      const a = document.createElement("a"); a.id = "toGame"; a.className = "btn y"; a.style.cssText = "display:inline-flex;align-items:center;text-decoration:none;margin:4px 0 0";
+      a.href = `../games/index.html?s=${encodeURIComponent(studentId)}${apiQ()}`; a.textContent = "⛏ Витратити монети у грі"; $("sendNote").after(a);
+    }
+  }
+  async function save(extra){
+    if(!on || !ready) return null;
+    const z = snap(), body = JSON.stringify(z);
+    keep(z);
+    if(!extra && body === lastSent) return null;
+    if(saving && !extra) return null;
+    while(saving) await new Promise(r => setTimeout(r, 150));
+    saving = true;
+    try {
+      const r = await api("lesson.save", Object.assign({state:z, coins:S.coins, cards:seen.size, quiz:quizData(), activeSec:active,
+        bjd:$("bjdOk").checked, bjdScore:`${bres.filter(x=>x===1).length}/${BJD.length}`}, extra || {}));
+      lastSent = body; return r;
+    } finally { saving = false; }
+  }
+  async function init(){
+    if(!on) return;
+    note2("Завантажую твій прогрес…");
+    try {
+      const d = await api("lesson.load", {});
+      studentId = d.studentId || "";
+      if(d.fresh){ try { localStorage.removeItem(LS); } catch(e){} }
+      const loc = d.fresh ? null : local(), srv = d.fresh ? null : d.state;
+      const pick = loc && (!srv || (loc.coins || 0) > (srv.coins || 0) || ((loc.coins || 0) === (srv.coins || 0) && (loc.ts || 0) > (srv.ts || 0))) ? loc : srv;
+      apply(pick);
+      if(!d.fresh && d.coins > S.coins) { S.coins = d.coins; showCoins(); }
+      if(d.student) $("topT").textContent = `${LESSON_TITLE} · ${d.student}`;
+      sentAt = d.fresh ? 0 : (d.sentAt || 0); ready = true;
+      if(sentAt) sentNote(d.balance); else note2(`Прогрес зберігається автоматично. Коли завершиш — натисни кнопку, і вчитель побачить твій результат.${backLink()}`);
+      if(!pick) toast(`Привіт, ${(d.student || "").split(" ").slice(-1)[0] || "друже"}! Прогрес зберігається 💾`);
+      lastSent = JSON.stringify(snap());
+      if(pick === loc) save();
+    } catch(e){
+      note2("Не вдалося з’єднатися із сервером. Перевір інтернет і онови сторінку.");
+      const loc = local(); if(loc) apply(loc);
+      ready = true;
+    }
+  }
+  if(on){
+    ["pointerdown","keydown","scroll","input"].forEach(ev => addEventListener(ev, () => { lastAct = Date.now(); }, {passive:true}));
+    setInterval(() => { if(ready && !document.hidden && Date.now() - lastAct < 90000) active++; }, 1000);
+    setInterval(() => { save().catch(() => {}); }, 4000);
+    document.addEventListener("visibilitychange", () => { if(document.hidden) save().catch(() => {}); });
+    addEventListener("pagehide", () => { if(!ready) return; keep(snap()); });
+    addEventListener("online", () => save().catch(() => {}));
+  }
+  $("send").addEventListener("click", async () => {
+    if(!on){ toast(`Демо: учитель отримав би твій результат — ${S.coins} 🪙`); return; }
+    const b = $("send"); b.disabled = true; const old = b.textContent; b.textContent = "Надсилаю…";
+    try {
+      const r = await save({send:true});
+      sentAt = r && r.sentAt || Date.now(); sentNote(r && r.balance);
+      toast(`Надіслано вчителю ✓ ${S.coins} 🪙`);
+    } catch(e){ toast(e.message && /Урок/.test(e.message) ? e.message : "Немає зв’язку. Спробуй ще раз за хвилину"); }
+    b.disabled = false; b.textContent = old;
+  });
+  init();
+  return { saveNow: () => { save().catch(() => {}); } };
+})();
+}
+
+</script>
+</body>
+</html>
