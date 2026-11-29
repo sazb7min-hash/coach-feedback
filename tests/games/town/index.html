@@ -204,7 +204,28 @@ const HOUSES=[];
   const mz=front?fz+2.2:fz-2.2;box(.15,1,.15,0x333333,x+3,.5,mz);box(.6,.45,.4,h.c,x+3,1.1,mz);h.mail=new THREE.Vector3(x+3,0,mz);
   h.sign=null;h.inside={x0:x-W/2+.3,x1:x+W/2-.3,z0:z-D/2+.3,z1:z+D/2-.3};
   h.items=new THREE.Group();scene.add(h.items);
+  // килимок біля входу й світло всередині
+  box(1.6,.03,.8,0x8a3b2e,x,.06,front?fz+.7:fz-.7);
+  const lt=new THREE.PointLight(0xfff1d6,.55,10);lt.position.set(x,3.2,z);scene.add(lt);
   HOUSES.push(h);});
+// Звичайне облаштування: вітальня, кухня-їдальня, спальня (ці меблі стоять завжди, хазяїн може додати свої)
+function furnish(h){
+  const fz=h.front?h.z+h.D/2:h.z-h.D/2,sg=h.front?-1:1;
+  const ROT={door:h.front?0:Math.PI,back:h.front?Math.PI:0,'-u':-Math.PI/2,'+u':Math.PI/2};
+  const P_=(u,v)=>[h.x+u,fz+sg*v];
+  const put=(k,u,v,f,solidOn)=>{const [x,z]=P_(u,v),g=new THREE.Group(),r=ROT[f||'door'];FURN[k][2](g);g.position.set(x,.05,z);g.rotation.y=r;scene.add(g);
+    if(solidOn){let [w,d]=FURN[k][3];if(Math.abs(Math.sin(r))>.5)[w,d]=[d,w];statics.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,y1:1});}};
+  // перегородка спальні (з проходом)
+  const wall=(u0,v0,u1,v1)=>{const [x0,z0]=P_(u0,v0),[x1,z1]=P_(u1,v1);const w=Math.abs(x1-x0)||.2,d=Math.abs(z1-z0)||.2;solid(w,3.6,d,0xf6efe3,(x0+x1)/2,1.8,(z0+z1)/2);};
+  wall(-5.5,4.6,-2.8,4.6);wall(-1.2,4.6,-1.2,9);
+  // спальня
+  put('bed',-3.4,7.7,'door',1);put('night',-4.8,8.4,'door',1);put('wardrobe',-4.6,5.1,'back',1);put('lamp',-1.8,8.4);
+  // вітальня
+  put('rug',-3,2.3);put('sofa',-3,3.7,'door',1);put('tv',-3,.6,'back',1);put('plant',-5,.6);put('lamp',-1.7,3.7);
+  // кухня-їдальня
+  put('kitchen',3.6,8.5,'door',1);put('fridge',5,6.8,'-u',1);put('table',2.6,5.6,'door',1);put('chair',2.6,4.8,'back');put('chair',2.6,6.4,'door');
+  put('shelf',5.1,2.6,'-u',1);put('plant',1.6,.6);
+}
 function houseSign(h,txt){if(h.sign)scene.remove(h.sign);const fz=h.front?h.z+h.D/2+.18:h.z-h.D/2-.18;h.sign=sign(txt,h.x,3.1,fz,h.front?0:Math.PI,3.2,'#ffffff','#1d2433');}
 HOUSES.forEach(h=>houseSign(h,'🏠 №'+h.num+' · вільний'));
 
@@ -221,8 +242,13 @@ const FURN={
  shelf:['📚','Книжкова шафа',g=>{box(1.2,2,.35,0x8d6e63,0,1,0,g);[.45,.95,1.45].forEach((y,j)=>{for(let i=0;i<4;i++)box(.22,.35,.25,[0xff6b8b,0x5bb8ff,0xffcf3f,0x3fbf6a][(i+j)%4],-.4+i*.27,y,.06,g);});},[1.2,.35]],
  rug:['🟥','Килим',g=>{box(2.4,.02,1.6,0x9b6bff,0,.01,0,g);box(2,.025,1.2,0xffcf3f,0,.012,0,g);},[2.4,1.6]],
  piano:['🎹','Піаніно',g=>{box(1.5,1.2,.6,0x111111,0,.6,0,g);box(1.4,.05,.3,0xffffff,0,.78,.4,g);},[1.5,.6]],
+ wardrobe:['🚪','Шафа',g=>{box(1.6,2.1,.6,0x8d6e63,0,1.05,0,g);box(.03,1.8,.62,0x5d4037,0,1.05,0,g);box(.06,.2,.04,0xffcf3f,-.12,1.1,.32,g);box(.06,.2,.04,0xffcf3f,.12,1.1,.32,g);},[1.6,.6]],
+ night:['🛏','Тумбочка',g=>{box(.55,.55,.5,0xa1887f,0,.27,0,g);box(.3,.25,.3,0xfff0b0,0,.68,0,g,{emissive:0x665522});},[.55,.5]],
+ kitchen:['🍳','Кухня',g=>{box(2.6,.9,.6,0xffffff,0,.45,0,g);box(2.7,.05,.65,0x5d5d5d,0,.92,0,g);box(.5,.02,.4,0x222222,-.7,.95,0,g);box(.15,.02,.15,0xd8392b,-.85,.97,-.1,g,{emissive:0x551100});box(.45,.02,.35,0xb0bec5,.6,.95,0,g);box(2.6,.6,.35,0xffffff,0,1.9,-.12,g);},[2.6,.6]],
  aqua:['🐠','Акваріум',g=>{box(1.4,.7,.6,0x333333,0,.35,0,g);box(1.3,.8,.5,0x5bb8ff,0,1.1,0,g,{transparent:true,opacity:.6,emissive:0x0a3a66});box(.2,.1,.05,0xff8a00,-.2,1.1,.1,g);},[1.4,.6]],
 };
+
+HOUSES.forEach(furnish);
 
 /* ================= АВАТАРИ (блочні, як у Roblox) ================= */
 function avatar(a){
