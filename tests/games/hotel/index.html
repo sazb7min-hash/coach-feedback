@@ -82,7 +82,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
   <div id="acct">⏳ Перевіряю гаманець…</div>
   <div class="keys desk">
     <kbd>WASD / стрілки</kbd><span>ходити, Shift — бігти</span>
-    <kbd>Миша (тягнути)</kbd><span>крутити камеру</span>
+    <kbd>Миша</kbd><span>крутити камеру — просто рухай мишкою (Esc — показати курсор)</span>
     <kbd>Клік / F</kbd><span>удар</span>
     <kbd>E</kbd><span>взяти / кинути предмет, відчинити двері</span>
     <kbd>Пробіл</kbd><span>стрибок</span>
@@ -642,10 +642,20 @@ addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'){e.preventD
 addEventListener('keyup',e=>{keys[e.code]=false;});
 let yaw=Math.PI,pitch=.42,camId=null,lx=0,ly=0,moved=0;
 const cv=renderer.domElement;
-cv.addEventListener('pointerdown',e=>{if(camId!==null)return;camId=e.pointerId;lx=e.clientX;ly=e.clientY;moved=0;cv.setPointerCapture(e.pointerId);});
+// комп’ютер: камера крутиться від руху мишки без натискання (Pointer Lock); клік — удар, Esc — показати курсор
+const locked=()=>document.pointerLockElement===cv;
+let freeLook=false;
+const lockMouse=()=>{if(isTouch||!running||locked()||$('lift').classList.contains('on'))return;if(!cv.requestPointerLock){freeLook=true;return;}try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{});}catch(e){}};
+const unlockMouse=()=>{try{if(locked())document.exitPointerLock();}catch(e){}};
+document.addEventListener('pointerlockchange',()=>{if(!locked()&&running&&!isTouch&&!$('lift').classList.contains('on'))msg('Клацни по грі, щоб знову керувати камерою мишкою',2.5);});
+document.addEventListener('mousemove',e=>{if(isTouch||!running||switching)return;
+  if(!locked()&&!(freeLook&&e.target===cv))return;
+  yaw-=(e.movementX||0)*.0026;pitch=Math.max(.08,Math.min(1.25,pitch+(e.movementY||0)*.0022));});
+cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){if(e.button!==0)return;if(locked()||freeLook)punch();else{lockMouse();punch();}return;}
+  if(camId!==null)return;camId=e.pointerId;lx=e.clientX;ly=e.clientY;moved=0;cv.setPointerCapture(e.pointerId);});
 cv.addEventListener('pointermove',e=>{if(e.pointerId!==camId)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
   yaw-=dx*(isTouch?.008:.005);pitch=Math.max(.08,Math.min(1.25,pitch+dy*(isTouch?.006:.004)));});
-const camUp=e=>{if(e.pointerId!==camId)return;camId=null;if(moved<6&&e.pointerType==='mouse'&&e.type==='pointerup')punch();};
+const camUp=e=>{if(e.pointerId!==camId)return;camId=null;};
 cv.addEventListener('pointerup',camUp);cv.addEventListener('pointercancel',camUp);cv.addEventListener('contextmenu',e=>e.preventDefault());
 {const joy=$('joy'),knob=$('knob');let jid=null;
  const upd=e=>{const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const L=Math.hypot(dx,dy),mx=55;if(L>mx){dx*=mx/L;dy*=mx/L;}jx=dx/mx;jy=-dy/mx;knob.style.transform=`translate(${dx}px,${dy}px)`;};
@@ -694,7 +704,7 @@ function updatePlayer(dt){
   if(P.p.y<-2.9&&P.p.x>2.1&&P.p.x<3.6&&P.p.z<WZ-6.4){goLevel(Math.max(0,curLevel-1),'down');return;}
   const inLift=P.p.x>-3.3&&P.p.x<-1.1&&P.p.z>WZ-2.3&&P.p.z<WZ-.1&&Math.abs(P.p.y)<.6;
   if(!inLift)liftHidden=false;
-  $('lift').classList.toggle('on',inLift&&!liftHidden&&running);
+  const lo=inLift&&!liftHidden&&running;$('lift').classList.toggle('on',lo);if(lo)unlockMouse();
 }
 const ADM_PH=['Негайно припиніть!','Я викликаю охорону!','Це антикваріат!','Ви за все заплатите!','Стійте, хулігане!','Моя люстра!!!'];
 function updateAdmin(dt){
@@ -822,10 +832,10 @@ setInterval(()=>{if(!running||DEMO||TT.over)return;TT.left-=1;
   if(TT.left<=4&&!TT.noMoney)buyMinute();
   if(TT.left<=0){if(TT.noMoney)timeOver(TT.closed?'closed':'time');else TT.left=0;}
   tmHud();},1000);
-function timeOver(kind){TT.over=true;running=false;saveNow();$('lift').classList.remove('on');
+function timeOver(kind){TT.over=true;running=false;unlockMouse();saveNow();$('lift').classList.remove('on');
   if(kind==='closed'){$('overT').textContent='Гру закрито';$('overP').textContent='Учитель зараз закрив готель для вашого класу.';}
   $('over').style.display='grid';}
-function leave(){saveNow(true);setTimeout(()=>{location.href=lessonsUrl();},150);}
+function leave(){unlockMouse();saveNow(true);setTimeout(()=>{location.href=lessonsUrl();},150);}
 $('reset').addEventListener('click',leave);$('startExit').addEventListener('click',leave);$('overExit').addEventListener('click',leave);$('overLessons').addEventListener('click',leave);
 async function freezeAdmin(){
   if(!running||switching)return;
@@ -861,14 +871,14 @@ $('play').addEventListener('click',async()=>{
       if(!r.paid){$('acct').innerHTML+=r.closed?'<br><span class="bad">🔒 Гру закрито вчителем.</span>':'<br><span class="bad">Не вистачає монет. Пройди урок, щоб заробити ще 📚</span>';btn.textContent='Заселитися';return;}}
     catch(e){$('acct').innerHTML+='<br><span class="bad">'+esc(e.message)+'</span>';btn.disabled=false;btn.textContent='Спробувати ще раз';return;}
     TT.left=TT.debug||60;}
-  $('start').style.display='none';running=true;tmHud();
+  $('start').style.display='none';running=true;tmHud();lockMouse();
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();}catch(e){}
-  msg(isTouch?'Джойстик зліва, удар справа. Ліфт і сходи — за стійкою рецепції':'WASD, клік — удар, E — взяти/кинути, Q — заморозити адміністратора. Ліфт і сходи — за рецепцією',4);
+  msg(isTouch?'Джойстик зліва, удар справа. Ліфт і сходи — за стійкою рецепції':'Рухай мишкою — камера крутиться. WASD, клік — удар, E — взяти/кинути, Q — заморозити. Esc — курсор',4);
 });
 if(DEMO)$('frz').textContent='❄ Заморозити';
 
 loadLevel(0,'spawn');$('msg').classList.remove('on');msgT=0;hud();tmHud();boot();
-window.__hotel={goLevel,P,A,objs:()=>objs,npcs:()=>npcs,pets:()=>pets,TT,brokenIds,state:stateOut,punch,freezeAdmin};
+window.__hotel={goLevel,P,A,cam:()=>[yaw,pitch],locked:()=>document.pointerLockElement===renderer.domElement,objs:()=>objs,npcs:()=>npcs,pets:()=>pets,TT,brokenIds,state:stateOut,punch,freezeAdmin};
 const clock=new THREE.Clock();
 function loop(){
   requestAnimationFrame(loop);
