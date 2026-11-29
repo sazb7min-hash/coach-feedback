@@ -25,6 +25,8 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #tm.low{color:#ff8a80}
 #reset,#frz{pointer-events:auto;margin-top:6px;font:600 13px Rubik,sans-serif;color:#2a0710;background:#e8b84a;border:0;border-radius:8px;padding:6px 10px;min-height:32px;cursor:pointer}
 #frz{background:#8fd3ff;margin-right:4px}
+#bst{pointer-events:auto;margin-top:6px;margin-right:4px;font:600 13px Rubik,sans-serif;color:#2a0710;background:#b9f6a6;border:0;border-radius:8px;padding:6px 10px;min-height:32px;cursor:pointer}
+#bst:disabled{opacity:.5;cursor:default}
 #frz:disabled{opacity:.5;cursor:default}
 #msg{position:fixed;left:50%;top:calc(100px + env(safe-area-inset-top));transform:translateX(-50%);font-family:'Russo One',sans-serif;font-size:17px;text-align:center;background:rgba(42,7,16,.9);border:2px solid #e8b84a;border-radius:12px;padding:10px 16px;max-width:min(92vw,520px);opacity:0;transition:opacity .25s;pointer-events:none;z-index:3}
 #msg.on{opacity:1}
@@ -68,7 +70,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 </style></head><body>
 <div id="hud">
   <div class="plate"><small>Збитки готелю</small><b id="dmg">$0</b><small id="cnt">Розбито: 0</small><small id="tm"></small></div>
-  <div class="plate r"><div id="stars"></div><small id="floor">Хол</small><small id="adm">Адміністратор спокійний</small><button id="frz" title="Заморозити адміністратора на 15 с (клавіша Q)">❄ Заморозити · 5 🪙</button><button id="reset">Вийти</button></div>
+  <div class="plate r"><div id="stars"></div><small id="floor">Хол</small><small id="adm">Адміністратор спокійний</small><button id="bst" title="Бігти вдвічі швидше 10 с (клавіша R)">⚡ Прискорення · 10 🪙</button><button id="frz" title="Заморозити адміністратора на 15 с (клавіша Q)">❄ Заморозити · 5 🪙</button><button id="reset">Вийти</button></div>
 </div>
 <div id="msg"></div>
 <div id="lift"><b>Ліфт · обери поверх</b><div id="lbtn"></div></div>
@@ -87,6 +89,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
     <kbd>E</kbd><span>взяти / кинути предмет, відчинити двері</span>
     <kbd>Пробіл</kbd><span>стрибок</span>
     <kbd>Q</kbd><span>заморозити адміністратора на 15 с (5 🪙)</span>
+    <kbd>R</kbd><span>⚡ прискорення: 10 с бігаєш удвічі швидше (10 🪙)</span>
   </div>
   <div class="keys tch">
     <kbd>Джойстик зліва</kbd><span>ходити (до упору — біг)</span>
@@ -94,8 +97,9 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
     <kbd>Удар</kbd><span>бити все поруч</span>
     <kbd>Взяти</kbd><span>підняти й кинути предмет; біля дверей — «Відчинити»</span>
     <kbd>❄ Заморозити</kbd><span>адміністратор стоїть 15 с (5 🪙)</span>
+    <kbd>⚡ Прискорення</kbd><span>10 с бігаєш удвічі швидше (10 🪙)</span>
   </div>
-  <p style="font-size:14px;margin-top:-6px">Ліфт і сходи — в кінці коридору на кожному поверсі. Двері номерів зачинені: їх можна відчинити або вибити. Людей бити не можна: мешканці лише лякаються й тікають, а адміністратора можна тільки заморозити.</p>
+  <p style="font-size:14px;margin-top:-6px">Ліфт і сходи — в кінці коридору, а ще одні сходи — в протилежному кінці: так легше втекти від адміністратора. Двері номерів зачинені: їх можна відчинити або вибити. Людей бити не можна: мешканці лише лякаються й тікають, а адміністратора можна тільки заморозити.</p>
   <button id="play" disabled>Заселитися</button><br>
   <button class="obtn g" id="startExit">← Вийти</button>
 </div></div>
@@ -361,18 +365,33 @@ function core(wz,up,down,c){
   sign('ЛІФТ',-2.2,3.25,wz+.17,0,1.6,.45,'#222226','#ffd77a');
   sign(up&&down?'СХОДИ ↑ ↓':up?'СХОДИ ↑':'СХОДИ ↓',2.1,3.25,wz+.17,0,2.4,.45,'#222226','#ffd77a');
 }
+// друга сходова клітка — в протилежному кінці коридору (дзеркально до основної, без ліфта)
+let WZ2=25;
+function stairs2(wz,up,down,c){
+  WZ2=wz;bounds.push([-4,4,wz,wz+8]);
+  const y0=down?-3.8:0;
+  wall(.6,wz,.6,wz+8,c,y0);wall(3.6,wz,3.6,wz+8,c,y0);wall(.6,wz+8,3.6,wz+8,c,y0);
+  if(up&&down)wall(2.1,wz+1,2.1,wz+8,c,y0);
+  wall(-4,wz,-4,wz+8,c);wall(-4,wz+8,.6,wz+8,c);
+  plane(4.6,8,M(0x6b6b6b),-1.7,.004,wz+4);plane(3,1,M(0x8a8a8a),2.1,.013,wz+.5);
+  if(up){for(let k=0;k<10;k++)solid(1.35,.16*(k+1),wz+1.3+.6*k,1.5,.32*(k+1),.6,k%2?0xbdbdbd:0xa8a8a8,true);solid(1.35,1.6,wz+7.5,1.5,3.2,1,0xbdbdbd,true);}
+  else plane(1.5,7,M(0x8a8a8a),1.35,.013,wz+4.5);
+  if(down){holes.push([2.1,3.6,wz+1,wz+8,-3.6]);for(let k=0;k<10;k++){const t=-.32*(k+1);solid(2.85,(t-3.8)/2,wz+1.3+.6*k,1.5,t+3.8,.6,k%2?0xbdbdbd:0xa8a8a8,true);}solid(2.85,-3.5,wz+7.5,1.5,.6,1,0xbdbdbd,true);}
+  else plane(1.5,7,M(0x8a8a8a),2.85,.013,wz+4.5);
+  sign(up&&down?'СХОДИ ↑ ↓':up?'СХОДИ ↑':'СХОДИ ↓',2.1,3.25,wz-.17,Math.PI,2.4,.45,'#222226','#ffd77a');
+}
 function buildLobby(){
   WZ=-15;outsideG=0;bounds=[[-20,20,-15,25],[-4,4,-23,-15]];
   plane(40,23,new THREE.MeshLambertMaterial({map:tex('marble',(g,s)=>{g.fillStyle='#efe6d6';g.fillRect(0,0,s,s);g.fillStyle='#3b2a2c';g.fillRect(0,0,s/2,s/2);g.fillRect(s/2,s/2,s/2,s/2);},20,11.5)}),0,0,-3.5);
   plane(12,8,M(0x8c2340),-11,.01,-3);plane(12,8,M(0x8c2340),11,.01,-3);
   plane(8,17,new THREE.MeshLambertMaterial({map:tex('lobcar',(g,s)=>{g.fillStyle='#7a1830';g.fillRect(0,0,s,s);g.fillStyle='#e8b84a';g.fillRect(8,0,6,s);g.fillRect(s-14,0,6,s);},1,6)}),0,.005,16.5);
   wall(-20,-15,-3.4,-15);wall(-1,-15,.6,-15);wall(3.6,-15,20,-15);
-  wall(-20,-15,-20,25);wall(20,-15,20,25);wall(-20,25,20,25);
+  wall(-20,-15,-20,25);wall(20,-15,20,25);wall(-20,25,.6,25);wall(3.6,25,20,25);
   wall(-20,8,-16,8);wall(-8,8,-4,8);wall(4,8,20,8);
   [-4,4].forEach(x=>{wall(x,8,x,11,0xd8c09c);wall(x,13,x,19.5,0xd8c09c);wall(x,21.5,x,25,0xd8c09c);});
   wall(-20,16.5,-4,16.5,0xcfe0d8);wall(4,16.5,20,16.5,0xe0d4e6);
   [[-8,-6],[8,-6],[-8,2],[8,2]].forEach(([x,z])=>{solid(x,1.8,z,.9,3.6,.9,0xf3ead8);[3.4,.125].forEach(y=>{const c=box(1.1,.25,1.1,0xe8b84a);c.position.set(x,y,z);root.add(c);});});
-  core(-15,true,false,0xd8c09c);
+  core(-15,true,false,0xd8c09c);stairs2(25,true,false,0xd8c09c);
   sign("ГОТЕЛЬ «П'ЯТЬ ЗІРОК» ★★★★★",-11.5,2.6,-14.84,0,8,1.2,'#5a1426','#ffd77a');
   const winM=new THREE.MeshBasicMaterial({color:0x9fd3ff});
   [-10,-4,2].forEach(z=>[-1,1].forEach(s=>{const w=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.8),winM);w.position.set(s*19.84,2,z);w.rotation.y=-s*Math.PI/2;root.add(w);}));
@@ -385,7 +404,7 @@ function buildLobby(){
   [[-2,-3,0x1565c0],[-1.2,-3.4,0xe65100],[1.4,-2.9,0x2e7d32],[2.2,-3.2,0x6a1b9a],[0.4,-3.6,0xf9a825]].forEach(([x,z,c])=>F.suitcase(x,z,{c}));
   F.chandelier(0,-4);[-15,-13,-11,-9].forEach(x=>F.glass(x,8));
   F.door(-4,12,{r:1});F.door(-4,20.5,{r:1});F.door(4,12,{r:1});F.door(4,20.5,{r:1});
-  F.plant(-3,24.2);F.plant(3,24.2);F.nightstand(3.5,15.5);F.vase(3.5,15.5,{on:.55,c:0x00897b});F.nightstand(-3.5,15.5);F.tlamp(-3.5,15.5,{on:.55});
+  F.plant(-3,24.2);F.nightstand(3.5,15.5);F.vase(3.5,15.5,{on:.55,c:0x00897b});F.nightstand(-3.5,15.5);F.tlamp(-3.5,15.5,{on:.55});
   F.cart(-2.8,22.5,{r:1});F.extinguisher(3.6,9.2);F.suitcase(-1,14,{c:0xad1457});F.chandelier(0,17);
   [[-1,12.25,0x2f6f6a,0xf9a825],[-1,20.75,0x5b3a6b,0x26a69a],[1,12.25,0x6b6a2f,0xc62828],[1,20.75,0x2f3f6b,0xffb74d]].forEach(([side,cz,carpet,bl])=>{
     plane(15.7,8.2,M(carpet),side*12,.01,cz);F.bed(side*18.3,cz,{r:side<0?1:3,c:bl});F.nightstand(side*19.4,cz+1.6);F.tlamp(side*19.4,cz+1.6,{on:.55});
@@ -402,10 +421,10 @@ function buildFloor(n){
   const wc=th.wall,fc=0xd8d2c8,sep=0xe6dccd;
   [-1,1].forEach(s=>{const x=s*4;wall(x,-20,x,-14.33,wc);wall(x,-12.33,x,-1,wc);wall(x,1,x,12.33,wc);wall(x,14.33,x,20,wc);
     wall(x,-20,s*24,-20,fc);wall(x,20,s*24,20,fc);wall(x,-6.67,s*24,-6.67,sep);wall(x,6.67,s*24,6.67,sep);});
-  wall(-4,-20,-3.4,-20,wc);wall(-1,-20,.6,-20,wc);wall(3.6,-20,4,-20,wc);wall(-4,20,4,20,wc);
-  core(-20,true,true,wc);
+  wall(-4,-20,-3.4,-20,wc);wall(-1,-20,.6,-20,wc);wall(3.6,-20,4,-20,wc);wall(-4,20,.6,20,wc);wall(3.6,20,4,20,wc);
+  core(-20,true,true,wc);stairs2(20,true,true,wc);
   const bgc=hex(th.acc),fgc=th.neon?'#ffffff':'#fff3dc';
-  sign('Поверх '+n+' · '+th.n,0,2.6,19.84,Math.PI,5,.9,bgc,fgc);
+  sign('Поверх '+n+' · '+th.n,-1.7,2.6,19.84,Math.PI,4.4,.8,bgc,fgc);
   [[0,3.2,-10],[0,3.2,8]].forEach(p=>{const l=new THREE.PointLight(th.light,th.neon?.9:.45,22);l.position.set(...p);root.add(l);});
   if(th.neon){const sc=parseInt(th.st.slice(1),16);[-3.8,3.8].forEach(x=>{const b=box(.05,.06,40,sc,{emissive:sc});b.position.set(x,.08,0);root.add(b);const t=box(.05,.06,40,th.acc,{emissive:th.acc});t.position.set(x,3.3,0);root.add(t);});}
   [[-1,-17.5],[1,-9.5],[-1,-4.5],[1,4.5],[-1,9.5],[1,17.5],[1,-17.5],[-1,17.5]].forEach(([s,z],i)=>{const t=th.dec[i%th.dec.length],x=s*3.45,rf=s<0?1:3;
@@ -487,9 +506,9 @@ function buildRoof(){
   const deck=new THREE.MeshLambertMaterial({map:tex('deck',(g,s)=>{g.fillStyle='#b98a5e';g.fillRect(0,0,s,s);g.fillStyle='#9c7048';for(let i=0;i<8;i++)g.fillRect(0,i*16,s,2);},8,8)});
   plane(30,40,deck,-9,0,0);plane(6,40,deck,21,0,0);plane(12,10,deck,12,0,-15);plane(12,10,deck,12,0,15);
   plane(16,38,M(0x66bb6a),-15,.01,0);plane(8,8,M(0x6b6b6b),0,.004,-24);
-  const rc=0x9ec9d9;wall(-24,-20,-24,20,rc,0,1.1);wall(24,-20,24,20,rc,0,1.1);wall(-24,20,24,20,rc,0,1.1);wall(-24,-20,-4,-20,rc,0,1.1);wall(4,-20,24,-20,rc,0,1.1);
+  const rc=0x9ec9d9;wall(-24,-20,-24,20,rc,0,1.1);wall(24,-20,24,20,rc,0,1.1);wall(-24,20,.6,20,rc,0,1.1);wall(3.6,20,24,20,rc,0,1.1);wall(-24,-20,-4,-20,rc,0,1.1);wall(4,-20,24,-20,rc,0,1.1);
   const hc=0xd8d2c8;wall(-4,-20,-3.4,-20,hc);wall(-1,-20,.6,-20,hc);wall(3.6,-20,4,-20,hc);
-  core(-20,false,true,hc);
+  core(-20,false,true,hc);stairs2(20,false,true,hc);
   sign('ДАХ · басейн і сад',0,3.9,-19.83,0,4.2,.6,'#00838f','#ffffff');
   holes.push([6,18,-10,10,-1.4]);pools.push([6,18,-10,10]);
   plane(12,20,M(0x4fb3d9),12,-1.39,0);
@@ -522,8 +541,8 @@ function loadLevel(n,how){
   if(n===0)buildLobby();else if(n===11)buildRoof();else buildFloor(n);
   RNG=Math.random;
   city.position.y=-n*H;tower.visible=n>0;tower.scale.y=Math.max(.01,n*H-1.7);tower.position.set(0,-(n*H-1.7)/2-1.7,0);tTex.repeat.set(12,Math.max(1,n));
-  if(how==='lift')P.p.set(-2.2,0,WZ-1.2);else if(how==='up')P.p.set(1.35,0,WZ-.5);else if(how==='down')P.p.set(2.85,0,WZ-.5);else P.p.set(0,0,5);
-  P.vy=0;P.face=0;yaw=Math.PI;pitch=.42;camera.position.set(P.p.x,P.p.y+4,P.p.z-6);liftHidden=how==='lift';
+  if(how==='lift')P.p.set(-2.2,0,WZ-1.2);else if(how==='up')P.p.set(1.35,0,WZ-.5);else if(how==='down')P.p.set(2.85,0,WZ-.5);else if(how==='up2')P.p.set(1.35,0,WZ2+.5);else if(how==='down2')P.p.set(2.85,0,WZ2+.5);else P.p.set(0,0,5);
+  P.vy=0;P.face=how==='up2'||how==='down2'?Math.PI:0;yaw=how==='up2'||how==='down2'?0:Math.PI;pitch=.42;camera.position.set(P.p.x,P.p.y+4,P.p.z-6);liftHidden=how==='lift';
   if(n===0){A.present=true;A.p.copy(A.home);A.arrive=-1;}else{A.present=false;A.arrive=A.state==='chase'?7:-1;}
   A.g.visible=A.present;
   $('floor').textContent=label(n);msg(label(n),2);buildLiftPanel();
@@ -601,7 +620,7 @@ function step(dt){
 }
 
 // ---------- characters ----------
-const P={g:person(0xff7043,0x1e3a5f,0xf1c27d,0x3e2723),p:new V(0,0,5),vy:0,face:0,ground:true,h:{x:.33,y:.9,z:.33},phase:0,punch:0,pcd:0,inv:0,wet:false};
+const P={g:person(0xff7043,0x1e3a5f,0xf1c27d,0x3e2723),p:new V(0,0,5),vy:0,face:0,ground:true,h:{x:.33,y:.9,z:.33},phase:0,punch:0,pcd:0,inv:0,wet:false,boost:0};
 const A={g:person(0x222831,0x222831,0xe8b896,0x9e9e9e,0xc62828),home:new V(0,0,-10.4),p:new V(0,0,-10.4),v:new V(),face:0,state:'idle',stun:0,say:2,phase:0,stuck:0,side:0,sideDir:1,last:new V(),h:{x:.33,y:.9,z:.33},present:true,arrive:-1,vy:0,frz:0,hsay:0,lim:3};// lim: адміністратор не штовхає меблі важчі за 3 — обходить їх
 // крижаний кубик навколо адміністратора, коли його заморожено
 const ICE=new THREE.Mesh(G,new THREE.MeshLambertMaterial({color:0x9fe0ff,transparent:true,opacity:.45,emissive:0x1a5a7a}));ICE.scale.set(1.1,2.3,1.1);ICE.position.y=1.15;ICE.visible=false;A.g.add(ICE);
@@ -638,7 +657,7 @@ function jump(){if(running&&P.ground){P.vy=8.6;P.ground=false;}}
 
 // ---------- input ----------
 const keys={};let jx=0,jy=0;
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'){e.preventDefault();jump();}if(e.code==='KeyF'||e.code==='KeyJ')punch();if(e.code==='KeyE')grab();if(e.code==='KeyQ')freezeAdmin();});
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'){e.preventDefault();jump();}if(e.code==='KeyF'||e.code==='KeyJ')punch();if(e.code==='KeyE')grab();if(e.code==='KeyQ')freezeAdmin();if(e.code==='KeyR')boostMe();});
 addEventListener('keyup',e=>{keys[e.code]=false;});
 let yaw=Math.PI,pitch=.42,camId=null,lx=0,ly=0,moved=0;
 const cv=renderer.domElement;
@@ -681,12 +700,12 @@ function collideBody(B,push){
 }
 function moveBody(B,dt,push){B.vy=(B.vy||0)-GRAV*dt;B.p.y+=B.vy*dt;B.ground=false;const g=groundAt(B.p.x,B.p.z);if(B.p.y<=Math.max(g,-30)){B.p.y=Math.max(g,-30);B.vy=0;B.ground=true;}collideBody(B,push);}
 function updatePlayer(dt){
-  P.pcd-=dt;P.punch-=dt;P.inv-=dt;
+  P.pcd-=dt;P.punch-=dt;P.inv-=dt;if(P.boost>0){P.boost-=dt;if(P.boost<=0)msg('Прискорення закінчилося',1.5);}
   let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+jx,iz=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)+jy;
   let mag=Math.hypot(ix,iz);if(mag>1){ix/=mag;iz/=mag;mag=1;}
   const water=inPool(P.p.x,P.p.z)&&P.p.y<-.2;
   const run=keys.ShiftLeft||keys.ShiftRight||(isTouch&&mag>.92);
-  const sp=(run?8.5:5.2)*mag*(water?.55:1)*(held?.9:1);
+  const sp=(run?8.5:5.2)*mag*(water?.55:1)*(held?.9:1)*(P.boost>0?2:1);
   const mx=(-Math.sin(yaw))*iz+Math.cos(yaw)*ix,mz=(-Math.cos(yaw))*iz-Math.sin(yaw)*ix;
   if(mag>.05){P.p.x+=mx/mag*sp*dt;P.p.z+=mz/mag*sp*dt;P.face=lerpAng(P.face,Math.atan2(mx,mz),1-Math.exp(-14*dt));}
   P.vy-=GRAV*(water?.45:1)*dt;P.p.y+=P.vy*dt;P.ground=false;
@@ -702,6 +721,8 @@ function updatePlayer(dt){
   if(P.p.y<-14){msg('Ти випав з будівлі! Повертаємось у хол',3);goLevel(0,'spawn');return;}
   if(P.p.y>2.9&&P.p.x<2.1&&P.p.x>.6&&P.p.z<WZ-6.7){goLevel(curLevel+1,'up');return;}
   if(P.p.y<-2.9&&P.p.x>2.1&&P.p.x<3.6&&P.p.z<WZ-6.4){goLevel(Math.max(0,curLevel-1),'down');return;}
+  if(P.p.y>2.9&&P.p.x<2.1&&P.p.x>.6&&P.p.z>WZ2+6.7&&curLevel<11){goLevel(curLevel+1,'up2');return;}
+  if(P.p.y<-2.9&&P.p.x>2.1&&P.p.x<3.6&&P.p.z>WZ2+6.4){goLevel(Math.max(0,curLevel-1),'down2');return;}
   const inLift=P.p.x>-3.3&&P.p.x<-1.1&&P.p.z>WZ-2.3&&P.p.z<WZ-.1&&Math.abs(P.p.y)<.6;
   if(!inLift)liftHidden=false;
   const lo=inLift&&!liftHidden&&running;$('lift').classList.toggle('on',lo);if(lo)unlockMouse();
@@ -805,7 +826,7 @@ const SID=/^[\w-]{1,40}$/.test(QP.get('s')||'')?QP.get('s'):'';
 const DEMO=QP.has('demo');
 const API=QP.get('api')||'https://script.google.com/macros/s/AKfycbw-6oJv1cLc1mamx-NAxNyTE-yqobas_anOboLRF3RXni_rDG-Q16o9E2t2cPiHSYZu/exec';
 const apiQ=QP.get('api')?'&api='+encodeURIComponent(QP.get('api')):'';
-const TT={token:'',price:5,wallet:0,sess:'',n:0,left:0,pending:false,noMoney:false,dirty:false,over:false,student:'',debug:QP.has('debug')?+QP.get('debug')||0:0};
+const TT={token:'',price:5,boostPrice:10,wallet:0,sess:'',n:0,left:0,pending:false,noMoney:false,dirty:false,over:false,student:'',debug:QP.has('debug')?+QP.get('debug')||0:0};
 async function call(action,data,keep){const r=await fetch(API,{method:'POST',keepalive:!!keep,body:JSON.stringify(Object.assign({action,studentId:SID,token:TT.token,initData:tg?tg.initData:''},data||{}))});const j=await r.json();if(!j.ok)throw new Error(j.error||'Помилка');return j;}
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const lessonsUrl=()=>'../../index.html'+(SID?'?ls='+encodeURIComponent(SID)+apiQ:(apiQ?'?'+apiQ.slice(1):''));
@@ -817,7 +838,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow(tru
 function fmtT(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function tmHud(){if(DEMO){$('tm').textContent='Демо-режим: без монет';return;}
   $('tm').textContent='⏱ '+fmtT(TT.left)+' · 🪙 '+TT.wallet;$('tm').classList.toggle('low',TT.left<=15&&TT.noMoney);
-  $('frz').disabled=TT.wallet<TT.price||A.frz>0;}
+  $('frz').disabled=TT.wallet<TT.price||A.frz>0;$('bst').disabled=TT.wallet<TT.boostPrice||P.boost>0;
+  if(P.boost>0)$('tm').textContent+=' · ⚡ '+Math.ceil(P.boost)+' с';}
 // наступна хвилина: купуємо заздалегідь, за 4 с до кінця
 async function buyMinute(){
   if(TT.pending||TT.noMoney||DEMO)return;TT.pending=true;const n=TT.n+1;
@@ -846,6 +868,14 @@ async function freezeAdmin(){
   A.frz=15;A.stun=0;ICE.visible=true;sfx('glass');ft('❄ Заморожено на 15 с!',A.p.clone().add(new V(0,2.6,0)),'big');msg(DEMO?'Адміністратор заморожений на 15 с':'−'+TT.price+' 🪙 · адміністратор заморожений на 15 с',2);tmHud();
 }
 $('frz').addEventListener('click',freezeAdmin);
+async function boostMe(){
+  if(!running||switching)return;
+  if(P.boost>0){msg('Прискорення вже діє ⚡',1.4);return;}
+  if(!DEMO){if(TT.wallet<TT.boostPrice){msg('Не вистачає монет — пройди урок 📚',2);return;}
+    try{const r=await call('hotel.boost',{sess:TT.sess,tid:Date.now().toString(36)});TT.wallet=r.wallet.balance;}catch(e){msg(e.message,2.5);return;}}
+  P.boost=10;ft('⚡ Прискорення 10 с!',P.p.clone().add(new V(0,2.6,0)),'big');msg(DEMO?'Бігаєш удвічі швидше 10 с':'−'+TT.boostPrice+' 🪙 · бігаєш удвічі швидше 10 с',2);tmHud();
+}
+$('bst').addEventListener('click',boostMe);
 function applyState(st){
   brokenIds.clear();(st.ids||[]).forEach(id=>brokenIds.add(String(id)));
   damage=+st.damage||0;broken=+st.broken||0;caught=+st.caught||0;starsLeft=5-STARS.filter(v=>damage>=v).length;
@@ -855,10 +885,10 @@ async function boot(){
   const acct=$('acct');
   if(DEMO){acct.innerHTML='🧪 <b>Демо-режим</b>: без монет і без збереження.';$('play').disabled=false;$('play').textContent='Заселитися';return;}
   if(!SID){acct.innerHTML='<span class="bad">Увійди в гру через TESTER: «Мої уроки» → «Обери гру».</span>';return;}
-  try{const r=await call('hotel.enter');TT.token=r.token;TT.price=r.price||5;TT.wallet=r.wallet.balance;TT.student=r.student;
+  try{const r=await call('hotel.enter');TT.token=r.token;TT.price=r.price||5;TT.boostPrice=r.boostPrice||10;TT.wallet=r.wallet.balance;TT.student=r.student;
     applyState(r.state||{});
     const can=Math.floor(TT.wallet/TT.price);
-    acct.innerHTML=`👤 <b>${esc(r.student)}</b> · ${esc(r.className)}<br>Твій баланс: <b>🪙 ${TT.wallet}</b><br>Вхід — <b>${TT.price} 🪙</b> = 1 хвилина гри, кожна наступна хвилина — ${TT.price} 🪙. ❄ Заморозка адміністратора — ${TT.price} 🪙.`+
+    acct.innerHTML=`👤 <b>${esc(r.student)}</b> · ${esc(r.className)}<br>Твій баланс: <b>🪙 ${TT.wallet}</b><br>Вхід — <b>${TT.price} 🪙</b> = 1 хвилина гри, кожна наступна хвилина — ${TT.price} 🪙. ❄ Заморозка адміністратора — ${TT.price} 🪙, ⚡ прискорення на 10 с — ${TT.boostPrice} 🪙.`+
       (r.state&&r.state.damage?`<br>Твої збитки готелю: <b>$${(+r.state.damage).toLocaleString('uk-UA')}</b> — усе, що ти розбив, так і лишилося розбитим.`:'')+
       (r.closed?'<br><span class="bad">🔒 Учитель зараз закрив гру для вашого класу.</span>':can<1?'<br><span class="bad">Не вистачає монет. Пройди урок, щоб заробити ще 📚</span>':`<br>Вистачить приблизно на <b>${can} хв</b>.`);
     if(!r.closed&&can>=1){$('play').disabled=false;$('play').textContent='Заселитися · '+TT.price+' 🪙';}
@@ -875,10 +905,10 @@ $('play').addEventListener('click',async()=>{
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();}catch(e){}
   msg(isTouch?'Джойстик зліва, удар справа. Ліфт і сходи — за стійкою рецепції':'Рухай мишкою — камера крутиться. WASD, клік — удар, E — взяти/кинути, Q — заморозити. Esc — курсор',4);
 });
-if(DEMO)$('frz').textContent='❄ Заморозити';
+if(DEMO){$('frz').textContent='❄ Заморозити';$('bst').textContent='⚡ Прискорення';}
 
 loadLevel(0,'spawn');$('msg').classList.remove('on');msgT=0;hud();tmHud();boot();
-window.__hotel={goLevel,P,A,cam:()=>[yaw,pitch],locked:()=>document.pointerLockElement===renderer.domElement,objs:()=>objs,npcs:()=>npcs,pets:()=>pets,TT,brokenIds,state:stateOut,punch,freezeAdmin};
+window.__hotel={goLevel,P,A,cam:()=>[yaw,pitch],boostMe,lvl:()=>curLevel,locked:()=>document.pointerLockElement===renderer.domElement,objs:()=>objs,npcs:()=>npcs,pets:()=>pets,TT,brokenIds,state:stateOut,punch,freezeAdmin};
 const clock=new THREE.Clock();
 function loop(){
   requestAnimationFrame(loop);
