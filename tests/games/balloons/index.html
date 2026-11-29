@@ -89,6 +89,7 @@ button{font-family:inherit}
 <div id="sw" class="hide">
   <div class="tt">Обери гру</div>
   <button data-g="game">⛏ Кубосвіт</button>
+  <button data-g="hotel">🏨 Готель «П’ять зірок»</button>
   <button data-g="yard">🌳 Подвір’я</button>
   <button data-g="nb">🌾 Natural Business</button>
   <button disabled>🎈 Кулькопад ✓</button>
@@ -381,7 +382,7 @@ document.addEventListener("visibilitychange", () => { if(document.hidden) pause(
 $("bSwitch").onclick = e => { e.stopPropagation(); if(state === "play") pause(); $("sw").classList.toggle("hide"); };
 document.addEventListener("pointerdown", e => { if(!e.target.closest("#sw,#bSwitch")) $("sw").classList.add("hide"); });
 $("sw").querySelectorAll("[data-g]").forEach(b => b.onclick = () => {
-  const u = { game:"../../game/index.html", yard:"../../yard/index.html", nb:"../natural-business/index.html", snow:"../snow/index.html" }[b.dataset.g];
+  const u = { game:"../../game/index.html", yard:"../../yard/index.html", nb:"../natural-business/index.html", snow:"../snow/index.html", hotel:"../hotel/index.html" }[b.dataset.g];
   location.href = u + "?s=" + encodeURIComponent(SID) + apiQ + (b.dataset.g === "nb" ? "&from=l" : "");
 });
 $("bBack").textContent = SID ? "← До уроків" : "← На головну";

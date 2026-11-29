@@ -1082,6 +1082,7 @@ async function studentLessons(studentId) {
   render(header(R.student, R.className, true) + `<div class="wrap noselect">
     <div class="hero" style="text-align:center"><div style="opacity:.8">Мої монети за всі уроки</div><div style="font-size:48px;font-weight:800;color:var(--yellow);line-height:1.15">🪙 ${R.balance}</div></div>
     ${games ? `<button class="tile g" id="gGo" style="margin-top:12px"><div class="ic">⛏</div><div><b>Кубосвіт — витратити монети</b><span>Купуй блоки й будуй свою ділянку</span></div><div class="chev">›</div></button>
+    <button class="tile g" id="hotelGoL"><div class="ic">🏨</div><div><b>Готель «П’ять зірок»</b><span>Розноси 3D-готель · 5 🪙 = 1 хвилина</span></div><div class="chev">›</div></button>
     <button class="tile g" id="yGo"><div class="ic">🌳</div><div><b>Подвір’я</b><span>Саджанці, трава, вода — твій маленький світ</span></div><div class="chev">›</div></button>
     <button class="tile g" id="nbGoL"><div class="ic">🌾</div><div><b>Natural Business</b><span>Двір, риболовля, сад і торгівля</span></div><div class="chev">›</div></button>
     <button class="tile g" id="popGoL"><div class="ic">🎈</div><div><b>Кулькопад</b><span>Лусни кульки й потрап у таблицю лідерів</span></div><div class="chev">›</div></button>
@@ -1090,7 +1091,7 @@ async function studentLessons(studentId) {
     ${R.lessons.length ? R.lessons.map(l => `<button class="tile ${l.coins == null ? 'y' : ''}" data-id="${esc(l.id)}"><div class="ic">${l.sent ? '✅' : l.coins != null ? '▶️' : '🎓'}</div><div><b>${l.num ? 'Урок ' + l.num + '. ' : ''}${esc(l.title)}</b><span>${l.coins == null ? 'Ще не відкривав' : `🪙 ${l.coins} з ${l.maxCoins}${l.sent ? ' · надіслано вчителю' : ' · продовжити'}`}</span></div><div class="chev">›</div></button>`).join('') : '<div class="card empty">Для твого класу уроків ще немає.</div>'}
   </div>`);
   $app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => openLesson(b.dataset.id, studentId, b));
-  if (games) { gGo.onclick = () => openGame(studentId); yGo.onclick = () => openGame(studentId, true); nbGoL.onclick = () => { location.href = nbUrl(studentId) + '&from=l'; }; popGoL.onclick = () => { location.href = nbUrl(studentId).replace('natural-business', 'balloons'); }; snowGoL.onclick = () => { location.href = nbUrl(studentId).replace('natural-business', 'snow'); }; }
+  if (games) { hotelGoL.onclick = () => { location.href = nbUrl(studentId).replace('natural-business', 'hotel'); }; gGo.onclick = () => openGame(studentId); yGo.onclick = () => openGame(studentId, true); nbGoL.onclick = () => { location.href = nbUrl(studentId) + '&from=l'; }; popGoL.onclick = () => { location.href = nbUrl(studentId).replace('natural-business', 'balloons'); }; snowGoL.onclick = () => { location.href = nbUrl(studentId).replace('natural-business', 'snow'); }; }
 }
 async function openLesson(lessonId, studentId, btn) {
   if (btn) { btn.disabled = true; btn.querySelector('span').textContent = 'Відкриваю…'; }
@@ -1176,17 +1177,36 @@ async function gameClass(classId) {
     <div class="card" style="display:flex;align-items:center;gap:12px"><div style="flex:1"><b>${R.closed ? '🔒 Ігри закрито для класу' : '🟢 Ігри відкриті для класу'}</b><div class="small muted">${R.closed ? 'Учні бачать «Гру зараз закрито» в Кубосвіті й Подвір’ї. Усе збережено.' : 'Закрий, наприклад, на час уроку — Кубосвіт і Подвір’я стануть недоступні.'}</div></div>
       <button class="btn ${R.closed ? 'b-yellow' : 'b-red'}" id="gTg" style="flex:none">${R.closed ? 'Відкрити' : 'Закрити'}</button></div>
     <div class="row"><button class="tile y" id="gGal" style="margin:0"><div class="ic">⛏</div><div><b>Виставка Кубосвіту</b><span>Ділянки в 3D</span></div></button><button class="tile y" id="yGal" style="margin:0"><div class="ic">🌳</div><div><b>Виставка подвір’їв</b><span>Сади учнів</span></div></button></div>
+    <div class="card" style="margin-top:10px"><div style="display:flex;align-items:center;gap:12px"><div style="flex:1"><b>🏨 Готель «П’ять зірок»: ${R.hotelOff ? '🔒 закрито для класу' : '🟢 відкрито'}</b><div class="small muted">Вхід ${R.hotelPrice || 5} 🪙 = 1 хв, кожна наступна хвилина й заморозка адміністратора — по ${R.hotelPrice || 5} 🪙${R.closed ? '. Зараз закриті всі ігри класу.' : ''}</div></div>
+      <button class="btn ${R.hotelOff ? 'b-yellow' : 'b-red'}" id="hTg" style="flex:none">${R.hotelOff ? 'Відкрити' : 'Закрити'}</button></div>
+      ${(() => { const hr = R.rows.filter(r => r.hotel).sort((a, b) => b.hotel.last - a.hotel.last); if (!hr.length) return '<div class="small muted" style="margin-top:8px">Ще ніхто не грав у готель.</div>';
+        const tm = hr.reduce((a, r) => a + r.hotel.min, 0), tc = hr.reduce((a, r) => a + r.hotel.coins, 0);
+        return `<div class="scroll-x" style="margin-top:8px"><table class="res"><thead><tr><th>Учень</th><th>Хвилин</th><th>Монет</th><th>❄</th><th>Збитки</th><th>Коли грав</th></tr></thead><tbody>${hr.map(r => `<tr data-h="${esc(r.studentId)}" style="cursor:pointer"><td><b>${esc(r.name)}</b><br><span class="small muted">${r.hotel.sessions} ${r.hotel.sessions === 1 ? 'раз' : 'разів'} · ${'★'.repeat(r.hotel.stars)}</span></td><td><b>${r.hotel.min}</b></td><td>🪙 ${r.hotel.coins}</td><td class="small">${r.hotel.freezes}</td><td class="small">$${r.hotel.damage.toLocaleString('uk-UA')}</td><td class="small">${r.hotel.last ? esc(fmtDT(r.hotel.last)) : '—'}</td></tr>`).join('')}</tbody></table></div>
+        <div class="small muted" style="margin-top:4px">Разом: ${tm} хв, 🪙 ${tc}. Натисни на учня — побачиш кожен вхід у готель.</div>`; })()}
+    </div>
     <button class="tile b" id="snowT" style="margin-top:10px"><div class="ic">❄</div><div><b>Сніжкова битва — екран учителя</b><span>Спільна арена всієї школи: запуск раунду й таблиця влучань</span></div><div class="chev">›</div></button>
     <div class="card scroll-x"><table class="res"><thead><tr><th>Учень</th><th>Баланс</th><th>Сьогодні</th><th>Блоків</th><th>Дерев</th><th>❤</th></tr></thead><tbody>
       ${R.rows.map((r, i) => `<tr data-i="${i}" style="cursor:pointer"><td><b>${esc(r.name)}</b>${r.played ? '' : '<br><span class="small muted">ще не грав</span>'}</td><td><b>🪙 ${r.balance}</b></td><td class="small">${r.today}/${R.cap}</td><td class="small">${r.blocks}</td><td class="small">${r.trees || 0}</td><td class="small">${r.likes}</td></tr>`).join('')}
     </tbody></table></div>
     <div class="small muted" style="margin:-4px 4px 14px">Усього в класу 🪙 ${tot}. Монети нараховуються за уроки й тести, не більше ${R.cap} на день. Натисни на учня, щоб нарахувати чи списати монети вручну.</div>
   </div>`);
+  hTg.onclick = async () => { try { await api('hotel.toggle', { classId, off: !R.hotelOff }); toast(R.hotelOff ? 'Готель відкрито' : 'Готель закрито'); gameClass(classId); } catch (e) { toast(e.message, 'red'); } };
+  $app.querySelectorAll('tr[data-h]').forEach(tr => tr.onclick = e => { e.stopPropagation(); go(hotelStudent, tr.dataset.h); });
   gTg.onclick = async () => { try { await api('game.toggle', { classId, closed: !R.closed }); toast(R.closed ? 'Гру відкрито' : 'Гру закрито'); gameClass(classId); } catch (e) { toast(e.message, 'red'); } };
   gGal.onclick = () => { location.href = `${baseUrl()}game/index.html?teacher=1&c=${encodeURIComponent(classId)}${apiQ()}`; };
   snowT.onclick = () => { const c = R.className || ''; location.href = `${baseUrl()}games/snow/index.html?teacher=1&room=school${apiQ()}`; };
   yGal.onclick = () => { location.href = `${baseUrl()}yard/index.html?teacher=1&c=${encodeURIComponent(classId)}${apiQ()}`; };
-  $app.querySelectorAll('tbody tr').forEach(tr => tr.onclick = () => go(coinsStudent, R.rows[+tr.dataset.i].studentId));
+  $app.querySelectorAll('tbody tr[data-i]').forEach(tr => tr.onclick = () => go(coinsStudent, R.rows[+tr.dataset.i].studentId));
+}
+async function hotelStudent(studentId) {
+  render(header('Готель «П’ять зірок»', '', true) + spinner());
+  let D; try { D = await api('hotel.sessions', { studentId }); } catch (e) { toast(e.message, 'red'); return; }
+  const tm = D.sessions.reduce((a, x) => a + x.min, 0), tc = D.sessions.reduce((a, x) => a + x.coins, 0);
+  render(header(D.name, 'Готель · коли й скільки грав', true) + `<div class="wrap">
+    <div class="row" style="margin-bottom:12px"><div class="card" style="margin:0;text-align:center"><div class="muted small">Хвилин гри</div><div style="font-size:28px;font-weight:800">${tm}</div></div>
+      <div class="card" style="margin:0;text-align:center"><div class="muted small">Витрачено</div><div style="font-size:28px;font-weight:800">🪙 ${tc}</div></div></div>
+    <div class="card list">${D.sessions.length ? D.sessions.map(x => `<div class="it"><div class="nm"><b>${esc(fmtDT(x.start))}</b><div class="small muted">${x.min} хв${x.freezes ? ' · ❄ заморозок: ' + x.freezes : ''}</div></div><b style="color:var(--red)">−${x.coins}</b></div>`).join('') : '<div class="empty">Ще не грав у готель</div>'}</div>
+  </div>`);
 }
 async function coinsStudent(studentId) {
   render(header('Монети учня', '', true) + spinner());

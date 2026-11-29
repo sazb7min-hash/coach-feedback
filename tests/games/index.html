@@ -22,6 +22,7 @@ h1{font-size:26px;margin:6px 0 4px;text-align:center}
 .g3{background:linear-gradient(135deg,#8a5a32,#c08a3e)}
 .g4{background:linear-gradient(135deg,#7b2cff,#ff2e88)}
 .g5{background:linear-gradient(135deg,#0ea5e9,#2454ff)}
+.g6{background:linear-gradient(135deg,#6b1a2e,#e8b84a)}
 .back{display:block;width:100%;margin-top:10px;padding:14px;border-radius:14px;border:2px solid rgba(255,255,255,.25);background:transparent;color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .err{background:#5a1a1a;border-radius:12px;padding:14px;text-align:center}
 </style>
@@ -40,6 +41,7 @@ if (!sid) {
   const s = encodeURIComponent(sid);
   app.innerHTML = `<h1>🎮 Обери гру</h1><p class="sub">Витрачай монети за уроки й тести в будь-якій грі</p>
     <a class="tile g1" href="../game/index.html?s=${s}${apiQ}"><div class="ic">⛏</div><div><b>Кубосвіт</b><span>Будуй свою ділянку з блоків</span></div><div class="chev">›</div></a>
+    <a class="tile g6" href="hotel/index.html?s=${s}${apiQ}"><div class="ic">🏨</div><div><b>Готель «П’ять зірок»</b><span>3D-готель на 10 поверхів · 5 🪙 = 1 хвилина</span></div><div class="chev">›</div></a>
     <a class="tile g2" href="../yard/index.html?s=${s}${apiQ}"><div class="ic">🌳</div><div><b>Подвір’я</b><span>Саджанці, трава, вода — твій маленький світ</span></div><div class="chev">›</div></a>
     <a class="tile g3" href="natural-business/index.html?s=${s}${apiQ}&from=l"><div class="ic">🌾</div><div><b>Natural Business</b><span>Двір, риболовля, сад і торгівля</span></div><div class="chev">›</div></a>
     <a class="tile g4" href="balloons/index.html?s=${s}${apiQ}"><div class="ic">🎈</div><div><b>Кулькопад</b><span>Лусни якомога більше кульок · таблиця лідерів</span></div><div class="chev">›</div></a>
