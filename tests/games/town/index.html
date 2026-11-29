@@ -273,7 +273,7 @@ function vhall(o){const F=frame(o.x,o.z,o.a),w=o.w,d=o.d,h=o.h||4.5,hx=w/2,hz=d/
   const du=ds[1]==='v'?dOff:(ds[0]==='-'?-hx:hx),dv=ds[1]==='v'?(ds[0]==='-'?-hz:hz):dOff;
   B.doors.push(fdoor(F,du,dv,0,dw-.1,ds[1]==='v'?'x':'z',o.dc||0x3a4a5a,o.label));
   if(o.inner)o.inner(F,B);
-  CUR=roof;if(o.pitch){const r1=box(w+.8,.35,d/2+.9,o.roofC||0x8a3b2e,0,h+o.pitch/2,-d/4-.15);r1.rotation.x=Math.atan(o.pitch/(d/2));const r2=box(w+.8,.35,d/2+.9,o.roofC||0x8a3b2e,0,h+o.pitch/2,d/4+.15);r2.rotation.x=-Math.atan(o.pitch/(d/2));
+  CUR=roof;if(o.pitch){const r1=box(w+.8,.35,d/2+.9,o.roofC||0x8a3b2e,0,h+o.pitch/2,-d/4-.15);r1.rotation.x=-Math.atan(o.pitch/(d/2));const r2=box(w+.8,.35,d/2+.9,o.roofC||0x8a3b2e,0,h+o.pitch/2,d/4+.15);r2.rotation.x=Math.atan(o.pitch/(d/2));
     box(.3,o.pitch,d*.5,o.c,-hx+.15,h+o.pitch/2-.2,0);box(.3,o.pitch,d*.5,o.c,hx-.15,h+o.pitch/2-.2,0);}
   else box(w+.5,.4,d+.5,o.roofC||0x6b5a4a,0,h+.2,0);
   if(o.top)o.top(F,B,h);
@@ -904,10 +904,12 @@ const hsh=(x,z,k)=>hash((x|0)+':'+(z|0)+':'+(k||''));
  // ---- багатоповерхівки ----
  let blockNo=0;
  function block(x,z,w,d,a,lv,i,nm,o){o=o||{};const F=frame(x,z,a),g=fgroup(F),prev=CUR;CUR=g;const H=lv*3+.6,ten=lv>=10;
-   const c=o.brick?[0xa4503a,0xb05c44,0x9a4a36][i%3]:ten?0xf2efe8:[0xd9d4c8,0xe6dccb,0xcfd6dc,0xe8e0cf][i%4];
-   fsolid(F,w,H,d,c,0,H/2,0);box(w+.3,.5,d+.3,o.brick&&i%2?0x6b6f75:0x6b6f75,0,H+.25,0);
+   const c=o.paint||(o.brick?[0xa4503a,0xb05c44,0x9a4a36][i%3]:ten?0xf2efe8:[0xd9d4c8,0xe6dccb,0xcfd6dc,0xe8e0cf][i%4]);
+   fsolid(F,w,H,d,c,0,H/2,0);if(o.redRoof){const p=3.2;[-1,1].forEach(sg=>{const r=box(w+.8,.35,d/2+1,0xb23a2a,0,H+p/2,sg*(d/4+.2));r.rotation.x=-sg*Math.atan(p/(d/2));});box(.3,p,d*.5,c,-w/2+.15,H+p/2-.3,0);box(.3,p,d*.5,c,w/2-.15,H+p/2-.3,0);
+       for(let k=0;k<Math.floor(w/6);k++){box(.9,1.6,.9,0xa0402e,-w/2+3+k*6,H+p+.2,(k%2?1:-1)*1.2);if(k%2===0)[-1,1].forEach(sg=>{box(1.4,1.2,1.2,c,-w/2+3+k*6,H+1.1,sg*(d/2-.6));box(1,.8,.1,WINM,-w/2+3+k*6,H+1.2,sg*(d/2));});}}
+     else box(w+.3,.5,d+.3,0x6b6f75,0,H+.25,0);
    if(o.brick)for(let f=0;f<=lv;f++)box(w+.06,.18,d+.06,0xe9e2d0,0,f*3+.2,0);
-   for(let f=0;f<lv;f++){const y=1.9+f*3;for(let k=0;k<Math.floor(w/3.2);k++){const u=-w/2+1.6+k*3.2;[-1,1].forEach(s=>{box(1.5,1.3,.1,WINM,u,y,s*(d/2+.05));if((ten||o.brick)&&k%2===0&&f>0)box(1.8,.12,.9,0xffffff,u,y-.75,s*(d/2+.45));});}
+   for(let f=0;f<lv;f++){const y=1.9+f*3;for(let k=0;k<Math.floor(w/3.2);k++){const u=-w/2+1.6+k*3.2;[-1,1].forEach(s=>{box(1.5,1.3,.1,WINM,u,y,s*(d/2+.05));if((ten||o.brick||o.balc)&&k%2===0&&f>0){box(1.8,.12,.9,0xffffff,u,y-.75,s*(d/2+.45));if(o.balc)box(1.8,.9,.08,o.balc,u,y-.3,s*(d/2+.88));}});}
      for(let k=0;k<Math.floor(d/3.2);k++){const v=-d/2+1.6+k*3.2;[-1,1].forEach(s=>box(.1,1.3,1.5,WINM,s*(w/2+.05),y,v));}}
    // під’їзди: двері з козирком, номер, домофон
    const ne=o.entr||Math.max(1,Math.min(4,Math.round(w/16)));const ds=doorSide(F,x,z),sv=ds==='+v'?1:-1;const no=++blockNo;
@@ -919,7 +921,9 @@ const hsh=(x,z,k)=>hash((x|0)+':'+(z|0)+':'+(k||''));
    CUR=prev;RESERVED.push([x-w/2,x+w/2,z-w/2,z+w/2]);return F;}
 
  // ---- особливі місця ----
- const shelves=(F,u0,u1,v0,v1,n,cols)=>{for(let i=0;i<n;i++){const v=v0+(v1-v0)*(n===1?.5:i/(n-1));const L=u1-u0;fsolid(F,L,2,.8,0x8a95a3,(u0+u1)/2,1,v);for(let k=0;k<Math.floor(L/.7);k++)for(let r=0;r<3;r++)box(.5,.36,.84,(cols||[0xff6b8b,0x5bb8ff,0xffcf3f,0x3fbf6a,0xff8a3d,0x9b6bff])[(k*3+r*5+i)%6],u0+.35+k*.7,.45+r*.6,v);}};
+ const shelves=(F,u0,u1,v0,v1,n,cols,fc)=>{for(let i=0;i<n;i++){const v=v0+(v1-v0)*(n===1?.5:i/(n-1));const L=u1-u0;fsolid(F,L,2,.8,fc||0x8a95a3,(u0+u1)/2,1,v);for(let k=0;k<Math.floor(L/.7);k++)for(let r=0;r<3;r++)box(.5,.36,.84,(cols||[0xff6b8b,0x5bb8ff,0xffcf3f,0x3fbf6a,0xff8a3d,0x9b6bff])[(k*3+r*5+i)%6],u0+.35+k*.7,.45+r*.6,v);}};
+ const osd=(ds,hx,hz,k,lat)=>ds==='-v'?[lat,-hz-k,Math.PI]:ds==='+v'?[lat,hz+k,0]:ds==='-u'?[-hx-k,lat,-Math.PI/2]:[hx+k,lat,Math.PI/2];
+ const LEDM=new THREE.MeshLambertMaterial({color:0xffffff,emissive:0xbbbbbb}),NEONM=new THREE.MeshLambertMaterial({color:0x2cff9a,emissive:0x1a9a5c}),ORNM=new THREE.MeshLambertMaterial({color:0xff7a2a,emissive:0x7a2a08}),YELM=new THREE.MeshLambertMaterial({color:0xffd23f,emissive:0x8a6a10});
  const counterF=(F,u,v,w,d,c,top)=>{fsolid(F,w,1.05,d,c,u,.53,v);box(w+.1,.07,d+.12,top||0xf4f4f4,u,1.09,v);};
  const tableF=(F,u,v,c,cc)=>{fsolid(F,1.2,.75,1.2,c||0xffffff,u,.38,v);[[0,-1],[0,1]].forEach(([a,b])=>box(.5,.45,.5,cc||0xd8392b,u+a,.23,v+b*1.05));};
  const R={
@@ -930,10 +934,25 @@ const hsh=(x,z,k)=>hash((x|0)+':'+(z|0)+':'+(k||''));
     box(2,2.4,.2,0x2b2b2b,0,1.2,sv*(d/2+.1));sign('«АВРОРА»',0,3.1,sv*(d/2+.16),sv>0?0:Math.PI,5,'#9b6bff');sign('РЕСТОРАН «ТОРА ДЕ ВОРА»',0,6.7,sv*(d/2+.16),sv>0?0:Math.PI,Math.min(w-1,9),'#5a1426');sign('САУНА ↓',-w/2+2.2,1.4,sv*(d/2+.16),sv>0?0:Math.PI,2,'#8d5a3a');
     CUR=prev;const [ex,ez]=F.w(0,sv*(d/2+1.6));const E=regEntrance({key:'tavrus',kind:'tavrus',title:'Таврус',floors:3,startFl:1,fh:3.5,outX:ex,outZ:ez});
     act(ex,ez,1.8,'🚪 Зайти в «Таврус» (Аврора · ресторан · сауна)',()=>goInside(E));VPLACES.push(['🏬 Таврус (Аврора)',ex,ez]);},
-  school:(x,z,w,d,a)=>{const F0=frame(x,z,a);const ds=doorSide(F0,x,z);vhall({x,z,a,w,d,h:4,c:0xf1e6d2,door:ds,dw:2.6,pitch:2,roofC:0xa33a2e,name:'ХЛІБОДАРСЬКА ГІМНАЗІЯ',signC:'#6b5bd6',signW:12,label:'🏫 Хлібодарська гімназія',floor:0xcfd8dc,
+  school:(x,z,w,d,a)=>{const F0=frame(x,z,a);const ds=doorSide(F0,x,z);vhall({x,z,a,w,d,h:7.2,win2:1,c:0xe9c75e,door:ds,dw:2.2,pitch:2.2,roofC:0x8a3b2e,signW:12,label:'🏫 Хлібодарська гімназія',floor:0xcfd8dc,
     inner:(F)=>{const hx=w/2,hz=d/2,n=Math.max(2,Math.floor(w/12));for(let k=1;k<n;k++){const u=-hx+k*w/n;fwall(F,u,-hz,u,hz,0,4,0xf6efe3,[{at:hz,w:2.2,h:2.8}]);}
       for(let k=0;k<n;k++){const uc=-hx+(k+.5)*w/n;box(Math.min(6,w/n-2),1.6,.1,0x1f4d3a,uc,2,(ds[0]==='-'?hz-.2:-hz+.2));for(let r=0;r<2;r++)for(let c2=0;c2<3;c2++){const u=uc-3+c2*3;if(Math.abs(u-uc)>w/n/2-1)continue;fsolid(F,1.2,.75,.6,0xd8c3a5,u,.38,(r-.5)*3.4*(ds[0]==='-'?-1:1));box(.45,.45,.45,0x5b6bd6,u,.23,(r-.5)*3.4*(ds[0]==='-'?-1:1)+(ds[0]==='-'?-.7:.7));}}
       fe(F,0,(ds[0]==='-'?hz-1.4:-hz+1.4),ds[0]==='-'?Math.PI:0,'teacher','Учителька',['Ласкаво просимо до гімназії! 🏫','Не біжи по коридору!','Хто черговий сьогодні?'],4);}});
+    {const g=fgroup(F0),prev=CUR;CUR=g;const hx=w/2,hz=d/2,ax=ds[1]==='v',P=(k,l)=>osd(ds,hx,hz,k,l),[,,ry]=P(0,0),L=ax?w:d;
+      // пілястри
+      for(let l=-L/2+1;l<=L/2-1;l+=L/Math.max(3,Math.round(L/7))){const [pu,pv]=P(.12,l);box(ax?.6:.25,7,ax?.25:.6,0x9aa0a6,pu,3.5,pv);}
+      // центральний ризаліт з фронтоном і табличкою
+      {const [ru,rv]=P(.35,0);box(ax?11:.6,7.4,ax?.6:11,0xeccd66,ru,3.7,rv);const t=box(ax?3.6:.5,3.6,ax?.5:3.6,0xeccd66,ru,7.4,rv);t.rotation[ax?'z':'x']=Math.PI/4;
+       const [nu,nv]=P(.7,0);sign('ХЛІБОДАРСЬКА ГІМНАЗІЯ',nu,6.1,nv,ry,5,'#f7f3e8','#1d3d8a');{const [fu,fv]=P(.9,0);box(ax?1.2:.05,.35,ax?.05:1.2,0x0057b7,fu,4.75,fv);box(ax?1.2:.05,.35,ax?.05:1.2,0xffd700,fu,4.4,fv);}}
+      // сходи-пандуси з обох боків і клумба посередині
+      [-1,1].forEach(sg=>{const [su,sv2]=P(2.2,sg*3.2);const r=box(ax?4.4:1.4,.7,ax?1.4:4.4,0xe0bd55,su,.35,sv2);});
+      {const [cu,cv]=P(2.2,0);box(ax?4:2.6,.6,ax?2.6:4,0xe0bd55,cu,.3,cv);for(let q=0;q<7;q++){const [bu,bv]=P(1.6+(q%2)*1.1,-1.6+q*.55);box(.5,.5,.5,0x3e8a3a,bu,.85,bv);}}
+      // побілений бордюр
+      {const [ku,kv]=P(11,0);box(ax?L+6:.35,.35,ax?.35:L+6,0xf2f2ee,ku,.18,kv);}
+      CUR=prev;
+      // блакитні ялини обабіч входу
+      [-1,1].forEach(sg=>{const [tu,tv]=P(5,sg*(Math.min(L/2-2,8)));const [tx,tz]=F0.w(tu,tv);TREES.push([tx,tz,1.7,1]);});
+      for(let l=-L/2+3;l<L/2-2;l+=7){if(Math.abs(l)<10)continue;const [tu,tv]=P(6,l);const [tx,tz]=F0.w(tu,tv);TREES.push([tx,tz,1.4,1]);}}
     VPLACES.push(['🏫 Гімназія',...frame(x,z,a).w(0,(doorSide(frame(x,z,a),x,z)[0]==='-'?-1:1)*(d/2+3))]);},
   np:(x,z,w,d,a)=>{const F0=frame(x,z,a),ds=doorSide(F0,x,z);vhall({x,z,a,w,d,h:6,c:0xeeeeee,door:ds,dw:3,name:'НОВА ПОШТА',signC:'#d8392b',signW:10,label:'📦 Нова Пошта (було «Арго»)',floor:0xd9dee6,roofC:0x9aa3ad,
     inner:(F)=>{const hx=w/2,hz=d/2,sv=ds[0]==='-'?1:-1;counterF(F,0,sv*hz*.2,12,1.2,0xd8392b);for(let i=0;i<3;i++)box(.05,1,1,0xbfe8ff,-4+i*4,1.6,sv*hz*.2,null,{transparent:true,opacity:.4});
@@ -941,13 +960,25 @@ const hsh=(x,z,k)=>hash((x|0)+':'+(z|0)+':'+(k||''));
       for(let i=0;i<6;i++)fsolid(F,1,2,.6,0xd8392b,-hx+1.2+i*1.05,1,-sv*(hz-.5));
       fe(F,-3,sv*(hz*.2+1.2),sv>0?Math.PI:0,'shop','Оператор',['Номер посилки, будь ласка 📦','Посилка вже чекає на вас!','Розрахунок карткою чи готівкою?'],0);fe(F,3,sv*(hz*.2+1.2),sv>0?Math.PI:0,'shop','Оператор',['Відправляємо по Україні 🇺🇦','Ваша посилка — у поштоматі 📮'],0);}});
     VPLACES.push(['📦 Нова Пошта',...F0.w(0,(ds[0]==='-'?-1:1)*(d/2+4))]);},
-  amb:(x,z,w,d,a)=>{const F0=frame(x,z,a),ds=doorSide(F0,x,z);vhall({x,z,a,w,d,h:5,c:0xf8fbff,door:ds,dw:2.6,name:'✚ ХЛІБОДАРСЬКА АМБУЛАТОРІЯ',signC:'#2a9d5c',signW:12,label:'🏥 Хлібодарська амбулаторія',floor:0xe6f0ff,
+  amb:(x,z,w,d,a)=>{const F0=frame(x,z,a),ds=doorSide(F0,x,z);vhall({x,z,a,w,d,h:3.8,pitch:2.6,roofC:0x4a4f57,c:0xfbfbfb,door:ds,dw:2.2,dc:0xf4f4f4,label:'🏥 Хлібодарська амбулаторія',floor:0xe6f0ff,
     inner:(F)=>{const hx=w/2,hz=d/2,sv=ds[0]==='-'?1:-1;counterF(F,0,sv*(hz-2.5)*-1+sv*0,5,1,0xffffff,0x2a9d5c);
       for(let i=-2;i<=2;i++)if(i)fsolid(F,3,.45,.6,0x5bb8ff,i*4.5,.23,-sv*(hz-1));
       [-hx+w*.25,hx-w*.25].forEach(u=>{fwall(F,u,-hz,u,hz,0,5,0xe6f0ff,[{at:hz,w:2,h:2.7}]);});
       fsolid(F,1.4,.6,2.2,0xffffff,-hx+2,.3,0);fsolid(F,1.4,.6,2.2,0xffffff,hx-2,.3,0);
       fe(F,0,sv*-(hz-2.5)+sv*-1.1,sv>0?0:Math.PI,'doctor','Сімейна лікарка',['Запис на прийом — у реєстратурі 🩺','Тиск у нормі, молодець!','Вітамінки й прогулянки — найкращі ліки'],4);
       fe(F,-hx+3,0,Math.PI/2,'doctor','Медсестра',['Прошу, сідайте 💉','Зараз виміряємо температуру 🌡'],4);}});
+    {const g=fgroup(F0),prev=CUR;CUR=g;const hx=w/2,hz=d/2,P=(k,l)=>osd(ds,hx,hz,k,l),[cu,cv,ry]=P(1.4,0),ax=ds[1]==='v';
+      // ґанок: козирок, сходинки, поручні
+      box(ax?4.2:2.8,.15,ax?2.8:4.2,0xf4f4f4,cu,3.05,cv);box(ax?3.4:2.2,.25,ax?2.2:3.4,0xb9bec4,cu,.12,cv);[-1.6,1.6].forEach(l=>{const [pu,pv]=P(1.4,l);box(.06,.9,.06,0x333333,pu,.7,pv);const [qu,qv]=P(2.6,l);box(.06,.9,.06,0x333333,qu,.7,qv);});
+      [-1.9,1.9].forEach(l=>{const [pu,pv]=P(2.7,l);box(.12,3,.12,0xf4f4f4,pu,1.5,pv);});
+      // червоний щит з хрестом над входом
+      {const [su,sv2]=P(.08,0);sign('✚',su,4.6,sv2,ry,1.1,'#d8262b');}
+      // доріжка з плитки й газон
+      {const [pu,pv]=P(6,0);box(ax?3:10,.03,ax?10:3,0xa09a90,pu,.045,pv);const [gu,gv]=P(5,-5.5);box(ax?4.5:8,.04,ax?8:4.5,0x5a4636,gu,.04,gv);const [hu,hv]=P(5,5.5);box(ax?4.5:8,.04,ax?8:4.5,0x5a4636,hu,.04,hv);}
+      // банер «Авангард на сторожі здоров’я»
+      {const [bu,bv]=P(6.5,-5.5);[-1.7,1.7].forEach(l=>{const [qu,qv]=P(6.5,-5.5+l);box(.1,1.8,.1,0xeeeeee,qu,.9,qv);});
+       const g2=sign('АВАНГАРД НА СТОРОЖІ ЗДОРОВ’Я',bu,2.3,bv,ry,4,'#ffffff','#c62828');const [b2u,b2v]=P(6.5,-5.5);sign('Амбулаторія сімейної медицини · смт Хлібодарське',b2u,1.65,b2v,ry,4,'#ffffff','#1d3d8a');}
+      CUR=prev;}
     VPLACES.push(['🏥 Амбулаторія',...F0.w(0,(ds[0]==='-'?-1:1)*(d/2+4))]);},
   biot:(x,z,w,d,a,lv,i)=>{block(x,z,w,d,a,3,i,'БІОТЕХНІКА');},
   shop:(x,z,w,d,a,lv,i,nm)=>{const F0=frame(x,z,a),ds=doorSide(F0,x,z);if(w<6||d<5){block(x,z,w,d,a,1,i,nm);return;}vhall({x,z,a,w,d,h:4,c:0xffe8b0,door:ds,dw:2,name:nm.toUpperCase(),signC:'#2a7a3a',signW:8,label:'🛒 '+nm,floor:0xd9dee6,
@@ -982,11 +1013,13 @@ const hsh=(x,z,k)=>hash((x|0)+':'+(z|0)+':'+(k||''));
        for(let f=1;f<lv;f++){const y=1.9+f*3;for(let k=0;k<Math.floor(w/3.2);k++){const u=-w/2+1.6+k*3.2;[-1,1].forEach(s=>{box(1.5,1.3,.1,WINM,u,y,s*(d/2+.05));if(ten&&k%2===0)box(1.8,.12,.9,0xffffff,u,y-.75,s*(d/2+.45));});}}}});}
 
  // ---- будуємо будівлі з карти ----
- let ai=0;
+ let ai=0;const TAVE=V.ex.find(e=>e[0]==='tavria');let CH6=null;if(TAVE){let bd=1e9;V.bld.forEach(b=>{if(b[8]==='chorno'&&b[5]<10){const dd=Math.hypot(b[0]-TAVE[1],b[1]-TAVE[2]);if(dd<bd){bd=dd;CH6=b;}}});}
  V.bld.forEach(([x,z,w,d,a,lv,k,nm,role],i)=>{
    if(d>w){[w,d]=[d,w];a+=Math.PI/2;}
    if(role&&role!=='chorno'&&R[role]){R[role](x,z,w,d,a,lv,i,nm);return;}
-   if(k==='a'){block(x,z,w,d,a,lv,ai++,'',role==='chorno'?{entr:2,lift:lv>=10,brick:1,title:'Чорноморська'+(lv>=10?' (10 пов.)':'')}:{title:'Маякська дорога'});return;}
+   if(k==='a'){if(role==='chorno'){const six=CH6&&CH6[0]===x&&CH6[1]===z,L=six?6:lv;
+       block(x,z,w,d,a,L,ai++,'',{entr:2,lift:L>=10,paint:L>=10?0xf4f2ee:six?0xeec85c:0xece3d0,balc:L>=10?0xdfe6ec:six?0xffffff:0xd8cdb8,redRoof:six,title:'Чорноморська'+(L>=10?' (ЖК «Едельвейс», 10 пов.)':six?', 5 (6 пов.)':'')});return;}
+     block(x,z,w,d,a,lv,ai++,'',{title:'Маякська дорога'});return;}
    if(k==='h'&&w>=6.5&&d>=5.5&&w<=24){vhouse(x,z,w,d,a,i,lv);return;}
    // сарай, гараж, велике підприємство — суцільний
    const F=frame(x,z,a),g=fgroup(F),prev=CUR;CUR=g;const H=k==='i'||w>22?6:k==='g'?2.6:3;
@@ -997,24 +1030,56 @@ const hsh=(x,z,k)=>hash((x|0)+':'+(z|0)+':'+(k||''));
 
  // ---- додаткові місця (немає на карті) ----
  V.ex.forEach(([role,x,z,a,w,d,nm])=>{const F=frame(x,z,a);
-   if(role==='tavria'){const B=vhall({x,z,a,w,d,h:7,c:0xf4f4f4,door:'-u',dw:5,name:'ТАВРІЯ В',signC:'#d8392b',signW:14,label:'🛒 Супермаркет «Таврія В»',floor:0xe9edf2,
-       inner:(F)=>{const hx=w/2,hz=d/2;
-         for(let r=0;r<6;r++)shelves(F,-hx+12,hx-6,-hz+3+r*3.1,-hz+3+r*3.1,1);
-         // овочі й фрукти
-         for(let k=0;k<4;k++){fsolid(F,2.2,.8,1.4,0x8d6e63,-hx+8,.4,-hz+3+k*3.2);for(let q=0;q<6;q++)box(.4,.3,.4,[0xff3b30,0xffcc00,0x34c759,0xff9500][k],-hx+7.3+(q%3)*.6,.95,-hz+2.7+k*3.2+Math.floor(q/3)*.6);}
-         // пекарня й кулінарія вздовж задньої стіни
-         counterF(F,hx-3,-hz+4,1.2,6,0xd9a066,0xf4e1c1);for(let q=0;q<6;q++)box(.5,.25,.3,0xd99a4e,hx-3,1.25,-hz+1.8+q*.8);sign('ПЕКАРНЯ',hx-.25,3.5,-hz+4,-Math.PI/2,4,'#d9a066');
-         counterF(F,hx-3,hz-5,1.2,6,0xffffff,0xd8392b);sign('КУЛІНАРІЯ',hx-.25,3.5,hz-5,-Math.PI/2,4,'#d8392b');
-         fe(F,hx-1.6,-hz+4,-Math.PI/2,'chef','Пекарка',['Свіжі круасани щойно з печі 🥐','Хліб «Хлібодарський» — найсмачніший!'],7);fe(F,hx-1.6,hz-5,-Math.PI/2,'chef','Кухар кулінарії',['Котлетки й салати на вагу 🥗','Пригощайтесь!'],7);
+   if(role==='tavria'){const B=vhall({x,z,a,w,d,h:7,c:0x34383d,noWin:1,door:'-u',dw:4,dc:0x222222,roofC:0xe2e2e2,label:'🛒 Супермаркет «Таврія В»',floor:0x8a9096,
+       inner:(F)=>{const hx=w/2,hz=d/2,DK=0x26292d;
+         // темна стеля, зелені балки, світлодіодні лінії, зелений неон над стелажами
+         box(w-.3,.1,d-.3,0x1b1f23,0,6.8,0);for(let u=-hx+4;u<hx;u+=6)box(.4,.45,d-.6,0x1f6b45,u,6.45,0);for(let v=-hz+3;v<hz;v+=4)box(w-2,.06,.14,LEDM,0,6.15,v);
+         [-1,1].forEach(sg=>box(w-.6,.16,.08,NEONM,0,3.3,sg*(hz-.15)));box(.08,.16,d-.6,NEONM,hx-.15,3.3,0);
+         // пристінні стелажі й ряди (чорні)
+         shelves(F,-hx+14,hx-12,-hz+.7,-hz+.7,1,null,DK);
+         for(let r=0;r<5;r++)shelves(F,-14,20,-hz+4.2+r*3,-hz+4.2+r*3,1,null,DK);
+         [['ОВОЧІ',0x3fbf6a],['СОКИ, ВОДА',0x1f6fd8],['ПИВО',0xd9a066],['СОЛОДОЩІ',0xff6b8b],['ПОБУТОВА ХІМІЯ',0x9b6bff]].forEach(([t,c2],r)=>sign(t,-14.4,3,-hz+4.2+r*3,-Math.PI/2,2.6,'#111111','#'+c2.toString(16).padStart(6,'0')));
+         // овочі й фрукти біля входу
+         for(let k=0;k<4;k++)for(let j=0;j<2;j++){const u=-25+j*4,v=-hz+4+k*3.4;fsolid(F,2.6,.8,1.6,0x6b4a2e,u,.4,v);for(let q=0;q<8;q++)box(.42,.3,.42,[0xff3b30,0xffcc00,0x34c759,0xff9500,0xb5651d,0x8bc34a,0xe53935,0xfdd835][(k*2+j+q)%8],u-.9+(q%4)*.6,.95,v-.3+Math.floor(q/4)*.6);}
+         sign('ОВОЧІ · ФРУКТИ',-23,4,-hz+.2,0,5,'#111111','#3fbf6a');
          // каси й каси самообслуговування
-         for(let k=0;k<3;k++){fsolid(F,1,1,2.6,0x5b6270,-hx+5,.5,hz-3-k*3.6);box(.4,.3,.6,0x111111,-hx+5,1.15,hz-2.4-k*3.6);fe(F,-hx+5.9,hz-3-k*3.6,-Math.PI/2,'shop','Касирка',['Пакет потрібен?','Картка «Таврії» є?','Гарного дня!'],2);}
-         for(let k=0;k<3;k++){fsolid(F,.8,1.4,.8,0xd8392b,-hx+4.5,.7,-hz+3+k*1.6);box(.6,.45,.05,0x3a7bd5,-hx+4.1,1.35,-hz+3+k*1.6,null,{emissive:0x1a3d6a});}
-         sign('САМООБСЛУГОВУВАННЯ',-hx+4.9,2.6,-hz+4.6,-Math.PI/2,3.4,'#1f6fd8');
-         fsolid(F,.6,2,2.4,0xd8392b,-hx+.6,1,hz-1.6);sign('ПОШТОМАТ',-hx+.95,2.3,hz-1.6,Math.PI/2,1.8,'#d8392b');
-         fact(F,-hx+1.6,hz-1.6,1.6,'📮 Забрати посилку з поштомату',()=>msg('📮 Посилку отримано! 🎁'));
-         for(let k=0;k<6;k++)box(.9,.8,1.2,0x9aa3ad,-hx+2,.6,-hz+9+k*1.1);}});
-     // вивіска з боку траси
-     {const g=fgroup(B.fr),prev=CUR;CUR=g;sign('ТАВРІЯ В',0,5.6,d/2+.25,0,12,'#d8392b');CUR=prev;DYN.add(g);B.roof.add(g);}
+         for(let k=0;k<3;k++){const v=-4-k*4;fsolid(F,2.8,1,1,DK,-30,.5,v);box(2.8,.06,1,0xd8392b,-30,1.03,v);box(.5,.4,.08,0x111111,-30.4,1.4,v+.3,null,{emissive:0x113355});box(.15,1.2,.15,0x222222,-29,1.6,v);sign(String(k+1),-29,2.5,v,-Math.PI/2,.5,'#1f6b45');fe(F,-30,v+.9,Math.PI,'shop','Касирка',['Пакет потрібен?','Картка «Таврії» є?','Гарного дня!'],2);}
+         for(let k=0;k<4;k++){const v=3.2+k*2.2;fsolid(F,.9,1.1,.9,0xdfe4ea,-30,.55,v);box(.1,.55,.7,0x223344,-30.3,1.45,v,null,{emissive:0x1d4a7a});box(.7,.06,.8,0xb0b6bd,-29.5,1.12,v);box(.05,.7,.6,0xd8392b,-29.1,1.5,v);}
+         sign('КАСИ САМООБСЛУГОВУВАННЯ',-30,3.3,6.5,-Math.PI/2,4.4,'#1f6b45');
+         // морозильні лари
+         for(let k=0;k<3;k++){fsolid(F,7,.9,1.8,0x1c1c1c,-10+k*8,.45,1.8);box(6.8,.06,1.6,WINM,-10+k*8,.93,1.8);for(let q=0;q<10;q++)box(.5,.2,.4,[0xffffff,0x5bb8ff,0xffcf3f,0xff6b8b][q%4],-13+k*8+q*.65,.75,1.8);}
+         // острів кулінарії під помаранчевою «короною»
+         {const cu=6,cv=10;[[cu,cv-2.6,9,1],[cu,cv+2.6,9,1],[cu-4.5,cv,1,4.2],[cu+4.5,cv,1,4.2]].forEach(([u,v,ww,dd])=>{fsolid(F,ww,1,dd,0x1c1c1c,u,.5,v);box(ww,.5,dd,0xcfe8f5,u,1.25,v,null,{transparent:true,opacity:.45});for(let q=0;q<Math.max(ww,dd)/0.7;q++)box(.45,.18,.35,[0xe57373,0xffb74d,0xf4d0c0,0xc0392b][q%4],ww>dd?u-ww/2+.4+q*.7:u,1.1,ww>dd?v:v-dd/2+.4+q*.7);});
+           cyl(6.2,.3,0xf1ebe2,cu,5.7,cv);for(let q=0;q<20;q++){const t=q/20*Math.PI*2;const m=box(.25,1.2,.9,ORNM,cu+Math.cos(t)*5.6,5,cv+Math.sin(t)*5.6);m.rotation.y=-t;}
+           sign('КУЛІНАРІЯ · КОВБАСИ · СИРИ',cu,4,cv-3.2,0,6,'#d8392b');
+           fe(F,cu-2,cv,0,'chef','Продавчиня кулінарії',['Котлетки й салати на вагу 🥗','Скільки зважити?','Ковбаска свіженька!'],7);fe(F,cu+2,cv,Math.PI,'shop','Продавчиня сирів',['Сир твердий, свіжий 🧀','Нарізати тоненько?'],2);}
+         // стіна «ХЛІБ»
+         {box(12,3.2,.1,0x8a4a36,-10,2.9,hz-.12);for(let q=0;q<8;q++)box(12,.12,.06,0xa0522d,-10,4.6+q*.18,hz-.2);sign('ХЛІБ',-10,5.3,hz-.25,Math.PI,4,'#7a3a22');
+           shelves(F,-15.5,-4.5,hz-.9,hz-.9,1,[0xd99a4e,0xc8955a,0xb5651d,0xe0b070,0xa0522d,0xf0c890],0x2b2b2b);}
+         // BAGETTA espresso bar
+         {counterF(F,-22,hz-2.6,6,1.1,0x163a32,0xcfe8f5);for(let q=0;q<8;q++)box(.5,.22,.35,[0xd99a4e,0xe0b070,0xb5651d][q%3],-24.5+q*.7,1.25,hz-2.6);
+           box(7,.5,.3,0x163a32,-22,4.2,hz-.3);sign('BAGETTA espresso bar',-22,4.2,hz-.48,Math.PI,6.6,'#163a32','#ffd23f');sign('B',-18.2,3.3,hz-.5,Math.PI,.9,'#111111','#ffd23f');
+           [-24,-22,-20].forEach((u,q)=>{box(.03,1.6,.03,0x111111,u,4.9,hz-2.6);const l=cyl(.4,.35,q===1?0xf4f4f4:0x222222,u,4,hz-2.6);box(.5,.05,.5,LEDM,u,3.82,hz-2.6);});
+           fe(F,-22,hz-1.4,Math.PI,'chef','Бариста Bagetta',['Еспресо чи капучино? ☕','Круасани щойно з печі 🥐','Фреш апельсиновий — 60 грн 🍊'],7);
+           tableF(F,-25,hz-6,0x222222,0xffd23f);tableF(F,-20,hz-6,0x222222,0xffd23f);}
+         // м’ясо і риба
+         {counterF(F,18,hz-1.6,10,1.2,0x1c1c1c,0xcfe8f5);for(let q=0;q<13;q++)box(.5,.2,.4,[0xc0392b,0xe57373,0xff8a65,0xf4d0c0][q%4],13.6+q*.7,1.2,hz-1.6);sign('М’ЯСО · РИБА',18,3.9,hz-.2,Math.PI,5,'#111111','#ff6b6b');fe(F,18,hz-.6,Math.PI,'chef','М’ясник',['Свинина, телятина — свіже 🥩','Фарш накрутити?'],7);}
+         // господарчі товари вздовж торцевої стіни
+         {fsolid(F,.8,2,d-10,DK,hx-.6,1,0);for(let q=0;q<Math.floor((d-10)/.6);q++)for(let r=0;r<3;r++)box(.84,.36,.45,[0xd8392b,0x3fbf6a,0x1f6fd8,0xffcf3f,0xff6b8b,0xffffff][(q+r*2)%6],hx-.6,.45+r*.6,-hz+5.3+q*.6);
+           sign('ГОСПОДАРЧІ ТОВАРИ',hx-.2,4,0,-Math.PI/2,7,'#111111','#ffffff');}
+         // поштомат і візки
+         fsolid(F,.6,2,2.4,0xd8392b,-hx+.6,1,-hz+2);sign('ПОШТОМАТ',-hx+.95,2.3,-hz+2,Math.PI/2,1.8,'#d8392b');
+         fact(F,-hx+1.6,-hz+2,1.6,'📮 Забрати посилку з поштомату',()=>msg('📮 Посилку отримано! 🎁'));
+         for(let k=0;k<5;k++)box(.9,.8,1.1,0xd8392b,-hx+1.4,.6,hz-2-k*1.15);}});
+     // фасад: графіт, скляна вітрина, козирок, червона вивіска; бік — теракотова вставка, зелена смуга, банери
+     {const g=fgroup(B.fr),prev=CUR;CUR=g;const hx=w/2,hz=d/2;
+       for(let v=-hz+1.6;v<hz-1;v+=2.4){if(Math.abs(v)<2.6)continue;box(.08,3,2.2,WINM,-hx-.26,1.6,v);}for(let v=-hz+.4;v<hz;v+=2.4)box(.14,3.2,.12,0x1c1c1c,-hx-.28,1.6,v);
+       for(let q=0;q<5;q++)box(.12,.1,d-2,0x1c1c1c,-hx-.3,3.4+q*.2,0);box(2.8,.2,9,0xf2f2f2,-hx-1.4,3.15,0);
+       sign('ТАВРІЯ В',-hx-.36,5.7,0,-Math.PI/2,8,'#e3262b');sign('МЕРЕЖА СУПЕРМАРКЕТІВ',-hx-.36,4.95,0,-Math.PI/2,6,'#e3262b');
+       [-1,1].forEach(sg=>{const z0=sg*(hz+.26),ry=sg>0?0:Math.PI;box(20,4.6,.1,0xb0603c,-hx+16,2.5,z0);box(w-28,.2,.08,0x2cc06a,10,3.4,z0);
+         [['🥩 М’ЯСО','#5a1a1a'],['🐟 РИБА','#1a3a5a'],['🍅 ОВОЧІ','#1f4a2a'],['🧀 СИРИ','#5a4a1a']].forEach(([t,bg],q)=>sign(t,-2+q*8,1.9,sg*(hz+.34),ry,3.6,bg));
+         sign('ТАВРІЯ В',hx-9,5.7,sg*(hz+.34),ry,7,'#e3262b');});
+       CUR=prev;}
      VPLACES.push(['🛒 Таврія В',...F.w(-w/2-8,0)]);}
    if(role==='parking'){const g=fgroup(F),prev=CUR;CUR=g;plane(w,d,0x50555e,0,.04,0);for(let k=0;k<=6;k++){box(.15,.02,5,0xffffff,-w/2+2+k*4.2,.06,-d/2+3);box(.15,.02,5,0xffffff,-w/2+2+k*4.2,.06,d/2-3);}CUR=prev;
      for(let k=0;k<5;k++){if(k%2)continue;const [cx,cz]=F.w(-w/2+4.1+k*4.2,-d/2+3);addCar(rm(),rc(),cx,cz,-a);const [c2,z2]=F.w(-w/2+4.1+(k+1)*4.2,d/2-3);addCar(rm(),rc(),c2,z2,-a+Math.PI);}}
