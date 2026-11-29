@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Мінімісто</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* Мінімісто: сонячне літнє містечко — блакитне небо, соковита трава, яскраві будиночки. Шрифти Baloo 2 + Nunito */
+:root{--ink:#1d2433;--sky:#5bb8ff;--sun:#ffcf3f;--leaf:#3fbf6a;--rose:#ff6b8b;--card:#ffffff}
+html,body{margin:0;height:100%;overflow:hidden;background:#9fd8ff;font-family:Nunito,system-ui,sans-serif;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
+*{box-sizing:border-box}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
+.hide{display:none!important}
+.tag{position:fixed;left:0;top:0;transform:translate(-50%,-100%);pointer-events:none;z-index:2;text-align:center;white-space:nowrap}
+.tag b{display:inline-block;background:#1d2433cc;color:#fff;border-radius:8px;padding:2px 7px;font:800 13px Nunito}
+.tag small{display:block;font:800 11px Nunito;color:#fff;text-shadow:0 1px 2px #000}
+.tag .bub{display:block;background:#fff;color:var(--ink);border-radius:12px;padding:5px 9px;font:700 13px Nunito;max-width:220px;white-space:normal;margin:0 auto 4px;box-shadow:0 3px 8px #0003}
+#top{position:fixed;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top));display:flex;gap:8px;align-items:flex-start;z-index:4;pointer-events:none;flex-wrap:wrap}
+.pill{background:#ffffffee;border-radius:999px;padding:6px 12px;font:800 14px Nunito;box-shadow:0 3px 0 #0002;pointer-events:auto;white-space:nowrap}
+.sp{flex:1}
+.hb{pointer-events:auto;border:0;border-radius:14px;padding:8px 12px;font:800 14px Nunito;background:#fff;box-shadow:0 3px 0 #0003;cursor:pointer}
+#where{background:#1d2433dd;color:#fff}
+#acts{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:4;display:grid;grid-template-columns:repeat(3,auto);gap:6px}
+#acts button{border:0;border-radius:16px;min-width:64px;height:58px;font:800 12px Nunito;background:#fff;box-shadow:0 4px 0 #0003;cursor:pointer;line-height:1.1}
+#acts button span{display:block;font-size:22px}
+#acts button.y{background:var(--sun)}
+#hint{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;background:#1d2433e6;color:#fff;border-radius:12px;padding:8px 14px;font:800 14px Nunito;pointer-events:none;text-align:center;max-width:92vw}
+#hint kbd{background:var(--sun);color:var(--ink);border-radius:5px;padding:0 5px;font:inherit}
+#msg{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:6;background:#fff;border-radius:14px;padding:9px 14px;font:800 15px Nunito;box-shadow:0 6px 16px #0003;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;max-width:92vw}
+#msg.on{opacity:1}
+#chatLog{position:fixed;left:10px;bottom:calc(150px + env(safe-area-inset-bottom));width:min(330px,60vw);z-index:4;pointer-events:none;display:flex;flex-direction:column;gap:3px}
+#chatLog div{background:#1d2433b3;color:#fff;border-radius:10px;padding:4px 9px;font:700 13px Nunito;width:fit-content;max-width:100%}
+#chatLog div b{color:var(--sun)}
+#chatBox{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:7;display:flex;gap:6px;max-width:520px}
+#chatBox input{flex:1;font:700 16px Nunito;border:0;border-radius:14px;padding:12px 14px;box-shadow:0 4px 12px #0003}
+#chatBox button{border:0;border-radius:14px;padding:0 16px;font:800 16px Nunito;background:var(--sun)}
+#joy{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:#ffffff40;border:3px solid #ffffffa0;z-index:4;display:none;touch-action:none}
+.touch #joy.on{display:block}
+.touch #chatLog{bottom:calc(150px + env(safe-area-inset-bottom))}
+#knob{position:absolute;left:36px;top:36px;width:44px;height:44px;border-radius:50%;background:var(--sun)}
+.ov{position:fixed;inset:0;z-index:8;background:#1d243399;display:grid;place-items:center;padding:14px;overflow:auto}
+.pan{width:min(560px,100%);background:#fff;border-radius:24px;padding:18px;box-shadow:0 20px 50px #0006;max-height:calc(100vh - 28px);overflow:auto}
+.pan h2{font:800 28px 'Baloo 2';margin:0 0 6px}
+.x{float:right;border:0;border-radius:12px;width:38px;height:38px;font:800 18px Nunito;background:#eef3fb;cursor:pointer}
+.big{width:100%;border:0;border-radius:16px;padding:14px;font:800 20px 'Baloo 2';background:var(--leaf);color:#fff;box-shadow:0 5px 0 #23864a;cursor:pointer;margin-top:10px}
+.lbl{font-weight:800;margin:12px 0 6px}
+.inp{width:100%;font:800 18px Nunito;border:2px solid #d5e3f5;border-radius:14px;padding:12px;text-align:center}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #d5e3f5;cursor:pointer}
+.sw button.on{box-shadow:0 0 0 3px var(--ink)}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.roles button,.cat button{border:0;border-radius:14px;padding:10px 6px;background:#eef3fb;font:800 13px Nunito;cursor:pointer}
+.roles button span,.cat button span{display:block;font-size:24px}
+.roles button.on{background:var(--sun)}
+.cat{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.muted{opacity:.65;font-size:14px}
+.title{font:800 clamp(40px,10vw,64px) 'Baloo 2';text-align:center;margin:0;line-height:1;color:var(--ink)}
+#prev{width:100%;height:150px;border-radius:16px;background:linear-gradient(#bfe6ff,#e9f7ff);display:block;margin-top:6px}
+.share{background:#eef3fb;border-radius:12px;padding:8px 10px;font:700 13px Nunito;word-break:break-all;margin-top:6px}
+.emo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.emo button{border:0;border-radius:14px;padding:12px;font:800 15px Nunito;background:#eef3fb;cursor:pointer}
+</style></head><body>
+<div id="top" class="hide">
+  <div class="pill" id="pOn">👥 1</div>
+  <div class="pill" id="where">🌳 Містечко</div>
+  <div class="sp"></div>
+  <button class="hb" id="bInv">🔗 Запросити</button>
+  <button class="hb" id="bExit">🚪 Вийти</button>
+</div>
+<div id="chatLog"></div>
+<div id="hint" class="hide"></div>
+<div id="msg"></div>
+<div id="joy"><div id="knob"></div></div>
+<div id="acts" class="hide">
+  <button id="aUse" class="y"><span>✋</span>Дія (E)</button>
+  <button id="aCar"><span>🚗</span>Авто (C)</button>
+  <button id="aChat"><span>💬</span>Чат (T)</button>
+  <button id="aEmo"><span>💃</span>Емоції (G)</button>
+  <button id="aHome"><span>🏠</span>Мій дім (H)</button>
+  <button id="aFurn"><span>🛋</span>Меблі (F)</button>
+</div>
+<div id="chatBox" class="hide"><input id="chatIn" maxlength="80" placeholder="Напиши повідомлення…" autocomplete="off"><button id="chatSend">➤</button></div>
+
+<div class="ov" id="intro"><div class="pan">
+  <p class="title">🏡 Мінімісто</p>
+  <p class="muted" style="text-align:center;margin:6px 0 0">Онлайн-містечко: обери будинок, обстав його меблями, катайся на авто, спілкуйся й грай ролі разом з іншими.</p>
+  <div class="lbl">Твоє ім’я</div><input class="inp" id="nm" maxlength="16" placeholder="Наприклад: Сергій">
+  <div class="lbl">Вигляд</div>
+  <canvas id="prev"></canvas>
+  <div class="muted" style="margin-top:6px">Одяг</div><div class="sw" id="swSh"></div>
+  <div class="muted" style="margin-top:6px">Волосся</div><div class="sw" id="swHr"></div>
+  <div class="muted" style="margin-top:6px">Шкіра</div><div class="sw" id="swSk"></div>
+  <div class="lbl">Роль</div><div class="roles" id="roles"></div>
+  <button class="big" id="go">▶ Увійти в місто</button>
+  <div class="muted" id="introMsg" style="text-align:center;margin-top:8px"></div>
+  <div class="share" id="shareTxt"></div>
+</div></div>
+<div class="ov hide" id="ov"><div class="pan" id="pan"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBNoFSsPnNXFfJPT-bG_WNXHYEvKnS245I",
+  authDomain: "tester-snizhky.firebaseapp.com",
+  databaseURL: "https://tester-snizhky-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "tester-snizhky",
+  storageBucket: "tester-snizhky.firebasestorage.app",
+  messagingSenderId: "771125523371",
+  appId: "1:771125523371:web:a97990502d28b3ecb1d8ee"
+};
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const tg=window.Telegram&&window.Telegram.WebApp;try{tg&&tg.ready();tg&&tg.expand();}catch(e){}
+const QP=new URLSearchParams(location.search);
+const ROOM='town_'+((QP.get('room')||'family').replace(/[^\w-]/g,'').slice(0,20)||'family');
+const LOCAL=QP.has('local')||typeof firebase==='undefined';
+const isTouch=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
+document.body.classList.add(isTouch?'touch':'mouse');
+let msgT=0;function msg(t,s){$('msg').textContent=t;$('msg').classList.add('on');msgT=s||2.4;}
+
+/* ================= ВИГЛЯД ================= */
+const SHIRTS=[0xff6b8b,0x5bb8ff,0x3fbf6a,0xffcf3f,0x9b6bff,0xff8a3d,0x1d2433,0xffffff],HAIRS=[0x3e2723,0x212121,0xffd54f,0xbf360c,0x9e9e9e,0xff6b8b],SKINS=[0xffdbac,0xf1c27d,0xe0ac69,0xc68642,0x8d5524];
+const ROLES={kid:['🧒','Мешканець',null],student:['🎒','Учень',null],teacher:['👩‍🏫','Учитель',0x6b5bd6],police:['👮','Поліцейський',0x1f4fa8],doctor:['🩺','Лікар',0xffffff],chef:['👨‍🍳','Кухар',0xfafafa],fire:['🚒','Пожежник',0xd8392b],shop:['🛒','Продавець',0x3fbf6a]};
+const ME={n:'',sh:0,hr:0,sk:1,role:'kid'};
+try{Object.assign(ME,JSON.parse(localStorage.getItem('town_me')||'{}'));}catch(e){}
+function sw(id,arr,key){$(id).innerHTML=arr.map((c,i)=>`<button data-i="${i}" class="${ME[key]===i?'on':''}" style="background:#${c.toString(16).padStart(6,'0')}"></button>`).join('');
+  $(id).onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;ME[key]=+b.dataset.i;sw(id,arr,key);drawPrev();};}
+function drawRoles(){$('roles').innerHTML=Object.keys(ROLES).map(k=>`<button data-r="${k}" class="${ME.role===k?'on':''}"><span>${ROLES[k][0]}</span>${ROLES[k][1]}</button>`).join('');
+  $('roles').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;ME.role=b.dataset.r;drawRoles();drawPrev();};}
+$('nm').value=ME.n||'';sw('swSh',SHIRTS,'sh');sw('swHr',HAIRS,'hr');sw('swSk',SKINS,'sk');drawRoles();
+const link=location.origin+location.pathname+'?room='+encodeURIComponent(ROOM.slice(5));
+$('shareTxt').innerHTML='🔗 Посилання для друзів і родини (кімната «'+esc(ROOM.slice(5))+'»):<br>'+esc(link);
+
+/* ================= 3D ================= */
+const renderer=new THREE.WebGLRenderer({antialias:!isTouch});renderer.setPixelRatio(Math.min(devicePixelRatio,isTouch?1.5:2));renderer.shadowMap.enabled=true;
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fd8ff);scene.fog=new THREE.Fog(0x9fd8ff,70,170);
+const camera=new THREE.PerspectiveCamera(65,1,.1,300);
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<.8?80:65;camera.updateProjectionMatrix();}addEventListener('resize',resize);resize();
+scene.add(new THREE.HemisphereLight(0xffffff,0x6a8f5a,.85));
+const sun=new THREE.DirectionalLight(0xfff4dc,.75);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,far:150});scene.add(sun,sun.target);
+const mats={};const M=(c,o)=>{const k=c+JSON.stringify(o||{});return mats[k]||(mats[k]=new THREE.MeshLambertMaterial(Object.assign({color:c},o||{})));};
+const G=new THREE.BoxGeometry(1,1,1),GC=new THREE.CylinderGeometry(.5,.5,1,16),GS=new THREE.SphereGeometry(.5,12,10);
+function box(w,h,d,c,x,y,z,par,o){const m=new THREE.Mesh(G,M(c,o));m.scale.set(w,h,d);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(par||scene).add(m);return m;}
+function texC(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
+function sign(text,x,y,z,ry,w,bg,fg){const t=texC(512,128,(g,W,H)=>{g.fillStyle=bg||'#1d2433';g.fillRect(0,0,W,H);g.fillStyle=fg||'#fff';let fs=70;g.font='800 '+fs+'px "Baloo 2", Nunito, sans-serif';while(g.measureText(text).width>W-30&&fs>20){fs-=2;g.font='800 '+fs+'px "Baloo 2", Nunito, sans-serif';}g.textAlign='center';g.textBaseline='middle';g.fillText(text,W/2,H/2+4);});
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w/4),new THREE.MeshBasicMaterial({map:t}));m.position.set(x,y,z);m.rotation.y=ry||0;scene.add(m);return m;}
+const statics=[]; // AABB {x0,x1,z0,z1,y1}
+function solid(w,h,d,c,x,y,z,o){const m=box(w,h,d,c,x,y,z,null,o);statics.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,y1:y+h/2,m});return m;}
+
+// земля й дороги
+{const g=new THREE.Mesh(new THREE.PlaneGeometry(240,240),M(0x7fcf6a));g.rotation.x=-Math.PI/2;g.receiveShadow=true;scene.add(g);
+ const road=texC(128,128,(g,W)=>{g.fillStyle='#4a4f5a';g.fillRect(0,0,W,W);g.fillStyle='#ffe27a';g.fillRect(60,8,8,40);g.fillRect(60,80,8,40);});
+ const rx=road.clone();rx.needsUpdate=true;rx.repeat.set(1,30);const rz=road.clone();rz.needsUpdate=true;rz.repeat.set(1,30);
+ const r1=new THREE.Mesh(new THREE.PlaneGeometry(10,200),new THREE.MeshLambertMaterial({map:rz}));r1.rotation.x=-Math.PI/2;r1.position.y=.02;r1.receiveShadow=true;scene.add(r1);
+ const r2=new THREE.Mesh(new THREE.PlaneGeometry(10,200),new THREE.MeshLambertMaterial({map:rx}));r2.rotation.x=-Math.PI/2;r2.rotation.z=Math.PI/2;r2.position.y=.021;r2.receiveShadow=true;scene.add(r2);
+ [[-6.2,0,1.6,200],[6.2,0,1.6,200]].forEach(([x,z,w,d])=>{box(w,.15,d,0xd9d4cc,x,.075,z);box(d,.15,w,0xd9d4cc,z,.075,x);});
+ for(let i=0;i<40;i++){const a=Math.random()*Math.PI*2,r=70+Math.random()*40;tree(Math.cos(a)*r,Math.sin(a)*r);}}
+function tree(x,z,s){s=s||1;box(.5*s,2*s,.5*s,0x8d6e63,x,1*s,z);box(2.4*s,2.2*s,2.4*s,0x2e9e4f,x,3*s,z);box(1.5*s,1.2*s,1.5*s,0x3fbf6a,x,4.5*s,z);statics.push({x0:x-.4,x1:x+.4,z0:z-.4,z1:z+.4,y1:2});}
+// парк із фонтаном
+{const cx=-30,cz=-44;const p=new THREE.Mesh(new THREE.PlaneGeometry(30,30),M(0x6cc35b));p.rotation.x=-Math.PI/2;p.position.set(cx,.01,cz);scene.add(p);
+ const f=new THREE.Mesh(GC,M(0xd9d4cc));f.scale.set(6,.8,6);f.position.set(cx,.4,cz);scene.add(f);const w=new THREE.Mesh(GC,M(0x5bb8ff,{emissive:0x0a3a66}));w.scale.set(5.4,.1,5.4);w.position.set(cx,.82,cz);scene.add(w);
+ box(.6,2.2,.6,0xd9d4cc,cx,1.1,cz);statics.push({x0:cx-3,x1:cx+3,z0:cz-3,z1:cz+3,y1:.8});
+ [[-8,0],[8,0],[0,-8],[0,8]].forEach(([dx,dz])=>{box(2.2,.15,.6,0x8d5a3a,cx+dx,.5,cz+dz);box(.15,.5,.5,0x333333,cx+dx-1,.25,cz+dz);box(.15,.5,.5,0x333333,cx+dx+1,.25,cz+dz);});
+ [[-11,-11],[11,-11],[-11,11],[11,11],[0,-12],[-12,0]].forEach(([dx,dz])=>tree(cx+dx,cz+dz));
+ sign('ПАРК',cx,3.4,cz+13,0,4,'#3fbf6a');}
+// громадські будівлі (фасади)
+function building(x,z,w,d,h,c,name,ry,signC){solid(w,h,d,c,x,h/2,z);box(w+.4,.4,d+.4,0x6b5a4a,x,h+.2,z);
+  const off=ry?d/2+.02:-d/2-.02;const sx=ry?x:x,sz=ry?z+d/2+.05:z-d/2-.05;sign(name,sx,h-1.2,sz,ry?0:Math.PI,Math.min(w-1,9),signC);
+  box(2.2,3,.1,0x5b3a29,x,1.5,ry?z+d/2+.06:z-d/2-.06);
+  for(let i=-1;i<=1;i+=2)box(2.4,1.6,.1,0xbfe8ff,x+i*(w/3),h*.45,ry?z+d/2+.06:z-d/2-.06,null,{emissive:0x22445a});}
+building(28,-30,22,14,9,0xffd27a,'ШКОЛА',1,'#6b5bd6');
+building(28,30,14,12,6,0xff9fb3,'КАФЕ «ПЛЮШКА»',0,'#ff6b8b');
+building(-28,30,16,12,7,0xe6f2ff,'ЛІКАРНЯ',0,'#d8392b');
+building(52,-12,12,10,6,0x9fb8ff,'ПОЛІЦІЯ',1,'#1f4fa8');
+building(52,14,12,10,6,0xffb36b,'ПОЖЕЖНА',0,'#d8392b');
+building(-70,-12,12,10,5,0xb8f0c0,'МАГАЗИН',1,'#3fbf6a');
+// ліхтарі
+for(let i=-90;i<=90;i+=18){if(Math.abs(i)<8)continue;[[-7.4,i],[7.4,i],[i,-7.4],[i,7.4]].forEach(([x,z])=>{box(.2,4,.2,0x333333,x,2,z);box(.5,.3,.5,0xfff3c4,x,4.1,z,null,{emissive:0x665522});});}
+
+/* ================= БУДИНКИ ================= */
+const HC=[0xff9fb3,0x9fd3ff,0xffe27a,0xb8f0c0,0xd8b8ff,0xffc49f];
+const HOUSES=[];
+[[-24,-12,1],[-44,-12,1],[-24,13,0],[-44,13,0],[24,-10,1],[24,12,0]].forEach(([x,z,front],i)=>{
+  // front: 1 — двері дивляться на +z (до дороги), 0 — на -z
+  const W=11,D=9,H=3.6,h={id:'h'+(i+1),x,z,front,W,D,c:HC[i],num:i+1};
+  const fz=front?z+D/2:z-D/2,bz=front?z-D/2:z+D/2;
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(W,D),M(0xd9b48a));fl.rotation.x=-Math.PI/2;fl.position.set(x,.05,z);fl.receiveShadow=true;scene.add(fl);
+  solid(W,H,.3,h.c,x,H/2,bz);solid(.3,H,D,h.c,x-W/2,H/2,z);solid(.3,H,D,h.c,x+W/2,H/2,z);
+  solid((W-2)/2,H,.3,h.c,x-W/4-.5,H/2,fz);solid((W-2)/2,H,.3,h.c,x+W/4+.5,H/2,fz);box(2,H-2.6,.3,h.c,x,2.6+(H-2.6)/2,fz);
+  [-1,1].forEach(s=>box(1.6,1.1,.08,0xbfe8ff,x+s*3.2,1.8,fz+(front?.17:-.17),null,{emissive:0x1a3a55}));
+  const roof=new THREE.Group();const r1=box(W+1,.4,D/2+.8,0x8a3b2e,0,0,0,roof);r1.position.set(0,H+1,-D/4-.2);r1.rotation.x=.45;const r2=box(W+1,.4,D/2+.8,0x8a3b2e,0,0,0,roof);r2.position.set(0,H+1,D/4+.2);r2.rotation.x=-.45;
+  box(W,1.6,.3,h.c,0,H+.8,-D/2,roof).scale.set(W,.01,.3);roof.position.set(x,0,z);scene.add(roof);h.roof=roof;
+  // двері
+  const dp=new THREE.Group();dp.position.set(x-1,0,fz);scene.add(dp);const dm=box(2,2.6,.15,0x6b4228,1,1.3,0,dp);box(.15,.15,.25,0xffcf3f,1.7,1.3,0,dp);h.door=dp;
+  h.doorBox={x0:x-1,x1:x+1,z0:fz-.2,z1:fz+.2,y1:2.6,door:h};
+  // поштова скринька (місце «оформлення» будинку)
+  const mz=front?fz+2.2:fz-2.2;box(.15,1,.15,0x333333,x+3,.5,mz);box(.6,.45,.4,h.c,x+3,1.1,mz);h.mail=new THREE.Vector3(x+3,0,mz);
+  h.sign=null;h.inside={x0:x-W/2+.3,x1:x+W/2-.3,z0:z-D/2+.3,z1:z+D/2-.3};
+  h.items=new THREE.Group();scene.add(h.items);
+  HOUSES.push(h);});
+function houseSign(h,txt){if(h.sign)scene.remove(h.sign);const fz=h.front?h.z+h.D/2+.18:h.z-h.D/2-.18;h.sign=sign(txt,h.x,3.1,fz,h.front?0:Math.PI,3.2,'#ffffff','#1d2433');}
+HOUSES.forEach(h=>houseSign(h,'🏠 №'+h.num+' · вільний'));
+
+/* ================= МЕБЛІ ================= */
+const FURN={
+ sofa:['🛋','Диван',g=>{box(2.2,.5,.9,0xff6b8b,0,.25,0,g);box(2.2,.7,.2,0xff6b8b,0,.7,-.35,g);box(.2,.4,.9,0xe0557a,-1,.6,0,g);box(.2,.4,.9,0xe0557a,1,.6,0,g);},[2.2,.9]],
+ bed:['🛏','Ліжко',g=>{box(1.6,.4,2.2,0x8d6e63,0,.2,0,g);box(1.5,.2,2.1,0xffffff,0,.5,0,g);box(1.5,.08,1.3,0x5bb8ff,0,.62,.35,g);box(1.6,1,.15,0x6d4c41,0,.5,-1.05,g);},[1.6,2.2]],
+ table:['🍽','Стіл',g=>{box(1.4,.08,.9,0xc8834a,0,.75,0,g);[[-.6,-.35],[.6,-.35],[-.6,.35],[.6,.35]].forEach(([x,z])=>box(.08,.72,.08,0x6b4228,x,.36,z,g));},[1.4,.9]],
+ chair:['🪑','Стілець',g=>{box(.5,.08,.5,0xc8834a,0,.45,0,g);box(.5,.5,.08,0xc8834a,0,.7,-.21,g);[[-.2,-.2],[.2,-.2],[-.2,.2],[.2,.2]].forEach(([x,z])=>box(.06,.43,.06,0x6b4228,x,.21,z,g));},[.5,.5]],
+ tv:['📺','Телевізор',g=>{box(1.6,.5,.5,0x5d4037,0,.25,0,g);box(1.4,.8,.08,0x111111,0,.95,0,g);box(1.25,.68,.02,0x3a7bd5,0,.95,.05,g,{emissive:0x1a3d6a});},[1.6,.5]],
+ lamp:['💡','Торшер',g=>{box(.35,.05,.35,0x333333,0,.03,0,g);box(.05,1.4,.05,0xb0a080,0,.75,0,g);box(.45,.4,.45,0xfff0b0,0,1.6,0,g,{emissive:0x886622});},[.4,.4]],
+ plant:['🪴','Вазон',g=>{box(.5,.45,.5,0xc8834a,0,.22,0,g);box(.8,.6,.8,0x2e9e4f,0,.75,0,g);box(.45,.45,.45,0x3fbf6a,0,1.25,0,g);},[.5,.5]],
+ fridge:['🧊','Холодильник',g=>{box(.8,1.9,.7,0xf5f5f5,0,.95,0,g);box(.04,.5,.04,0x9e9e9e,.3,1.2,.36,g);},[.8,.7]],
+ shelf:['📚','Книжкова шафа',g=>{box(1.2,2,.35,0x8d6e63,0,1,0,g);[.45,.95,1.45].forEach((y,j)=>{for(let i=0;i<4;i++)box(.22,.35,.25,[0xff6b8b,0x5bb8ff,0xffcf3f,0x3fbf6a][(i+j)%4],-.4+i*.27,y,.06,g);});},[1.2,.35]],
+ rug:['🟥','Килим',g=>{box(2.4,.02,1.6,0x9b6bff,0,.01,0,g);box(2,.025,1.2,0xffcf3f,0,.012,0,g);},[2.4,1.6]],
+ piano:['🎹','Піаніно',g=>{box(1.5,1.2,.6,0x111111,0,.6,0,g);box(1.4,.05,.3,0xffffff,0,.78,.4,g);},[1.5,.6]],
+ aqua:['🐠','Акваріум',g=>{box(1.4,.7,.6,0x333333,0,.35,0,g);box(1.3,.8,.5,0x5bb8ff,0,1.1,0,g,{transparent:true,opacity:.6,emissive:0x0a3a66});box(.2,.1,.05,0xff8a00,-.2,1.1,.1,g);},[1.4,.6]],
+};
+
+/* ================= АВАТАРИ (блочні, як у Roblox) ================= */
+function avatar(a){
+  const g=new THREE.Group(),sh=SHIRTS[a.sh]||SHIRTS[0],hr=HAIRS[a.hr]||HAIRS[0],sk=SKINS[a.sk]||SKINS[1],role=ROLES[a.role]||ROLES.kid,rc=role[2]!=null?role[2]:sh;
+  const add=(w,h,d,c,x,y,z,par)=>box(w,h,d,c,x,y,z,par||g);
+  add(.9,.9,.5,rc,0,1.55,0);add(.7,.7,.7,sk,0,2.4,0);add(.74,.2,.74,hr,0,2.8,0);add(.74,.5,.15,hr,0,2.55,-.3);
+  add(.12,.12,.02,0x111111,-.16,2.45,.36);add(.12,.12,.02,0x111111,.16,2.45,.36);add(.25,.05,.02,0x8a3b2e,0,2.22,.36);
+  if(a.role==='police'){add(.8,.18,.8,0x14306a,0,2.88,0);add(.2,.2,.02,0xffcf3f,.2,1.75,.26);}
+  if(a.role==='chef'){add(.6,.5,.6,0xffffff,0,3.05,0);}
+  if(a.role==='doctor'){add(.25,.25,.02,0xd8392b,-.2,1.75,.26);}
+  if(a.role==='fire'){add(.85,.2,.85,0xffcf3f,0,2.9,0);}
+  if(a.role==='student'){add(.6,.7,.25,0xff8a3d,0,1.55,-.38);}
+  const limb=(x,y,w,h,c)=>{const p=new THREE.Group();p.position.set(x,y,0);const m=box(w,h,w,c,0,-h/2,0,p);g.add(p);return p;};
+  g.userData={la:limb(-.6,2,.35,.85,sk),ra:limb(.6,2,.35,.85,sk),ll:limb(-.22,1.1,.4,1.1,0x2b3a55),rl:limb(.22,1.1,.4,1.1,0x2b3a55)};
+  // рукави кольору одягу
+  [g.userData.la,g.userData.ra].forEach(p=>box(.37,.35,.37,rc,0,-.17,0,p));
+  // авто (ховається, поки пішки)
+  const car=new THREE.Group();box(2.2,.8,3.8,sh,0,.7,0,car);box(1.9,.7,2,0xbfe8ff,0,1.4,-.2,car,{transparent:true,opacity:.7});[[-1,1.2],[1,1.2],[-1,-1.2],[1,-1.2]].forEach(([x,z])=>{const w=new THREE.Mesh(GC,M(0x222222));w.scale.set(.7,.3,.7);w.rotation.z=Math.PI/2;w.position.set(x,.35,z);car.add(w);});
+  box(.4,.2,.05,0xfff3c4,-.7,.8,1.91,car,{emissive:0x666633});box(.4,.2,.05,0xfff3c4,.7,.8,1.91,car,{emissive:0x666633});
+  car.visible=false;g.add(car);g.userData.car=car;
+  scene.add(g);return g;}
+function animAv(g,phase,amp,emo,t){const u=g.userData,s=Math.sin(phase)*amp;
+  u.ll.rotation.x=s;u.rl.rotation.x=-s;u.la.rotation.x=-s;u.ra.rotation.x=s;u.la.rotation.z=u.ra.rotation.z=0;g.rotation.z=0;
+  if(emo==='wave'){u.ra.rotation.x=-2.6;u.ra.rotation.z=Math.sin(t*10)*.4;}
+  if(emo==='dance'){u.la.rotation.z=-1.2+Math.sin(t*8)*.6;u.ra.rotation.z=1.2-Math.sin(t*8)*.6;u.ll.rotation.x=Math.sin(t*8)*.5;u.rl.rotation.x=-Math.sin(t*8)*.5;g.rotation.z=Math.sin(t*4)*.12;}
+  if(emo==='sit'){u.ll.rotation.x=u.rl.rotation.x=-1.5;}
+  if(emo==='jump'){u.la.rotation.x=u.ra.rotation.x=-2.8;}
+  const inCar=!!u.car.visible;[u.ll,u.rl].forEach(l=>l.visible=!inCar);}
+
+// прев’ю на екрані входу
+const pr=new THREE.WebGLRenderer({canvas:$('prev'),antialias:true,alpha:true});const ps=new THREE.Scene(),pc=new THREE.PerspectiveCamera(35,2,.1,20);pc.position.set(0,1.9,6.5);pc.lookAt(0,1.6,0);
+ps.add(new THREE.HemisphereLight(0xffffff,0x888888,1.1));let pav=null;
+function drawPrev(){if(pav){scene.remove(pav);}pav=avatar(ME);scene.remove(pav);ps.clear();ps.add(new THREE.HemisphereLight(0xffffff,0x888888,1.1));ps.add(pav);}
+drawPrev();
+
+/* ================= МЕРЕЖА =================
+   спільний інтерфейс: init, now, setMe, onPlayers, claim, release, setHouse, onHouses, addItem, delItem, say, onChat, leave */
+function netFirebase(room){
+  const N={};let db,uid,base,off=0;
+  N.init=async()=>{firebase.initializeApp(FIREBASE_CONFIG);await firebase.auth().signInAnonymously();uid=firebase.auth().currentUser.uid;db=firebase.database();base=db.ref('rooms/'+room);
+    db.ref('.info/serverTimeOffset').on('value',s=>off=s.val()||0);base.child('players/'+uid).onDisconnect().remove();return uid;};
+  N.now=()=>Date.now()+off;
+  N.setMe=st=>base.child('players/'+uid).set(st).catch(()=>{});
+  N.onPlayers=cb=>base.child('players').on('value',s=>cb(s.val()||{}));
+  N.onHouses=cb=>base.child('houses').on('value',s=>cb(s.val()||{}));
+  N.claim=(hid,name)=>base.child('houses/'+hid).transaction(cur=>cur&&cur.o&&cur.o!==uid?undefined:{o:uid,on:name,lock:false,items:{}}).then(r=>{if(r.committed){base.child('houses/'+hid).onDisconnect().remove();}return r.committed;});
+  N.release=hid=>{base.child('houses/'+hid).onDisconnect().cancel();return base.child('houses/'+hid).remove();};
+  N.setLock=(hid,v)=>base.child('houses/'+hid+'/lock').set(v);
+  N.addItem=(hid,it)=>base.child('houses/'+hid+'/items').push(it);
+  N.delItem=(hid,key)=>base.child('houses/'+hid+'/items/'+key).remove();
+  N.say=m=>{const r=base.child('chat').push(m);};
+  N.onChat=cb=>base.child('chat').limitToLast(30).on('child_added',s=>cb(s.key,s.val()));
+  N.leave=()=>{try{base.child('players/'+uid).remove();}catch(e){}};
+  return N;}
+function netLocal(room){
+  // для перевірки без інтернету: вкладки одного браузера бачать одна одну
+  const N={},ch=new BroadcastChannel(room),L={players:{},houses:{}};let uid='u'+Math.random().toString(36).slice(2,8),pc=[],hc=[],cc=[],seq=0;
+  const emP=()=>pc.forEach(f=>f(JSON.parse(JSON.stringify(L.players)))),emH=()=>hc.forEach(f=>f(JSON.parse(JSON.stringify(L.houses))));
+  ch.onmessage=e=>{const m=e.data;if(m.k==='p'){L.players[m.id]=m.st;emP();}if(m.k==='bye'){delete L.players[m.id];emP();}if(m.k==='h'){L.houses=m.h;emH();}if(m.k==='c')cc.forEach(f=>f(m.key,m.m));if(m.k==='sync')ch.postMessage({k:'h',h:L.houses});};
+  const pushH=()=>{ch.postMessage({k:'h',h:L.houses});emH();};
+  N.init=async()=>{ch.postMessage({k:'sync'});return uid;};N.now=()=>Date.now();
+  N.setMe=st=>{L.players[uid]=st;ch.postMessage({k:'p',id:uid,st});emP();};
+  N.onPlayers=cb=>pc.push(cb);N.onHouses=cb=>{hc.push(cb);cb(L.houses);};
+  N.claim=async(hid,name)=>{const c=L.houses[hid];if(c&&c.o&&c.o!==uid)return false;L.houses[hid]={o:uid,on:name,lock:false,items:{}};pushH();return true;};
+  N.release=async hid=>{delete L.houses[hid];pushH();};
+  N.setLock=async(hid,v)=>{if(L.houses[hid]){L.houses[hid].lock=v;pushH();}};
+  N.addItem=async(hid,it)=>{const h=L.houses[hid];if(!h)return;h.items=h.items||{};h.items['i'+uid+(seq++)]=it;pushH();};
+  N.delItem=async(hid,key)=>{const h=L.houses[hid];if(h&&h.items){delete h.items[key];pushH();}};
+  N.say=m=>{const key='c'+Date.now()+Math.random();ch.postMessage({k:'c',key,m});cc.forEach(f=>f(key,m));};
+  N.onChat=cb=>cc.push(cb);N.leave=()=>ch.postMessage({k:'bye',id:uid});
+  return N;}
+
+/* ================= СТАН ================= */
+let net=null,myId=null,players={},houses={},seen={};
+const P={x:0,y:0,z:20,ry:Math.PI,vy:0,car:false,emo:'',emoT:0,phase:0,g:null,say:'',sayT:0};
+const others={}; // id -> {g,tag,x,z,ry,...}
+const keys={};let JX=0,JY=0,yaw=Math.PI,pitch=.35;
+const BAD=/(бля|хуй|хує|пизд|сука|єба|еба|нах|мудак|гандон|fuck|shit)/gi;
+const clean=t=>String(t||'').replace(BAD,'***').slice(0,80);
+
+/* ================= ВХІД ================= */
+$('go').onclick=async()=>{
+  const n=$('nm').value.trim().slice(0,16);if(!n){$('introMsg').textContent='✍ Введи своє ім’я';$('nm').focus();return;}
+  ME.n=n;try{localStorage.setItem('town_me',JSON.stringify(ME));}catch(e){}
+  $('go').disabled=true;$('go').textContent='⏳ Підключаюся…';
+  try{const nn=LOCAL?netLocal(ROOM):netFirebase(ROOM);myId=await nn.init();net=nn;}
+  catch(e){$('introMsg').textContent='Не вдалося підключитися: '+e.message;$('go').disabled=false;$('go').textContent='▶ Увійти в місто';return;}
+  P.g=avatar(ME);
+  net.onPlayers(p=>{const now=performance.now();for(const id in p){const o=players[id];if(!o||!p[id]||o.t!==p[id].t)seen[id]=now;if(!o&&p[id]&&id!==myId&&playersReady)msg('👋 '+p[id].n+' прийшов(-ла) в місто',2.5);}players=p;playersReady=true;});
+  net.onHouses(h=>{houses=h;applyHouses();});
+  net.onChat((k,m)=>chatLine(m));
+  $('intro').classList.add('hide');$('top').classList.remove('hide');$('acts').classList.remove('hide');$('joy').classList.add('on');
+  net.say({n:'🏙',m:ME.n+' заходить у місто',t:net.now(),sys:1});
+  msg(isTouch?'Джойстик — ходити, тягни екран — камера':'WASD — ходити, мишка — камера (клацни по грі), E — дія, C — авто, T — чат',4);
+};
+let playersReady=false;
+const fresh=id=>id===myId||performance.now()-(seen[id]||0)<8000;
+
+/* ================= БУДИНКИ: ЗАСТОСУВАННЯ ================= */
+function myHouse(){return HOUSES.find(h=>houses[h.id]&&houses[h.id].o===myId);}
+function applyHouses(){
+  HOUSES.forEach(h=>{const st=houses[h.id];
+    houseSign(h,st?'🏠 '+st.on+(st.lock?' 🔒':''):'🏠 №'+h.num+' · вільний');
+    h.door.rotation.y=st&&st.lock?0:-1.4;
+    h.items.clear();h.keys=[];
+    if(st&&st.items)Object.keys(st.items).forEach(k=>{const it=st.items[k],F=FURN[it.k];if(!F)return;const g=new THREE.Group();F[2](g);g.position.set(it.x,.05,it.z);g.rotation.y=it.r||0;h.items.add(g);h.keys.push({k,x:it.x,z:it.z,kind:it.k});});});
+}
+function houseAt(x,z){return HOUSES.find(h=>x>h.inside.x0-.3&&x<h.inside.x1+.3&&z>h.inside.z0-.3&&z<h.inside.z1+.3);}
+
+/* ================= ДІЇ ================= */
+function nearMail(){return HOUSES.find(h=>Math.hypot(P.x-h.mail.x,P.z-h.mail.z)<2.2);}
+function nearDoor(){return HOUSES.find(h=>{const dx=P.x-h.x,dz=P.z-(h.doorBox.z0+.2);return Math.abs(dx)<1.6&&Math.abs(dz)<2;});}
+function nearItem(){const h=myHouse();if(!h||!h.keys)return null;let b=null,bd=1.6;h.keys.forEach(it=>{const d=Math.hypot(P.x-it.x,P.z-it.z);if(d<bd){bd=d;b=it;}});return b?{h,it:b}:null;}
+function hintText(){
+  if(!net)return '';
+  const m=nearMail(),d=nearDoor(),it=nearItem();
+  if(m){const st=houses[m.id];if(!st)return `<kbd>E</kbd> Заселитися в будинок №${m.num}`;if(st.o===myId)return `<kbd>E</kbd> Мій будинок: замок, меблі, виселитися`;return `🏠 Тут живе ${esc(st.on)}`;}
+  if(it)return `<kbd>E</kbd> Прибрати: ${FURN[it.it.kind][1]}`;
+  if(d){const st=houses[d.id];if(st&&st.o===myId)return `<kbd>E</kbd> ${st.lock?'Відімкнути':'Замкнути'} двері`;if(st&&st.lock)return `🔒 Зачинено. Хазяїн: ${esc(st.on)}`;}
+  return '';}
+async function use(){
+  if(!net)return;const m=nearMail(),d=nearDoor(),it=nearItem();
+  if(m){const st=houses[m.id];
+    if(!st){if(myHouse()){msg('У тебе вже є будинок 🏠 Спершу виселись зі старого');return;}const ok=await net.claim(m.id,ME.n);msg(ok?'🎉 Вітаємо з новосіллям! Будинок №'+m.num+' твій':'Цей будинок щойно зайняли');return;}
+    if(st.o===myId){openHouseMenu(m);return;} msg('Тут живе '+st.on);return;}
+  if(it){net.delItem(it.h.id,it.it.k);msg('Прибрано: '+FURN[it.it.kind][1]);return;}
+  if(d){const st=houses[d.id];if(st&&st.o===myId){net.setLock(d.id,!st.lock);msg(st.lock?'🔓 Двері відчинено':'🔒 Двері замкнено — інші не зайдуть');return;}}
+  msg('Підійди до поштової скриньки біля будинку, щоб заселитися');}
+function openHouseMenu(h){const st=houses[h.id];
+  ov(`<button class="x" data-x>✕</button><h2>🏠 Будинок №${h.num}</h2><p class="muted">Хазяїн: <b>${esc(st.on)}</b>. Двері: ${st.lock?'🔒 замкнені':'🔓 відчинені'}.</p>
+    <button class="big" data-l style="background:${st.lock?'#3fbf6a':'#1d2433'}">${st.lock?'🔓 Відімкнути двері':'🔒 Замкнути двері'}</button>
+    <button class="big" data-f style="background:#ff6b8b;box-shadow:0 5px 0 #c94a68">🛋 Ставити меблі</button>
+    <button class="big" data-r style="background:#999;box-shadow:0 5px 0 #666">🚪 Виселитися (будинок стане вільним)</button>`);
+  $('pan').querySelector('[data-x]').onclick=closeOv;
+  $('pan').querySelector('[data-l]').onclick=()=>{net.setLock(h.id,!st.lock);closeOv();};
+  $('pan').querySelector('[data-f]').onclick=()=>{closeOv();openFurn();};
+  $('pan').querySelector('[data-r]').onclick=()=>{net.release(h.id);closeOv();msg('Ти виселився(-лася) з будинку');};}
+function openFurn(){const h=myHouse();
+  if(!h){msg('Спершу заселись у будинок 🏠');return;}
+  if(houseAt(P.x,P.z)!==h){msg('Зайди всередину свого будинку, щоб ставити меблі');return;}
+  const cnt=houses[h.id]&&houses[h.id].items?Object.keys(houses[h.id].items).length:0;
+  ov(`<button class="x" data-x>✕</button><h2>🛋 Меблі</h2><p class="muted">Предмет з’явиться перед тобою. Щоб прибрати — підійди й натисни «Дія». Поставлено: ${cnt}/30</p>
+    <div class="cat">${Object.keys(FURN).map(k=>`<button data-k="${k}"><span>${FURN[k][0]}</span>${FURN[k][1]}</button>`).join('')}</div>`);
+  $('pan').querySelector('[data-x]').onclick=closeOv;
+  $('pan').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(cnt>=30){msg('Забагато меблів 🙂');return;}
+    const k=b.dataset.k,x=Math.max(h.inside.x0+.6,Math.min(h.inside.x1-.6,P.x+Math.sin(P.ry)*1.6)),z=Math.max(h.inside.z0+.6,Math.min(h.inside.z1-.6,P.z+Math.cos(P.ry)*1.6));
+    net.addItem(h.id,{k,x:+x.toFixed(2),z:+z.toFixed(2),r:+(Math.round(P.ry/(Math.PI/2))*(Math.PI/2)+Math.PI).toFixed(3)});closeOv();msg('Поставлено: '+FURN[k][1]);});}
+function goHome(){const h=myHouse();if(!h){msg('У тебе ще немає будинку. Обери вільний — біля поштової скриньки «Дія»');return;}P.x=h.mail.x-1;P.z=h.mail.z+(h.front?1:-1);P.car=false;msg('Ти вдома 🏠');}
+function toggleCar(){P.car=!P.car;msg(P.car?'🚗 Ти в авто! Їдь обережно':'Вийшов(-ла) з авто');P.emo='';}
+function openEmo(){ov(`<button class="x" data-x>✕</button><h2>💃 Емоції</h2><div class="emo">${[['wave','👋 Привіт'],['dance','💃 Танець'],['sit','🪑 Сісти'],['jump','🙌 Ура!']].map(([k,t])=>`<button data-e="${k}">${t}</button>`).join('')}</div>`);
+  $('pan').querySelector('[data-x]').onclick=closeOv;$('pan').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{P.emo=b.dataset.e;P.emoT=b.dataset.e==='sit'?999:4;closeOv();});}
+function ov(html){$('pan').innerHTML=html;$('ov').classList.remove('hide');unlock();}
+function closeOv(){$('ov').classList.add('hide');}
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeOv();});
+function openChat(){$('chatBox').classList.remove('hide');unlock();setTimeout(()=>$('chatIn').focus(),50);}
+function sendChat(){const t=clean($('chatIn').value.trim());$('chatIn').value='';$('chatBox').classList.add('hide');if(!t||!net)return;net.say({n:ME.n,m:t,t:net.now(),u:myId});}
+$('chatSend').onclick=sendChat;$('chatIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')sendChat();if(e.key==='Escape'){$('chatBox').classList.add('hide');}});
+const bubbles={};
+function chatLine(m){const d=document.createElement('div');d.innerHTML=m.sys?`<i>${esc(m.m)}</i>`:`<b>${esc(m.n)}:</b> ${esc(clean(m.m))}`;$('chatLog').appendChild(d);while($('chatLog').children.length>6)$('chatLog').firstChild.remove();setTimeout(()=>d.remove(),20000);
+  if(m.u)bubbles[m.u]={t:clean(m.m),until:performance.now()+6000};}
+$('aUse').onclick=use;$('aCar').onclick=toggleCar;$('aChat').onclick=openChat;$('aEmo').onclick=openEmo;$('aHome').onclick=goHome;$('aFurn').onclick=openFurn;
+$('bInv').onclick=()=>{ov(`<button class="x" data-x>✕</button><h2>🔗 Запросити</h2><p>Надішли це посилання родині чи друзям — вони потраплять у твоє місто:</p><div class="share" style="font-size:15px">${esc(link)}</div><button class="big" data-c>📋 Скопіювати</button>`);
+  $('pan').querySelector('[data-x]').onclick=closeOv;$('pan').querySelector('[data-c]').onclick=()=>{try{navigator.clipboard.writeText(link);msg('Скопійовано ✓');}catch(e){}};};
+$('bExit').onclick=()=>{try{net&&net.leave();}catch(e){}location.href=QP.get('back')||'../index.html';};
+addEventListener('pagehide',()=>{try{net&&net.leave();}catch(e){}});
+
+/* ================= КЕРУВАННЯ ================= */
+const cv=renderer.domElement;const locked=()=>document.pointerLockElement===cv;
+function lock(){if(isTouch||!net||!$('ov').classList.contains('hide')||!$('chatBox').classList.contains('hide'))return;try{const r=cv.requestPointerLock&&cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{});}catch(e){}}
+function unlock(){try{if(locked())document.exitPointerLock();}catch(e){}}
+addEventListener('keydown',e=>{if(!net||!$('chatBox').classList.contains('hide'))return;keys[e.code]=true;
+  if(e.code==='KeyE')use();if(e.code==='KeyC')toggleCar();if(e.code==='KeyT'){e.preventDefault();openChat();}if(e.code==='KeyG')openEmo();if(e.code==='KeyH')goHome();if(e.code==='KeyF')openFurn();
+  if(e.code==='Space'&&P.y<=.01&&!P.car){P.vy=7;e.preventDefault();}});
+addEventListener('keyup',e=>{keys[e.code]=false;});addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
+document.addEventListener('mousemove',e=>{if(!locked())return;yaw-=e.movementX*.0028;pitch=Math.max(-.2,Math.min(1.2,pitch+e.movementY*.0022));});
+let tId=null,tx=0,ty=0;
+cv.addEventListener('pointerdown',e=>{if(!net)return;if(e.pointerType==='mouse'){if(!locked())lock();return;}tId=e.pointerId;tx=e.clientX;ty=e.clientY;});
+cv.addEventListener('pointermove',e=>{if(e.pointerId!==tId)return;yaw-=(e.clientX-tx)*.006;pitch=Math.max(-.2,Math.min(1.2,pitch+(e.clientY-ty)*.004));tx=e.clientX;ty=e.clientY;});
+cv.addEventListener('pointerup',e=>{if(e.pointerId===tId)tId=null;});cv.addEventListener('pointercancel',()=>{tId=null;});
+{const j=$('joy'),k=$('knob');let jid=null;const up=e=>{const r=j.getBoundingClientRect();let dx=e.clientX-(r.left+60),dy=e.clientY-(r.top+60);const L=Math.hypot(dx,dy);if(L>44){dx*=44/L;dy*=44/L;}JX=dx/44;JY=-dy/44;k.style.transform=`translate(${dx}px,${dy}px)`;};
+ j.addEventListener('pointerdown',e=>{e.preventDefault();jid=e.pointerId;j.setPointerCapture(jid);up(e);});j.addEventListener('pointermove',e=>{if(e.pointerId===jid)up(e);});
+ const end=e=>{if(e.pointerId!==jid)return;jid=null;JX=JY=0;k.style.transform='';};j.addEventListener('pointerup',end);j.addEventListener('pointercancel',end);}
+
+/* ================= ФІЗИКА ================= */
+function blockers(){const l=statics.slice();HOUSES.forEach(h=>{const st=houses[h.id];if(st&&st.lock&&st.o!==myId)l.push(h.doorBox);});return l;}
+function collide(x,z,r){for(const b of blockers()){if(b.y1<.6)continue;const cx=Math.max(b.x0,Math.min(x,b.x1)),cz=Math.max(b.z0,Math.min(z,b.z1)),dx=x-cx,dz=z-cz,d=Math.hypot(dx,dz);
+    if(d<r){if(d>1e-4){x=cx+dx/d*r;z=cz+dz/d*r;}else{const l=[x-b.x0,b.x1-x,z-b.z0,b.z1-z],m=Math.min(...l);if(m===l[0])x=b.x0-r;else if(m===l[1])x=b.x1+r;else if(m===l[2])z=b.z0-r;else z=b.z1+r;}}}
+  return [Math.max(-110,Math.min(110,x)),Math.max(-110,Math.min(110,z))];}
+
+/* ================= ЦИКЛ ================= */
+const camRay=new THREE.Raycaster();let camMeshes=null;
+const clock=new THREE.Clock();let sendT=0,hintT=0,tagEls={};
+function tagFor(id){let el=tagEls[id];if(!el){el=document.createElement('div');el.className='tag';document.body.appendChild(el);tagEls[id]=el;}return el;}
+function placeTag(id,pos,html){const el=tagFor(id),v=pos.clone().project(camera);if(v.z>1||Math.abs(v.x)>1.2||Math.abs(v.y)>1.2){el.style.display='none';return;}el.style.display='';
+  if(el._h!==html){el.innerHTML=html;el._h=html;}el.style.transform=`translate(${(v.x*.5+.5)*innerWidth}px,${(-v.y*.5+.5)*innerHeight}px) translate(-50%,-100%)`;}
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),1/20),t=performance.now()/1000;
+  if(net&&P.g){
+    // рух
+    let fx=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)+JY,sx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+JX;
+    const L=Math.hypot(fx,sx);if(L>1){fx/=L;sx/=L;}
+    const run=keys.ShiftLeft||keys.ShiftRight||(isTouch&&L>.95);
+    const sp=P.car?16:(run?8:5);
+    if(L>.05){const mx=-Math.sin(yaw)*fx+Math.cos(yaw)*sx,mz=-Math.cos(yaw)*fx-Math.sin(yaw)*sx;
+      [P.x,P.z]=collide(P.x+mx/L*sp*dt*L,P.z+mz/L*sp*dt*L,P.car?1.6:.55);
+      const tr=Math.atan2(mx,mz);let d=((tr-P.ry+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;P.ry+=d*Math.min(1,dt*(P.car?5:12));
+      if(P.emo&&P.emo!=='jump')P.emo='';P.phase+=dt*sp*1.6;}
+    if(P.car&&houseAt(P.x,P.z)){P.car=false;msg('В будинок на авто не заїдеш 🙂');}
+    P.vy-=20*dt;P.y=Math.max(0,P.y+P.vy*dt);if(P.y===0)P.vy=0;
+    if(P.emoT>0){P.emoT-=dt;if(P.emoT<=0)P.emo='';}
+    P.g.position.set(P.x,P.y,P.z);P.g.rotation.y=P.ry;P.g.userData.car.visible=P.car;
+    animAv(P.g,P.phase,L>.05&&!P.car?.8:0,P.emo,t);
+    if(P.car)P.g.position.y=P.y-.3;
+    // відправка свого стану
+    sendT-=dt;if(sendT<=0){sendT=.11;net.setMe({n:ME.n,sh:ME.sh,hr:ME.hr,sk:ME.sk,role:ME.role,x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),ry:+P.ry.toFixed(2),car:P.car?1:0,emo:P.emo||'',mv:L>.05?1:0,t:net.now()});}
+    // інші гравці
+    const alive=new Set();
+    for(const id in players){if(id===myId)continue;const p=players[id];if(!p||!fresh(id))continue;alive.add(id);
+      let o=others[id];const sig=[p.sh,p.hr,p.sk,p.role].join(',');
+      if(!o||o.sig!==sig){if(o)scene.remove(o.g);o=others[id]={g:avatar(p),sig,x:p.x,z:p.z,y:p.y,ry:p.ry,phase:0};}
+      const k=1-Math.exp(-dt*10);o.x+=(p.x-o.x)*k;o.z+=(p.z-o.z)*k;o.y+=(p.y-o.y)*k;let d=((p.ry-o.ry+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;o.ry+=d*k;
+      o.g.position.set(o.x,p.car?o.y-.3:o.y,o.z);o.g.rotation.y=o.ry;o.g.userData.car.visible=!!p.car;if(p.mv)o.phase+=dt*8;animAv(o.g,o.phase,p.mv&&!p.car?.8:0,p.emo,t);
+      const b=bubbles[id]&&bubbles[id].until>performance.now()?bubbles[id].t:'';
+      placeTag(id,new THREE.Vector3(o.x,o.y+(p.car?2.4:3.4),o.z),(b?`<span class="bub">${esc(b)}</span>`:'')+`<b>${esc(p.n)}</b><small>${(ROLES[p.role]||ROLES.kid)[0]} ${(ROLES[p.role]||ROLES.kid)[1]}</small>`);}
+    for(const id in others)if(!alive.has(id)){scene.remove(others[id].g);delete others[id];if(tagEls[id]){tagEls[id].remove();delete tagEls[id];}}
+    const mb=bubbles[myId]&&bubbles[myId].until>performance.now()?bubbles[myId].t:'';
+    placeTag('me',new THREE.Vector3(P.x,P.y+(P.car?2.4:3.4),P.z),(mb?`<span class="bub">${esc(mb)}</span>`:'')+`<b>${esc(ME.n)}</b>`);
+    $('pOn').textContent='👥 '+(alive.size+1);
+    // дах ховається, коли ти всередині будинку
+    const inH=houseAt(P.x,P.z);HOUSES.forEach(h=>h.roof.visible=h!==inH);
+    // камера
+    const dist=P.car?9:(inH?5:7),cx=P.x+Math.sin(yaw)*Math.cos(pitch)*dist,cz=P.z+Math.cos(yaw)*Math.cos(pitch)*dist,cy=P.y+1.8+Math.sin(pitch)*dist;
+    // камера не заходить у стіни: якщо між гравцем і камерою стіна — підсуваємо ближче
+    const head=new THREE.Vector3(P.x,P.y+1.8,P.z),want=new THREE.Vector3(cx,Math.max(.6,cy),cz),dir=want.clone().sub(head),full=dir.length();dir.normalize();
+    if(!camMeshes)camMeshes=statics.map(b=>b.m).filter(Boolean).concat(HOUSES.map(h=>h.door.children[0]));
+    camRay.set(head,dir);camRay.far=full;const hit=camRay.intersectObjects(camMeshes,false)[0];
+    if(hit)want.copy(head).addScaledVector(dir,Math.max(.8,hit.distance-.35));
+    camera.position.lerp(want,1-Math.exp(-dt*(hit?25:10)));camera.lookAt(P.x,P.y+1.8,P.z);
+    sun.position.set(P.x+20,50,P.z+15);sun.target.position.set(P.x,0,P.z);
+    hintT-=dt;if(hintT<=0){hintT=.2;const h=hintText();$('hint').classList.toggle('hide',!h);if(h)$('hint').innerHTML=isTouch?h.replace(/<kbd>E<\/kbd>/,'✋'):h;
+      const w=inH?(houses[inH.id]?'🏠 Будинок: '+houses[inH.id].on:'🏠 Будинок №'+inH.num):'🌳 Містечко';$('where').textContent=w;}
+  } else {camera.position.set(Math.cos(t*.1)*60,30,Math.sin(t*.1)*60);camera.lookAt(0,0,0);}
+  if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').classList.remove('on');}
+  renderer.render(scene,camera);
+  if(!net&&pav){pav.rotation.y=t*.8;pr.setSize($('prev').clientWidth,$('prev').clientHeight,false);pc.aspect=$('prev').clientWidth/$('prev').clientHeight;pc.updateProjectionMatrix();pr.render(ps,pc);}
+}
+loop();
+window.__town={P,get net(){return net;},houses:()=>houses,HOUSES,players:()=>players,use,openFurn,goHome,toggleCar,others};
+}
+</script>
+</body></html>
