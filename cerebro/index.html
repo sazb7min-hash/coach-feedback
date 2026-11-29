@@ -676,7 +676,7 @@ async function trainingView(id) {
     ${t.exercises.map(block).join('')}
     ${live && k === n ? '<button class="btn b-gold full" id="tFin" style="font-size:17px;padding:16px">🏁 Завершити тренування</button>' : ''}
     ${live && k < n ? '<p class="muted small" style="text-align:center">Після вправи натисни на неї, оціни складність і за бажанням залиш коментар. Кнопка ⏱ запускає таймер відпочинку.</p>' : ''}
-    ${coach ? `<div class="grid2" style="margin-top:12px"><button class="btn b-light" id="tEd">✎ Редагувати</button><button class="btn b-light" id="tDl">🗑 Видалити</button></div>` : ''}`;
+    ${coach ? `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px"><button class="btn b-light" id="tEd">✎ Редагувати</button><button class="btn b-light" id="tDp">⧉ Дублювати</button><button class="btn b-light" id="tDl">🗑 Видалити</button></div>` : ''}`;
   shell(h, { title: 'Тренування' + (t.num ? ' №' + t.num : ''), sub: (t.date ? fmtD(t.date) : '') + (coach ? ' · ' + memberName(t.forId) : '') + (t.title ? ' · ' + t.title : ''), back });
   const save = async (e, done, rating, comment) => {
     try {
@@ -732,6 +732,7 @@ async function trainingView(id) {
   }
   if (coach) {
     document.getElementById('tEd').onclick = () => trainingForm(t);
+    document.getElementById('tDp').onclick = () => trainingForm(null, t);
     document.getElementById('tDl').onclick = async () => { if (!(await ask('Видалити тренування' + (t.num ? ' №' + t.num : '') + '?', 'Видалити'))) return trainingView(t.id); try { await api('training.delete', { id: t.id }); toast('Видалено'); back(); } catch (e) { fail(e); } };
   }
 }
@@ -768,12 +769,18 @@ function restTimer(sec, label) {
   };
   draw(); restT = setInterval(draw, 250);
 }
-function trainingForm(t) {
-  const isNew = !t, ath = TR.athletes;
+// t — тренування для редагування; copyFrom — тренування, з якого робимо копію (нове тренування з тими самими записами)
+function trainingForm(t, copyFrom) {
+  const isNew = !t, ath = TR.athletes, src = t || copyFrom;
   if (!ath.length) return toast('Спочатку в «Ще → Сімʼя і доступ» познач, хто отримує тренування', { red: true });
   const nextNum = id => (Math.max(0, ...TR.trainings.filter(x => x.forId === id).map(x => x.num || 0)) + 1);
   const uid = () => Math.random().toString(36).slice(2, 9);
-  const st = { forId: t ? t.forId : ath[0].id, blocks: t ? JSON.parse(JSON.stringify(t.exercises)).map(e => ({ ...e, type: e.type || 'ex' })) : [{ type: 'ex', id: uid(), name: '', details: '', rest: 0 }] };
+  // у копії — ті самі вправи, але нові id і без позначок «виконано», оцінок і коментарів
+  const fresh = e => (e.type || 'ex') === 'round' ? { type: 'round', id: uid(), rounds: e.rounds || 3, title: e.title || '', rest: +e.rest || 0, items: (e.items || []).map(it => ({ id: uid(), qty: it.qty || '', name: it.name || '', rest: +it.rest || 0 })) }
+    : { type: 'ex', id: uid(), name: e.name || '', details: e.details || '', rest: +e.rest || 0 };
+  const srcFor = src && ath.some(a => a.id === src.forId) ? src.forId : ath[0].id;
+  const st = { forId: srcFor, blocks: t ? JSON.parse(JSON.stringify(t.exercises)).map(e => ({ ...e, type: e.type || 'ex' })) : copyFrom ? (copyFrom.exercises || []).map(fresh) : [{ type: 'ex', id: uid(), name: '', details: '', rest: 0 }] };
+  if (!st.blocks.length) st.blocks.push({ type: 'ex', id: uid(), name: '', details: '', rest: 0 });
   const restIn = (path, sec, label = 'відпочинок') => sec || sec === 0 && false ? '' : '';
   const restCtl = (path, sec, label) => sec ? `<div class="restctl"><span>⏱ ${label}</span><input type="number" min="0" max="59" inputmode="numeric" data-rm="${path}" value="${Math.floor(sec / 60)}"><span>хв</span><input type="number" min="0" max="59" inputmode="numeric" data-rs="${path}" value="${sec % 60}"><span>с</span><button class="ib" data-rx="${path}">✕</button></div>`
     : `<button class="lnk" data-ra="${path}">＋ ${label === 'відпочинок' ? 'Додати відпочинок' : 'Відпочинок ' + label}</button>`;
@@ -786,14 +793,15 @@ function trainingForm(t) {
     : `<div class="bcard"><div class="row" style="gap:8px"><b style="color:var(--rasp);flex:0 0 auto">${i + 1}</b><input type="text" data-en="${i}" value="${esc(b.name || '')}" placeholder="Вправа, напр. Присідання зі штангою" style="flex:1">${mv(i)}<button class="ib" data-bd="${i}">✕</button></div>
       <input type="text" data-eds="${i}" value="${esc(b.details || '')}" placeholder="Підходи / повтори / вага, напр. 3х10, 40 кг" style="margin-top:6px">${restCtl(String(i), b.rest, 'відпочинок')}</div>`).join('');
   const mv = i => `<button class="ib" data-up="${i}" ${i ? '' : 'disabled'} style="${i ? '' : 'opacity:.3'}">↑</button>`;
-  openSheet(`<h2>${isNew ? 'Нове тренування' : 'Редагувати тренування'}</h2>
+  openSheet(`<h2>${copyFrom ? 'Копія тренування' + (copyFrom.num ? ' №' + copyFrom.num : '') : isNew ? 'Нове тренування' : 'Редагувати тренування'}</h2>
+    ${copyFrom ? '<p class="muted small" style="margin:-6px 0 8px">Це нове тренування з тими самими вправами. Внеси правки й збережи.</p>' : ''}
     ${ath.length > 1 ? `<label class="f">Для кого</label><div class="chips" id="fFor">${ath.map(a => `<button data-f="${a.id}">${esc(a.name)}</button>`).join('')}</div>` : `<p class="muted small" style="margin:0">Для: <b>${esc(ath[0].name)}</b></p>`}
     <div class="grid2"><div><label class="f">Дата</label><input type="date" id="fDt" value="${t ? t.date : dateVal(Date.now())}"></div><div><label class="f">Номер</label><input type="number" id="fNum" inputmode="numeric" value="${t ? t.num || '' : nextNum(st.forId)}"></div></div>
-    <label class="f">Назва (необовʼязково)</label><input type="text" id="fTt" value="${esc(t ? t.title : '')}" placeholder="Напр.: Ноги + кор">
+    <label class="f">Назва (необовʼязково)</label><input type="text" id="fTt" value="${esc(src ? src.title : '')}" placeholder="Напр.: Ноги + кор">
     <label class="f">Тренування</label><div id="blk"></div>
     <div class="grid2" style="margin-top:8px"><button class="btn b-ghost" id="addEx">＋ Вправа</button><button class="btn b-ghost" id="addRd">＋ Раунди</button></div>
     <p class="muted small" style="margin:6px 2px 0">«Вправа» — звичайна вправа з підходами. «Раунди» — коло з кількох вправ, яке повторюється N разів.</p>
-    <label class="f">Коментар</label><textarea id="fNt" placeholder="Розминка, поради, на що звернути увагу">${esc(t ? t.note : '')}</textarea>
+    <label class="f">Коментар</label><textarea id="fNt" placeholder="Розминка, поради, на що звернути увагу">${esc(src ? src.note : '')}</textarea>
     <button class="btn b-rasp full" id="fSv" style="margin-top:16px">${isNew ? 'Створити тренування' : 'Зберегти'}</button>`);
   const at = path => { const [i, j] = String(path).split('.'); const b = st.blocks[+i]; return j === undefined ? b : j === 'r' ? b : b.items[+j]; };
   const restKey = path => String(path).endsWith('.r') ? 'rest' : 'rest';
