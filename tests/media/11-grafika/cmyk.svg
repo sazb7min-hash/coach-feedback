@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" font-family="Arial, Helvetica, sans-serif">
+<rect width="600" height="300" rx="14" fill="#F4F6FB"/>
+<text x="300" y="40" text-anchor="middle" font-size="22" font-weight="700" fill="#1D2433">Модель CMYK: як утворюється блакитний (Cyan)</text>
+<circle cx="110" cy="160" r="70" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="3"/><text x="110" y="255" text-anchor="middle" font-size="20" fill="#1D2433">Білий</text>
+<text x="215" y="172" text-anchor="middle" font-size="48" font-weight="700" fill="#1D2433">−</text>
+<g><circle cx="320" cy="160" r="70" fill="#FFD400" stroke="#1D2433" stroke-width="3"><animate attributeName="r" values="70;74;70" dur="1.6s" repeatCount="indefinite"/></circle>
+<text x="320" y="178" text-anchor="middle" font-size="54" font-weight="700" fill="#1D2433">?</text></g>
+<text x="425" y="172" text-anchor="middle" font-size="48" font-weight="700" fill="#1D2433">=</text>
+<circle cx="520" cy="160" r="70" fill="#00AEEF"><animate attributeName="r" values="0;70;70;0" keyTimes="0;.3;.9;1" dur="4s" repeatCount="indefinite"/></circle>
+<text x="520" y="255" text-anchor="middle" font-size="20" fill="#1D2433">Блакитний</text></svg>

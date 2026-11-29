@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 300" font-family="Arial, Helvetica, sans-serif">
+<rect width="600" height="300" rx="14" fill="#FFFFFF"/>
+<path id="w" d="M40,190 C140,60 240,60 300,160 S460,260 560,120" fill="none" stroke="#C9D2E3" stroke-width="2" stroke-dasharray="6 5"/>
+<text font-size="34" font-weight="700" fill="#3AA0FF"><textPath href="#w" xlink:href="#w" startOffset="0%">ДИЗАЙН ★ INKSCAPE<animate attributeName="startOffset" values="0%;22%;0%" dur="6s" repeatCount="indefinite"/></textPath></text>
+<text x="300" y="280" text-anchor="middle" font-size="18" fill="#555">Напис і крива — два окремі об’єкти, виділені разом</text></svg>
