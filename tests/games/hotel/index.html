@@ -602,7 +602,7 @@ function step(dt){
 
 // ---------- characters ----------
 const P={g:person(0xff7043,0x1e3a5f,0xf1c27d,0x3e2723),p:new V(0,0,5),vy:0,face:0,ground:true,h:{x:.33,y:.9,z:.33},phase:0,punch:0,pcd:0,inv:0,wet:false};
-const A={g:person(0x222831,0x222831,0xe8b896,0x9e9e9e,0xc62828),home:new V(0,0,-10.4),p:new V(0,0,-10.4),v:new V(),face:0,state:'idle',stun:0,say:2,phase:0,stuck:0,side:0,sideDir:1,last:new V(),h:{x:.33,y:.9,z:.33},present:true,arrive:-1,vy:0,frz:0,hsay:0};
+const A={g:person(0x222831,0x222831,0xe8b896,0x9e9e9e,0xc62828),home:new V(0,0,-10.4),p:new V(0,0,-10.4),v:new V(),face:0,state:'idle',stun:0,say:2,phase:0,stuck:0,side:0,sideDir:1,last:new V(),h:{x:.33,y:.9,z:.33},present:true,arrive:-1,vy:0,frz:0,hsay:0,lim:3};// lim: адміністратор не штовхає меблі важчі за 3 — обходить їх
 // крижаний кубик навколо адміністратора, коли його заморожено
 const ICE=new THREE.Mesh(G,new THREE.MeshLambertMaterial({color:0x9fe0ff,transparent:true,opacity:.45,emissive:0x1a5a7a}));ICE.scale.set(1.1,2.3,1.1);ICE.position.y=1.15;ICE.visible=false;A.g.add(ICE);
 const fwd=()=>new V(Math.sin(P.face),0,Math.cos(P.face));
@@ -664,7 +664,7 @@ function collideBody(B,push){
     if(ax!=='y'){const rise=s.c.y+s.h.y-(c.y-hy);if(rise>0&&rise<=.45){c.y+=rise;B.ground=true;B.vy=0;continue;}}
     c[ax]+=d;if(ax==='y'){if(d>0){B.ground=true;B.vy=0;}else B.vy=Math.min(B.vy||0,0);}}
   for(const o of objs){if(o===held||o.dead||o.isOpen)continue;const q=pen(c,B.h,o.p,o.h);if(!q)continue;const[ax,d]=q;
-    if(o.st||ax==='y'){c[ax]+=d;if(ax==='y'){if(d>0){B.ground=true;B.vy=0;}else B.vy=Math.min(B.vy||0,0);}continue;}
+    if(o.st||ax==='y'||(B.lim&&o.m>B.lim)){c[ax]+=d;if(ax==='y'){if(d>0){B.ground=true;B.vy=0;}else B.vy=Math.min(B.vy||0,0);}continue;}
     if(o.sl)wake(o);const share=push/(push+o.m);o.p[ax]-=d*share;c[ax]+=d*(1-share);
     const sp=-Math.sign(d)*Math.min(6,push*1.5)*share;if(Math.abs(o.v[ax])<Math.abs(sp))o.v[ax]=sp;}
   B.p.set(c.x,c.y-hy,c.z);
@@ -714,7 +714,7 @@ function updateAdmin(dt){
       const dx=P.p.x-A.p.x,dz=P.p.z-A.p.z,L=Math.hypot(dx,dz)||1;let ux=dx/L,uz=dz/L;
       if(A.side>0){A.side-=dt;const s=A.sideDir;[ux,uz]=[ux*.3-uz*s,uz*.3+ux*s];}
       sp=4.6+Math.min(1.5,damage/40000);A.p.x+=ux*sp*dt;A.p.z+=uz*sp*dt;A.face=lerpAng(A.face,Math.atan2(ux,uz),1-Math.exp(-10*dt));
-      A.stuck+=dt;if(A.stuck>.8){if(A.p.distanceTo(A.last)<sp*.25){A.side=.9;A.sideDir=Math.random()<.5?-1:1;}A.stuck=0;A.last.copy(A.p);}
+      A.stuck+=dt;if(A.stuck>.6){if(A.p.distanceTo(A.last)<sp*.25){A.tries=(A.tries||0)+1;if(A.tries===1)A.sideDir=Math.random()<.5?-1:1;else if(A.tries>4){A.sideDir*=-1;A.tries=1;}A.side=.6+A.tries*.4;}else if(A.side<=0)A.tries=0;A.stuck=0;A.last.copy(A.p);}
       A.say-=dt;if(A.say<=0){A.say=R(3,5);ft(ADM_PH[Math.floor(Math.random()*ADM_PH.length)],A.p.clone().add(new V(0,2.4,0)),'say');}
       if(L<.95&&P.inv<=0&&Math.abs(P.p.y-A.p.y)<1.2&&!switching){caught++;TT.dirty=true;P.inv=3;msg('Адміністратор спіймав тебе і вивів у хол! Спіймано: '+caught,3);sfx('boing');
         goLevel(0,'spawn',()=>{A.p.copy(A.home);A.stun=3;});return;}
