@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Урок 22 · Налагодження мережевих підключень</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, fast, for 14–15 year olds; one idea per card
+   IDEA: a vertical feed of short cards, like Shorts, with a live sprite lab
+   PICTURE: simulated Windows windows (System Restore, System Protection)
+   COLOUR and TYPE: ink #14213d, sky #3aa0ff, sun #ffcf33, coral #ff6b4a, paper #fffaf0; Nunito
+   LAYOUT: full-width colour bands, content column up to 560px, sticky top bar with progress and coins */
+:root{color-scheme:light;--ink:#14213d;--sky:#3aa0ff;--sun:#ffcf33;--coral:#ff6b4a;--paper:#fffaf0;--ok:#1f9d55;--bad:#d63c3c}
+:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;scroll-padding-top:56px}
+body{margin:0;background:var(--ink);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.top{position:sticky;top:0;z-index:10;height:56px;display:flex;align-items:center;gap:12px;padding:0 max(4vw,14px);background:var(--ink);color:#fff}
+.top .t{font-weight:800;font-size:15px;white-space:nowrap}
+.prog{flex:1;height:10px;background:#ffffff26;border-radius:6px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--sun);transition:width .4s}
+.coins{background:var(--sun);color:var(--ink);font-weight:900;border-radius:20px;padding:4px 12px;white-space:nowrap}
+.coins.bump{animation:bump .4s}
+@keyframes bump{50%{transform:scale(1.25)}}
+@media(prefers-reduced-motion:reduce){.coins.bump{animation:none}.prog i{transition:none}}
+.card{min-height:calc(100svh - 56px);scroll-snap-align:start;padding:clamp(28px,5vw,56px) max(5vw,16px);display:flex;flex-direction:column;justify-content:center}
+.in{width:100%;max-width:560px;margin:0 auto}
+.c-ink{background:var(--ink);color:#fff}.c-sky{background:var(--sky);color:#fff}.c-sun{background:var(--sun)}.c-coral{background:var(--coral);color:#fff}.c-paper{background:var(--paper)}
+.kick{font-weight:800;font-size:14px;opacity:.8;margin:0 0 6px}
+h1{font-size:clamp(36px,8vw,52px);line-height:1.05;margin:0 0 12px;font-weight:900;text-wrap:balance}
+h2{font-size:clamp(28px,6vw,38px);line-height:1.08;margin:0 0 12px;font-weight:900;text-wrap:balance}
+p{margin:0 0 12px}
+.lead{font-size:19px}
+.hero{width:100%;max-width:420px;display:block;margin:10px auto 6px}
+.swipe{font-weight:800;opacity:.85;text-align:center;margin-top:8px}
+.panel{background:#fff;color:var(--ink);border-radius:20px;padding:16px;box-shadow:0 6px 0 #0000001f}
+.btn{font:inherit;font-weight:800;min-height:48px;padding:10px 18px;border-radius:14px;border:3px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn:focus-visible,.opt:focus-visible,.tile:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.btn.y{background:var(--sun)}.btn.g{background:#c9f2d9}.btn.r{background:#ffd5cc}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.stmt{font-size:21px;font-weight:800;min-height:96px;display:flex;align-items:center;justify-content:center;text-align:center;margin-bottom:12px}
+.fb{font-weight:700;min-height:26px;margin-top:10px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.dots{display:flex;gap:5px;justify-content:center;margin-bottom:10px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#14213d26}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:var(--bad)}.dots i.now{background:var(--ink)}
+.check{display:flex;gap:12px;align-items:flex-start;font-weight:800;cursor:pointer;margin-top:14px}
+.check input{width:26px;height:26px;flex:none;accent-color:var(--ok);margin:0}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.tile{font:inherit;background:#fff;border:3px solid transparent;border-radius:16px;padding:8px 6px;cursor:pointer;text-align:center;font-weight:800;color:var(--ink)}
+.tile svg{width:100%;height:70px;display:block}
+.tile.on{border-color:var(--ink)}
+.tile.seen::after{content:" ✓";color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td{padding:7px 4px;border-bottom:1px solid #14213d1a}
+td:first-child{color:#14213db0;width:42%}
+td:last-child{font-weight:800}
+.q{margin-bottom:14px}
+.q .qt{font-weight:800;font-size:18px;margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:16px;min-height:46px;padding:9px 12px;margin-bottom:7px;border-radius:12px;border:2px solid #14213d33;background:#fff;color:var(--ink);cursor:pointer}
+.opt.ok{background:#c9f2d9;border-color:var(--ok)}.opt.bad{background:#ffd5cc;border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.qx{font-size:15px;font-weight:700;margin-top:2px}
+.props{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.prop{background:#fff;color:var(--ink);border-radius:14px;padding:10px 12px}
+.prop b{display:block;font-size:13px;color:#14213da8;font-weight:800}
+.prop span{font-weight:900;font-size:19px}
+.stage{width:100%;aspect-ratio:4/3;background:#fff;border-radius:16px;display:block;touch-action:none;border:3px solid var(--ink)}
+.ctl{display:grid;gap:10px;margin-top:12px}
+.ctl label{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;align-items:center;gap:8px;font-weight:800;font-size:15px}
+.ctl output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--coral);height:28px}
+input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid #14213d55;width:100%}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg .btn{min-height:40px;padding:6px 10px;font-size:14px;box-shadow:0 3px 0 var(--ink)}
+.seg .btn.on{background:var(--sun)}
+.miss{list-style:none;padding:0;margin:12px 0 0}
+.miss li{padding:7px 0 7px 32px;position:relative;font-weight:700;border-bottom:1px solid #ffffff22}
+.miss li::before{content:"○";position:absolute;left:4px;font-weight:900}
+.miss li.done{opacity:.75;text-decoration:line-through}
+.miss li.done::before{content:"✓";color:var(--sun)}
+.c-paper .miss li{border-color:#14213d1a}.c-paper .miss li.done::before{color:var(--ok)}
+.pane{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px}
+.sp{flex:none;font:inherit;font-weight:800;font-size:13px;width:78px;padding:6px;border-radius:12px;border:3px solid #14213d33;background:#fff;cursor:pointer;color:var(--ink)}
+.sp svg{width:100%;height:44px;display:block}
+.sp.on{border-color:var(--coral)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.acts .btn{min-height:44px;padding:8px 12px;font-size:15px}
+.lib{display:none;gap:8px;flex-wrap:wrap;margin-top:8px}
+.lib.open{display:flex}
+.note{font-size:14px;opacity:.8;margin-top:10px}
+.note a{color:inherit;font-weight:800}
+.big{font-size:clamp(56px,14vw,88px);font-weight:900;line-height:1;margin:6px 0}
+.hw{background:#fff;color:var(--ink);border-radius:18px;padding:14px 16px;margin:10px 0;font-weight:800}
+.hw small{display:block;font-weight:700;color:#14213da8}
+ul.sum{padding-left:1.2em;margin:0 0 12px}
+ul.sum li{margin-bottom:4px}
+#toast{pointer-events:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--sun);color:var(--ink);font-weight:900;padding:10px 18px;border-radius:24px;box-shadow:0 6px 18px #0005;display:none;z-index:20;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.window{width:100%;display:block;margin:6px 0 14px}
+@media(max-width:600px){body{font-size:16px}.top .t{display:none}.ctl label{grid-template-columns:6.6em minmax(0,1fr) 3em;font-size:14px}.stmt{font-size:19px}}
+</style>
+<style>
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fb .ok{color:var(--ok)}.fb .bad{color:var(--bad)}
+.tiles4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tiles4.one{grid-template-columns:1fr}
+.tiles4 .tile{border:3px solid #14213d33;min-height:52px;text-align:left;padding:10px 12px}
+.tile:disabled{opacity:.45;cursor:default}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:36px;margin-bottom:10px;font-weight:800;font-size:14px}
+.chain.col{flex-direction:column;align-items:stretch}
+.chain span{background:var(--sun);border-radius:10px;padding:6px 10px}
+.chain .muted{background:none;opacity:.6}
+.pBtn{font:inherit;font-weight:900;min-width:46px;min-height:46px;border-radius:12px;border:2px solid #ffffff55;background:#ffffff1a;color:#fff;cursor:pointer;padding:4px 10px}
+.pBtn.sm{min-height:34px;min-width:0;font-size:13px;padding:4px 10px}
+.tools td{color:#fff;border-color:#ffffff22}.tools td:first-child{color:#ffffffb8}.tools td:last-child{color:var(--sun);font-family:Consolas,"Courier New",monospace}
+.term{margin-top:14px;border-radius:14px;overflow:hidden;border:3px solid #ffffff33;background:#0c0c0c}
+.termBar{background:#2b2b2b;color:#fff;font-size:13px;font-weight:800;padding:6px 12px}
+.termBody{font:14px/1.45 Consolas,"Courier New",monospace;color:#e8e8e8;padding:10px 12px;min-height:110px;max-height:230px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.termIn{display:flex;gap:6px;align-items:center;padding:8px 10px;border-top:1px solid #ffffff22;font:14px Consolas,"Courier New",monospace;color:#e8e8e8}
+.termIn input{flex:1;background:#1b1b1b;color:#fff;border:1px solid #ffffff44;border-radius:8px;padding:8px;font:inherit}
+.win{background:#fff;border:3px solid var(--ink);border-radius:16px;overflow:hidden;color:var(--ink)}
+.winBar{background:#e9eef7;font-weight:900;font-size:14px;padding:8px 12px;border-bottom:2px solid #14213d22}
+.dm{padding:8px 6px;font-size:15px}
+.dmRow{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;background:none;border:0;border-radius:8px;padding:7px 8px;cursor:pointer;color:var(--ink);min-height:40px}
+.dmRow:hover,.dmRow.sel{background:#dbe7ff}
+.dmRow.dev{padding-left:34px}
+.dmIc{flex:none;width:24px;height:20px;border-radius:4px;background:#9aa6bf;position:relative}
+.dmRow.dev .dmIc{background:#3a7bd5}
+.dmIc .bad{position:absolute;right:-8px;bottom:-6px;font-size:14px;line-height:1}
+.dmMenu{margin:2px 8px 8px 34px;background:#fff;border:2px solid #14213d33;border-radius:10px;box-shadow:0 6px 16px #0002;overflow:hidden}
+.dmMenu button{display:block;width:100%;text-align:left;font:inherit;font-size:15px;background:none;border:0;padding:9px 12px;cursor:pointer;color:var(--ink)}
+.dmMenu button:hover{background:#eef3ff}
+.dmMenu .info{padding:9px 12px;font-size:14px;background:#f6f8fc}
+.miss.dark li{border-color:#14213d1a}.miss.dark li.done::before{color:var(--ok)}
+.tm{padding:12px}
+.frozen{background:#0e1630;color:#fff;border-radius:12px;padding:16px;text-align:center}
+.spin{display:inline-block;width:40px;height:40px;border:5px solid #ffffff33;border-top-color:var(--sun);border-radius:50%;animation:sp 1s linear infinite;margin:6px 0}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.cad{display:grid;gap:6px;margin-top:10px}
+.cad button{font:inherit;font-weight:800;border:2px solid #14213d33;background:#f6f8fc;border-radius:10px;padding:10px;cursor:pointer;color:var(--ink)}
+.proc{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.proc th{text-align:left;font-size:12px;color:#14213da8;padding:6px 4px;border-bottom:2px solid #14213d22}
+.proc td{padding:8px 4px;border-bottom:1px solid #14213d14;width:auto;color:var(--ink);font-weight:700}
+.proc td:first-child{width:auto;color:var(--ink)}
+.proc tr{cursor:pointer}.proc tr.sel td{background:#dbe7ff}
+.proc .hot{color:var(--bad);font-weight:900}
+.pj{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:10px 0}
+.pjScr{background:#0e1630;border:3px solid #ffffff33;border-radius:14px;padding:8px}
+.pjLbl{font-weight:800;font-size:13px;margin-bottom:6px}
+.pjView{aspect-ratio:16/10;border-radius:8px;background:#000;display:grid;place-items:center;text-align:center;font-weight:800;font-size:14px;color:#ffffff99;padding:6px;overflow:hidden}
+.pjView.on{background:linear-gradient(135deg,#3aa0ff,#7b3fe4);color:#fff}
+.pjView.desk{background:linear-gradient(135deg,#1f9d55,#3aa0ff);color:#fff}
+.pjCtl{display:grid;gap:10px}
+.pjCtl b{display:block;font-size:14px;margin-bottom:4px}
+.chips2{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chips2 button{font:inherit;font-weight:800;font-size:15px;border:3px solid #14213d33;background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;color:var(--ink)}
+.chips2 button.on{background:var(--sun);border-color:var(--ink)}
+.stepIn{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.stepIn b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:14px}
+.taskDone{background:#c9f2d9;border-radius:12px;padding:10px 12px;font-weight:700}
+@media(max-width:600px){.pj{grid-template-columns:1fr 1fr;gap:6px}.pjView{font-size:12px}}
+.cats.many{grid-template-columns:repeat(2,minmax(0,1fr))}.cats.many .btn{font-size:14px;padding:8px 6px;min-height:46px}
+.story{background:#ffffff26;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-weight:700}
+.winBar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wx{font:inherit;font-weight:900;border:0;background:none;cursor:pointer;font-size:16px;color:var(--ink);padding:0 4px}
+.desk{position:relative;height:280px;background:linear-gradient(135deg,#1e6fd9,#5aa9ff);display:flex;gap:14px;padding:14px;align-items:flex-start}
+.deskIc{color:#fff;font-size:30px;text-align:center;width:70px}.deskIc small{display:block;font-size:12px;font-weight:800}
+.taskbar{position:absolute;left:0;right:0;bottom:0;height:46px;background:#14213dee;display:flex;align-items:center;justify-content:space-between;padding:0 8px;color:#fff;font-size:13px;font-weight:800}
+.startBtn{font:inherit;font-weight:900;background:#3aa0ff;color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+.start{position:absolute;left:8px;bottom:52px;background:#fff;border-radius:12px;box-shadow:0 8px 24px #0005;display:grid;min-width:210px;overflow:hidden}
+.start button,.lnk{font:inherit;text-align:left;background:none;border:0;padding:11px 14px;cursor:pointer;color:var(--ink);font-weight:800}
+.start button:hover{background:#eef3ff}
+.ws{padding:12px;font-size:15px}
+.ws small{display:block;color:#14213d99;font-size:12.5px;margin:0 0 8px 6px}
+.lnk{display:block;color:#1e5fd0;padding:8px 6px 2px}
+.cpGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cpGrid button{font:inherit;font-weight:800;display:flex;align-items:center;gap:10px;border:2px solid #14213d22;background:#f6f8fc;border-radius:12px;padding:12px;cursor:pointer;color:var(--ink);font-size:24px}
+.cpGrid span{font-size:15px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.tabs span{font-size:12px;border:1px solid #14213d33;border-radius:6px 6px 0 0;padding:4px 7px;color:#14213d99}
+.tabs .on{background:#dbe7ff;color:var(--ink);font-weight:800;border-color:#1e5fd0}
+.sm{font-size:13.5px;margin:6px 0}
+.warn{color:var(--bad);font-weight:800}
+.disks,.pts{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}
+.disks th,.pts th{text-align:left;font-size:12px;color:#14213d99;border-bottom:2px solid #14213d22;padding:5px 4px}
+.disks td,.pts td{padding:7px 4px;border-bottom:1px solid #14213d14;color:var(--ink);font-weight:700;width:auto}
+.pts tr{cursor:pointer}.pts tr.sel td{background:#1e5fd0;color:#fff}
+.wbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.wbtns button{font:inherit;font-size:14px;font-weight:800;border:2px solid #14213d44;background:#f6f8fc;border-radius:8px;padding:8px 12px;cursor:pointer;color:var(--ink)}
+.wbtns button.pri{background:#1e5fd0;color:#fff;border-color:#1e5fd0}
+.wbtns button:disabled{opacity:.45;cursor:default}
+.rad{display:flex;gap:8px;align-items:center;font-weight:700;margin:6px 0;cursor:pointer}.rad input{width:20px;height:20px;accent-color:#1e5fd0}
+.sl{display:grid;gap:4px;font-weight:700;font-size:14px;margin-top:6px}.sl input{accent-color:#1e5fd0}
+.big2{font-size:19px;font-weight:900;color:#1e5fd0;margin-bottom:6px}
+.ws input[type=text]{margin-top:6px}
+.pbar{height:12px;background:#14213d1a;border-radius:6px;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:#1e9d55;animation:pb 1.4s linear forwards}
+@keyframes pb{to{width:100%}}
+.wfoot{border-top:1px solid #14213d14;padding:6px 10px;text-align:right}
+.wfoot button{font:inherit;font-size:13px;font-weight:800;border:0;background:none;color:#14213d99;cursor:pointer}
+.reasons{display:grid;gap:8px}
+.rs{display:grid;grid-template-columns:44px 1fr;align-items:center;column-gap:10px;text-align:left;font:inherit;background:#ffffff14;border:2px solid #ffffff33;border-radius:16px;padding:12px;color:#fff;cursor:pointer}
+.rs .ri{font-size:28px;grid-row:span 2;text-align:center}.rs b{font-size:17px}
+.rs.seen b::after{content:" ✓";color:var(--sun)}
+.rs.open{background:#fff;color:var(--ink);border-color:var(--sun)}
+.rs .rt{grid-column:2;font-size:15px;margin-top:6px;font-weight:600}
+.app{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 2px;border-bottom:1px solid #14213d14}
+.app small{display:block;color:#14213d99;font-size:12.5px}
+.app button{font:inherit;font-weight:800;border:2px solid #1e5fd0;background:#1e5fd0;color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer}
+.word{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-bottom:12px}
+.word span{width:30px;height:38px;border-bottom:4px solid var(--ink);display:grid;place-items:center;font-weight:900;font-size:22px}
+.word span.on{color:var(--ok)}
+.letters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.letters button{width:48px;height:48px;font:inherit;font-weight:900;font-size:22px;border:3px solid var(--ink);border-radius:12px;background:#fff;cursor:pointer;box-shadow:0 3px 0 var(--ink);color:var(--ink)}
+.letters button:disabled{opacity:.25;box-shadow:none}
+.chips2.sm button{font-size:13.5px;padding:6px 10px}
+.theory{background:#ffffffd9;color:var(--ink);border-radius:16px;padding:12px 14px;margin:8px 0 12px;font-size:15.5px;border-left:6px solid var(--sun)}
+.theory ul{margin:6px 0 0;padding-left:20px}.theory li{margin:4px 0}
+.theory.light{background:#ffffff26;color:inherit}
+@media(max-width:600px){.word span{width:24px;font-size:19px}.letters button{width:42px;height:42px}}
+</style>
+
+<style>
+/* 9-22 */
+.tools code,.theory code{font-family:Consolas,monospace}
+#term .termIn span{white-space:nowrap}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="t" id="topT">9 клас · Урок 22</span>
+  <div class="prog" aria-label="Прогрес уроку"><i id="prog"></i></div>
+  <span class="coins" id="coins">🪙 0</span>
+</header>
+
+<main id="feed">
+
+<!-- 1. Титул -->
+<section class="card c-ink">
+  <div class="in">
+    <p class="kick">Інформатика · 9 клас · Урок 22</p>
+    <h1>Налагодження мережевих підключень</h1>
+    <svg class="hero" viewBox="0 0 420 250" role="img" aria-label="Сисадмін перевіряє мережу: комп’ютер, маршрутизатор і хмара">
+      <rect width="420" height="250" rx="22" fill="#1d2d52"/>
+      <rect x="28" y="70" width="110" height="78" rx="8" fill="#e9eef7"/><rect x="36" y="78" width="94" height="58" rx="4" fill="#0c0c0c"/>
+      <text x="44" y="98" font-family="Consolas,monospace" font-size="11" fill="#7CFC8A">C:\&gt; ping 8.8.8.8</text>
+      <text x="44" y="114" font-family="Consolas,monospace" font-size="10" fill="#e8e8e8">Відповідь… 18мс</text>
+      <text x="44" y="128" font-family="Consolas,monospace" font-size="10" fill="#e8e8e8">Відповідь… 17мс</text>
+      <rect x="70" y="148" width="26" height="14" fill="#c9d3e3"/><rect x="52" y="160" width="62" height="6" rx="3" fill="#c9d3e3"/>
+      <rect x="178" y="112" width="70" height="30" rx="8" fill="#ffcf33"/><circle cx="194" cy="127" r="4" fill="#1fbf6a"><animate attributeName="opacity" values="1;.2;1" dur="1s" repeatCount="indefinite"/></circle><circle cx="208" cy="127" r="4" fill="#1fbf6a"><animate attributeName="opacity" values=".2;1;.2" dur="1s" repeatCount="indefinite"/></circle>
+      <path d="M190 112 l-8 -22 M236 112 l8 -22" stroke="#ffcf33" stroke-width="4" stroke-linecap="round"/>
+      <path d="M300 95 a26 26 0 0 1 50 -6 a20 20 0 0 1 14 38 h-70 a18 18 0 0 1 6 -32z" fill="#ffffff"/><text x="318" y="122" font-family="Nunito,sans-serif" font-weight="900" font-size="14" fill="#1d2d52">Інтернет</text>
+      <path d="M138 120 H178 M248 126 H296" stroke="#7fb8ff" stroke-width="4" stroke-dasharray="8 7"><animate attributeName="stroke-dashoffset" values="30;0" dur="1s" repeatCount="indefinite"/></path>
+      <text x="210" y="215" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="18" fill="#ffcf33">Не панікуй — діагностуй!</text>
+    </svg>
+    <p class="lead">Уяви: у школі зник Wi-Fi, принтер не друкує, комп’ютери зависають. Хто врятує ситуацію? <b>Системний адміністратор</b>. Сьогодні ти спробуєш себе в ролі «цифрового рятівника»: дізнаєшся, що в його «скриньці інструментів», і сам продіагностуєш мережу в командному рядку.</p>
+    <p class="swipe">Гортай униз ↓ · за кожне завдання — монети 🪙</p>
+  </div>
+</section>
+
+<!-- 2. Хто такий сисадмін -->
+<section class="card c-paper">
+  <div class="in">
+    <p class="kick">Стартуємо · 🪙 10 за відповідь</p>
+    <h2>Хто керує цифровим простором?</h2>
+    <div class="theory"><b>Системний адміністратор (sysadmin)</b> — ІТ-фахівець, який відповідає за надійну роботу комп’ютерів, серверів, мережі й сервісів в організації.
+      <ul><li>🩺 <b>«ІТ-лікар»</b>: як лікар береже здоров’я людей, так сисадмін — здоров’я всієї ІТ-інфраструктури.</li>
+      <li>🚑 <b>Невідкладна допомога</b>: без нього — збої, віруси, немає зв’язку, втрачаються дані.</li>
+      <li>🛡 <b>Проактивний захист</b>: сисадмін не лише виправляє проблеми, а й <b>запобігає</b> їм — оновлення, резервні копії, моніторинг.</li></ul></div>
+    <div class="panel"><div id="qWho"></div></div>
+  </div>
+</section>
+
+<!-- 3. Обов’язки -->
+<section class="card c-sun">
+  <div class="in">
+    <p class="kick">Обов’язки сисадміна · 🪙 5 за кожну правильну відповідь</p>
+    <h2>Чим займається сисадмін щодня?</h2>
+    <div class="theory"><b>Чотири головні напрямки роботи:</b>
+      <ul><li>📶 <b>Wi-Fi та мережі</b> — налаштування й підтримка, щоб усі були онлайн без перебоїв.</li>
+      <li>🦠 <b>Захист від вірусів</b> — перший рубіж оборони від вірусів, хакерських атак, кіберзагроз.</li>
+      <li>🖥 <b>Сервери</b> — стабільна робота серверів 24/7, бази даних, хмарні сервіси, <b>резервне копіювання</b>, оновлення ОС.</li>
+      <li>🙋 <b>Підтримка користувачів</b> — від зависання ПК до відновлення паролів і налаштування програм.</li></ul></div>
+    <p>Розклади ситуації за напрямками роботи:</p>
+    <div class="panel" id="sortDuty"></div>
+  </div>
+</section>
+
+<!-- 4. Мережеві поняття -->
+<section class="card c-sky">
+  <div class="in">
+    <p class="kick">Навички сисадміна · 🪙 10 за відповідь</p>
+    <h2>Мова мереж: IP, DHCP, DNS…</h2>
+    <div class="theory"><b>Сисадмін має знати операційні системи (Windows Server, Linux), сервери й віртуальні машини, кібербезпеку, хмари (AWS, Azure, Google Cloud) — і мережеві технології:</b>
+      <ul><li><b>IP-адреса</b> — «поштова адреса» пристрою в мережі, наприклад <code>192.168.1.37</code>.</li>
+      <li><b>Шлюз (маршрутизатор, роутер)</b> — «двері» з локальної мережі в інтернет, часто <code>192.168.1.1</code>.</li>
+      <li><b>DHCP</b> — служба, яка <b>автоматично видає</b> пристроям IP-адреси.</li>
+      <li><b>DNS</b> — «телефонна книга» інтернету: перекладає назву сайту (<code>google.com</code>) в IP-адресу.</li>
+      <li><b>VPN</b> — захищений «тунель» через інтернет до мережі організації.</li>
+      <li><b>Віртуальна машина</b> — «комп’ютер у комп’ютері»: окрема ОС, що працює всередині іншої.</li></ul></div>
+    <div class="panel"><div id="qTerms"></div></div>
+  </div>
+</section>
+
+<!-- 5. Скринька інструментів -->
+<section class="card c-ink">
+  <div class="in">
+    <p class="kick">Що в «скриньці» сисадміна? · 🪙 5 за кожну правильну відповідь</p>
+    <h2>Інструменти діагностики</h2>
+    <p>Справжні сисадміни не панікують — вони <b>діагностують</b>: знають, що перевірити й яку команду ввести.</p>
+    <table class="tools">
+      <tr><td>Перевірка, чи доступний пристрій або сайт у мережі</td><td>ping</td></tr>
+      <tr><td>Перегляд IP-адреси й мережевих налаштувань</td><td>ipconfig</td></tr>
+      <tr><td>Маршрут до сервера (через які вузли йдуть дані)</td><td>tracert</td></tr>
+      <tr><td>Процеси, пам’ять, навантаження комп’ютера</td><td>Диспетчер задач</td></tr>
+      <tr><td>Віддалений доступ до комп’ютера</td><td>AnyDesk / TeamViewer</td></tr>
+      <tr><td>Журнал системних помилок і подій</td><td>Переглядач подій</td></tr>
+      <tr><td>Мережеві з’єднання, аналіз трафіку</td><td>netstat / Wireshark</td></tr>
+      <tr><td>Захист від шкідливих програм</td><td>Захисник Windows</td></tr>
+      <tr><td>Копії файлів і налаштувань</td><td>Резервне копіювання</td></tr>
+    </table>
+    <p style="margin-top:12px">Який інструмент вибереш у кожній ситуації?</p>
+    <div class="panel" id="sortTool"></div>
+  </div>
+</section>
+
+<!-- 6. Командний рядок -->
+<section class="card c-paper">
+  <div class="in">
+    <p class="kick">Працюємо за комп’ютером · 🪙 15 за кожну місію</p>
+    <h2>Діагностика в командному рядку</h2>
+    <div class="theory"><b>Як відкрити командний рядок:</b> натисни <b>Win + R</b>, введи <code>cmd</code> і натисни Enter.
+      <ul><li><code>ipconfig</code> — твоя IP-адреса, маска, основний шлюз.</li>
+      <li><code>ping 8.8.8.8</code> — чи є зв’язок з інтернетом (8.8.8.8 — сервер Google).</li>
+      <li><code>ping google.com</code> — чи працює DNS (назва сайту → IP-адреса).</li>
+      <li><code>tracert google.com</code> — шлях, яким ідуть дані до сайту.</li>
+      <li><code>cls</code> — очистити екран, <code>help</code> — список команд.</li></ul></div>
+    <div class="row2" style="margin:10px 0"><button type="button" class="btn" id="pcMine">🖥 Мій комп’ютер</button><button type="button" class="btn" id="pcBroken">🧑‍🏫 Ноутбук учителя (щось не так)</button></div>
+    <div class="term" id="term">
+      <div class="termBar" id="termBar">Виконати</div>
+      <div class="termBody" id="termOut"></div>
+      <div class="termIn"><span id="termPr">Відкрити:</span><input id="termIn" autocomplete="off" spellcheck="false" placeholder="введи команду й натисни Enter"></div>
+    </div>
+    <ul class="miss" id="missL"></ul>
+    <div class="panel" id="diag" style="margin-top:12px">
+      <b>🧑‍🏫 Випадок:</b> на ноутбуці вчителя «не працює інтернет». Перевір його командами <code>ping 8.8.8.8</code> і <code>ping google.com</code> — і постав діагноз:
+      <div class="opts" id="diagOpts" style="margin-top:8px"></div>
+      <div class="fb" id="diagFb" role="status"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Алгоритм -->
+<section class="card c-sun">
+  <div class="in">
+    <p class="kick">Алгоритм діагностики · 🪙 20</p>
+    <h2>Немає інтернету: що робити по черзі?</h2>
+    <div class="theory"><b>Сисадмін шукає проблему від простого до складного — «від кабелю до сайту»:</b> спочатку фізичне підключення, потім налаштування комп’ютера, потім роутер, потім інтернет, і лише тоді — сайт чи DNS. Так не доведеться перевіряти все навмання.</div>
+    <p>Натискай кроки в правильному порядку:</p>
+    <div class="panel">
+      <div class="chain col" id="ordDone"></div>
+      <div class="tiles4 one" id="ord"></div>
+      <div class="fb" id="ordFb" role="status"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Слово -->
+<section class="card c-paper">
+  <div class="in">
+    <p class="kick">Ребус · 🪙 15</p>
+    <h2>Збери слово</h2>
+    <p>Мережевий пристрій, через який твій комп’ютер виходить в інтернет («двері» з локальної мережі):</p>
+    <div class="panel">
+      <div class="word" id="wordDone"></div>
+      <div class="letters" id="letters"></div>
+      <div class="fb" id="wordFb" role="status"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. Квіз -->
+<section class="card c-coral">
+  <div class="in">
+    <p class="kick">Підсумок · 🪙 10 за кожну правильну відповідь</p>
+    <h2>Сім запитань</h2>
+    <div class="panel" id="qFin"></div>
+  </div>
+</section>
+
+<!-- 10. Завдання -->
+<section class="card c-paper">
+  <div class="in">
+    <p class="kick">Проєкт сисадміна · 🪙 40</p>
+    <h2>Пам’ятка «Не панікуй — діагностуй!»</h2>
+    <div class="theory"><b>Як написати корисну інструкцію:</b>
+      <ul><li>Обери одну типову проблему.</li><li>Кроки — <b>від простого до складного</b>: спочатку перевірити кабель/кнопку, потім налаштування.</li>
+      <li>Кожен крок — <b>одна конкретна дія</b> («введи <code>ping 8.8.8.8</code>», а не «перевір інтернет»).</li><li>Пиши так, щоб зрозумів навіть молодший школяр.</li></ul></div>
+    <p>Обери проблему й склади інструкцію — щонайменше <b>5 кроків</b>. Учитель побачить твою роботу.</p>
+    <div class="panel">
+      <div class="chips2" id="taskPick"></div>
+      <div id="taskForm"></div>
+      <div class="fb" id="taskFb" role="status"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11. Фініш -->
+<section class="card c-ink">
+  <div class="in">
+    <p class="kick">Урок завершено</p>
+    <h2>Твій результат</h2>
+    <div class="big" id="total">🪙 0</div>
+    <p id="totalTxt"></p>
+    <ul class="sum">
+      <li><b>Системний адміністратор</b> — «ІТ-лікар»: підтримує мережу, сервери, захист і допомагає користувачам.</li>
+      <li><b>IP-адреса</b> — адреса пристрою; <b>DHCP</b> видає її автоматично; <b>DNS</b> перекладає назви сайтів в IP.</li>
+      <li><code>ipconfig</code> — налаштування мережі, <code>ping</code> — перевірка зв’язку, <code>tracert</code> — маршрут.</li>
+      <li>Діагностика — <b>від простого до складного</b>: кабель → IP → роутер → інтернет → DNS.</li>
+    </ul>
+    <div class="hw">Домашнє завдання<small>Опрацювати у підручнику с. 76–81</small></div>
+    <div class="hw">Працюємо за комп’ютером<small>Практичні завдання: с. 77–81</small></div>
+    <button type="button" class="btn y" id="send" style="margin-top:8px">Надіслати результат учителю</button>
+    <p class="note" id="sendNote">Демо-урок: результати не зберігаються й нікуди не надсилаються.</p>
+  </div>
+</section>
+
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const S = {coins:0, got:{}, ans:{}, w:{}};
+const MAX = 20 + 40 + 50 + 35 + 60 + 20 + 20 + 15 + 70 + 40;
+const LESSON_TITLE = "9 клас · Урок 22";
+const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+
+let tt;
+function toast(m){ const t=$("toast"); t.textContent=m; t.style.display="block"; clearTimeout(tt); tt=setTimeout(()=>{t.style.display="none";},2000); }
+function showCoins(){ $("coins").textContent = "🪙 " + S.coins; $("total").textContent = "🪙 " + S.coins; $("totalTxt").textContent = `Зібрано ${S.coins} з ${MAX} можливих монет.`; }
+function award(key, n, msg){
+  if(S.got[key]) return false;
+  S.got[key] = 1; S.coins += n;
+  const c = $("coins"); showCoins(); c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
+  toast(msg || ("+" + n + " 🪙")); missions();
+  return true;
+}
+
+/* прогрес за переглянутими картками */
+const cards = [...document.querySelectorAll(".card")]; const seen = new Set(); let curCard = 0;
+const showProg = () => { $("prog").style.width = (seen.size / cards.length * 100) + "%"; };
+const io = new IntersectionObserver(es => { es.forEach(e => { if(e.isIntersecting){ seen.add(e.target); curCard = cards.indexOf(e.target); } }); showProg(); }, {threshold:.35});
+cards.forEach(c => io.observe(c));
+
+
+
+/* ---------- Сортування ---------- */
+const SORTS = [];
+function sorter(el, items, cats, key, pts, group){
+  const st = {el, items, cats, key, group, i:0};
+  SORTS.push(st);
+  const draw = () => {
+    st.i = items.findIndex((_,k) => S.ans[key+k] === undefined); if(st.i < 0) st.i = items.length;
+    const dots = items.map((it,k) => { const a = S.ans[key+k]; return `<i class="${a===undefined ? (k===st.i?"now":"") : a===it[1] ? "ok" : "bad"}"></i>`; }).join("");
+    const right = items.filter((it,k) => S.ans[key+k] === it[1]).length;
+    el.innerHTML = `<div class="dots">${dots}</div>` + (st.i < items.length
+      ? `<div class="stmt">${items[st.i][0]}</div><div class="cats${cats.length > 2 ? " many" : ""}">${cats.map((c,j) => `<button type="button" class="btn" data-c="${j}">${c}</button>`).join("")}</div>`
+      : `<div class="stmt">Готово! Правильно: ${right} з ${items.length}</div>`) + `<div class="fb" role="status">${st.fb || ""}</div>`;
+  };
+  el.addEventListener("click", e => {
+    const b = e.target.closest("[data-c]"); if(!b || st.i >= items.length) return;
+    const j = +b.dataset.c, it = items[st.i], k = st.i;
+    S.ans[key+k] = j;
+    if(j === it[1]){ st.fb = `<span class="ok">✓ ${cats[it[1]]}${it[2] ? ". " + it[2] : ""}</span>`; award(key+k, pts); }
+    else { st.fb = `<span class="bad">✗ Правильно: ${cats[it[1]]}${it[2] ? ". " + it[2] : ""}</span>`; LINK.saveNow(); }
+    draw();
+  });
+  st.draw = draw; draw();
+}
+
+/* ---------- Квізи ---------- */
+const QZ = [];
+function quizMark(box, q, j){
+  box.dataset.done = 1;
+  box.querySelectorAll(".opt").forEach((o,k) => { o.disabled = true; if(k===q.r) o.classList.add("ok"); else if(k===j) o.classList.add("bad"); });
+  box.querySelector(".qx").textContent = (j===q.r ? "✓ " : "✗ ") + q.x;
+}
+function quiz(el, items, key, pts, group){
+  QZ.push({el, items, key, group});
+  el.innerHTML = items.map((q,i) => `<div class="q" data-qi="${i}"><div class="qt">${q.q}</div>${q.a.map((a,j)=>`<button type="button" class="opt" data-a="${j}">${a}</button>`).join("")}<div class="qx"></div></div>`).join("");
+  el.addEventListener("click", e => {
+    const b = e.target.closest("[data-a]"); if(!b) return;
+    const box = b.closest(".q"), i = +box.dataset.qi, q = items[i], j = +b.dataset.a;
+    if(box.dataset.done) return;
+    S.ans[key+i] = j; quizMark(box, q, j);
+    if(j === q.r) award(key+i, pts); else LINK.saveNow();
+  });
+}
+
+/* ---------- Групи для звіту вчителю ---------- */
+const GROUPS = {who:["Хто такий сисадмін","Сисадмін"], duty:["Обов’язки сисадміна","Обов’язки"], terms:["Мережеві поняття","Поняття"], tool:["Інструменти діагностики","Інструменти"], fin:["Підсумкові запитання","Підсумок"]};
+// варіанти відповідей стабільно зсуваються, щоб правильна не була завжди першою
+const mixQ = items => items.map((q,i) => { const n = q.a.length, s = (i * 2 + 1) % n; return Object.assign({}, q, {a: q.a.map((_,j) => q.a[(j + s) % n]), r: (q.r - s + n) % n}); });
+quiz($("qWho"), mixQ([
+  {q:"Кого називають «ІТ-лікарем»?", a:["Системного адміністратора","Програміста ігор","Дизайнера сайтів"], r:0, x:"Сисадмін підтримує «здоров’я» комп’ютерів, мереж і серверів."},
+  {q:"Що означає «проактивний захист»?", a:["Запобігати проблемам заздалегідь: оновлення, резервні копії, моніторинг","Чекати, поки все зламається","Вимикати інтернет на ніч"], r:0, x:"Сисадмін не лише лагодить, а й попереджає збої."}
+]), "wh", 10, "who");
+const DUTY = ["📶 Wi-Fi та мережі", "🦠 Захист від вірусів", "🖥 Сервери й дані", "🙋 Підтримка користувачів"];
+sorter($("sortDuty"), [
+  ["Учні скаржаться, що Wi-Fi у спортзалі «не ловить»", 0],
+  ["Антивірус знайшов на флешці шкідливу програму", 1],
+  ["Налаштувати щоденне резервне копіювання журналу оцінок", 2, "резервні копії — робота з даними й серверами"],
+  ["Учителька забула пароль від електронної пошти", 3],
+  ["Встановити новий маршрутизатор у кабінеті", 0],
+  ["Хтось намагається підібрати пароль до шкільного сервера", 1, "це кібератака — захист"],
+  ["Оновити операційну систему на сервері", 2],
+  ["Комп’ютер у бібліотеці «завис» — допомогти користувачу", 3]
+], DUTY, "du", 5, "duty");
+quiz($("qTerms"), mixQ([
+  {q:"Що таке IP-адреса?", a:["«Поштова адреса» пристрою в мережі","Пароль від Wi-Fi","Назва сайту"], r:0, x:"Наприклад, 192.168.1.37."},
+  {q:"Що робить DHCP?", a:["Автоматично видає пристроям IP-адреси","Шифрує файли","Показує рекламу"], r:0, x:"Без DHCP адресу довелося б вводити вручну."},
+  {q:"Що робить DNS?", a:["Перекладає назву сайту в IP-адресу","Прискорює комп’ютер","Видаляє віруси"], r:0, x:"Це «телефонна книга» інтернету."},
+  {q:"Навіщо потрібен VPN?", a:["Захищене підключення до мережі організації через інтернет","Щоб друкувати фото","Щоб заряджати ноутбук"], r:0, x:"VPN — захищений «тунель»."},
+  {q:"Віртуальна машина — це…", a:["Окрема ОС, що працює всередині іншого комп’ютера","Принтер у хмарі","Робот-пилосос"], r:0, x:"«Комп’ютер у комп’ютері» — для тестів і серверів."}
+]), "tm", 10, "terms");
+const TOOLS = ["ping", "ipconfig", "tracert", "Диспетчер задач", "AnyDesk", "Переглядач подій", "Резервне копіювання"];
+sorter($("sortTool"), [
+  ["Чи «бачить» мій комп’ютер шкільний сервер?", 0],
+  ["Яка IP-адреса в мого ноутбука?", 1],
+  ["Через які вузли йдуть дані до сайту — де «гальмує»?", 2],
+  ["Яка програма з’їла всю оперативну пам’ять?", 3],
+  ["Допомогти бабусі налаштувати комп’ютер, не виходячи з дому", 4, "віддалений доступ"],
+  ["Подивитися, яка помилка сталася вночі на сервері", 5],
+  ["Щоб не втратити фото, якщо диск зламається", 6]
+], TOOLS, "tl", 5, "tool");
+quiz($("qFin"), mixQ([
+  {q:"Як швидко відкрити командний рядок?", a:["Win + R → cmd → Enter","Ctrl + C","Alt + F4"], r:0, x:"Вікно «Виконати» і команда cmd."},
+  {q:"Яка команда показує IP-адресу й основний шлюз?", a:["ipconfig","ping","cls"], r:0, x:"ipconfig — налаштування мережі."},
+  {q:"ping 8.8.8.8 працює, а ping google.com — «не вдалося знайти вузол». Де проблема?", a:["У DNS","У кабелі живлення","У моніторі"], r:0, x:"Інтернет є, але назви сайтів не перекладаються в IP."},
+  {q:"Що показує команда tracert?", a:["Маршрут (вузли) до сервера","Температуру процесора","Список файлів"], r:0, x:"Видно, на якому вузлі затримка."},
+  {q:"З чого почати, якщо немає інтернету?", a:["Перевірити кабель / чи увімкнений Wi-Fi","Перевстановити Windows","Купити новий ноутбук"], r:0, x:"Від простого до складного."},
+  {q:"Яка служба автоматично видає IP-адреси?", a:["DHCP","DNS","VPN"], r:0, x:"Dynamic Host Configuration Protocol."},
+  {q:"Навіщо сисадміну резервне копіювання?", a:["Щоб відновити дані після збою чи вірусу","Щоб пришвидшити інтернет","Щоб змінити шпалери"], r:0, x:"Копії рятують дані."}
+]), "fin", 10, "fin");
+
+/* ---------- Командний рядок (симуляція) ---------- */
+const LM = [["t1","Дізнайся свою IP-адресу та основний шлюз (ipconfig)"],["t2","Перевір зв’язок з інтернетом (ping 8.8.8.8)"],["t3","Перевір, чи працює DNS (ping google.com)"],["t4","Простеж маршрут до сайту (tracert google.com)"]];
+const T = { pc:"mine", open:false, lines:[] };
+const IP = { mine:{ip:"192.168.1.37", gw:"192.168.1.1", dns:"192.168.1.1"}, broken:{ip:"192.168.1.52", gw:"192.168.1.1", dns:"10.0.0.99 (недоступний)"} };
+const SITES = { "google.com":"142.250.186.46", "8.8.8.8":"8.8.8.8", "osvita.ua":"104.21.33.12", "youtube.com":"142.250.185.110", "192.168.1.1":"192.168.1.1", "wikipedia.org":"185.15.59.224" };
+function termPrint(t){ T.lines.push(t); if(T.lines.length > 120) T.lines.splice(0, T.lines.length - 120); $("termOut").textContent = T.lines.join("\n"); $("termOut").scrollTop = 1e6; }
+function termReset(){ T.open = false; T.lines = []; $("termBar").textContent = "Виконати"; $("termPr").textContent = "Відкрити:"; $("termOut").textContent = "Введи назву програми, папки або документа, і Windows відкриє її.\n(Підказка: щоб відкрити командний рядок — введи cmd)"; $("termIn").value = ""; }
+function pingOut(host, ip){
+  const ms = () => 14 + Math.floor(Math.random() * 9);
+  const r = [`\nОбмін пакетами з ${host}${host !== ip ? " [" + ip + "]" : ""} з 32 байтами даних:`];
+  for(let i = 0; i < 4; i++) r.push(`Відповідь від ${ip}: число байт=32 час=${ms()}мс TTL=117`);
+  r.push(`\nСтатистика Ping для ${ip}:\n    Пакетів: відправлено = 4, отримано = 4, втрачено = 0 (0% втрат)`);
+  return r.join("\n");
+}
+function runCmd(raw){
+  const c = raw.trim(), lc = c.toLowerCase(), pc = IP[T.pc];
+  if(!T.open){
+    if(lc === "cmd" || lc === "cmd.exe"){ T.open = true; T.lines = []; $("termBar").textContent = "C:\\WINDOWS\\system32\\cmd.exe" + (T.pc === "broken" ? " — ноутбук учителя" : ""); $("termPr").textContent = "C:\\Users\\Учень>";
+      termPrint("Microsoft Windows [Version 10.0.22631]\n(c) Корпорація Майкрософт. Усі права захищені.\n\nВведи help — список команд."); }
+    else { $("termOut").textContent = `Не вдається знайти «${c}». Перевірте правильність імені й повторіть спробу.\n(Підказка: введи cmd)`; }
+    return;
+  }
+  termPrint("C:\\Users\\Учень>" + c);
+  if(!lc) return;
+  if(lc === "cls"){ T.lines = []; $("termOut").textContent = ""; return; }
+  if(lc === "help"){ termPrint("Доступні команди:\n  ipconfig        — налаштування мережі (IP-адреса, шлюз)\n  ipconfig /all   — докладно, з DNS-серверами\n  ping <адреса>   — перевірка зв’язку (ping 8.8.8.8, ping google.com)\n  tracert <сайт>  — маршрут до сайту\n  cls             — очистити екран\n  exit            — закрити"); return; }
+  if(lc === "exit"){ termReset(); return; }
+  if(lc === "ipconfig" || lc === "ipconfig /all"){
+    termPrint(`\nНалаштування IP для Windows\n\nАдаптер бездротової локальної мережі Wi-Fi:\n\n   DNS-суфікс підключення . . . : school.local\n   IPv4-адреса. . . . . . . . . : ${pc.ip}\n   Маска підмережі . . . . . . . : 255.255.255.0\n   Основний шлюз. . . . . . . . : ${pc.gw}` + (lc.endsWith("/all") ? `\n   DHCP увімкнено. . . . . . . . : Так\n   DNS-сервери . . . . . . . . . : ${pc.dns}` : ""));
+    if(T.pc === "mine") award("t1", 15, "Місію виконано: ipconfig! +15 🪙"); LINK.saveNow(); return; }
+  let m = lc.match(/^ping\s+(\S+)$/);
+  if(m){ const host = m[1].replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+    const isIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
+    if(T.pc === "broken" && !isIp){ termPrint(`Під час перевірки зв’язку не вдалося знайти вузол ${host}. Перевірте ім’я вузла й повторіть спробу.`); T.brokenDns = 1; return; }
+    if(isIp){ termPrint(pingOut(host, host)); if(T.pc === "mine" && host === "8.8.8.8") award("t2", 15, "Зв’язок з інтернетом є! +15 🪙"); if(T.pc === "broken") T.brokenIp = 1; LINK.saveNow(); return; }
+    const ip = SITES[host] || "93.184.216." + (host.length * 7 % 200 + 10);
+    termPrint(pingOut(host, ip)); if(T.pc === "mine") award("t3", 15, "DNS працює: назва → IP! +15 🪙"); LINK.saveNow(); return; }
+  m = lc.match(/^tracert\s+(\S+)$/);
+  if(m){ const host = m[1];
+    if(T.pc === "broken" && !/^\d/.test(host)){ termPrint(`Не вдається визначити цільову назву системи ${host}.`); T.brokenDns = 1; return; }
+    const ip = SITES[host] || "93.184.216.34";
+    termPrint(`\nТрасування маршруту до ${host} [${ip}]\nз максимальною кількістю стрибків 30:\n\n  1     2 ms     1 ms     2 ms  192.168.1.1   (шкільний роутер)\n  2     9 ms     8 ms     9 ms  10.120.0.1    (провайдер)\n  3    12 ms    11 ms    12 ms  ix.kyiv.net.ua\n  4    18 ms    17 ms    18 ms  ${ip}\n\nТрасування завершено.`);
+    if(T.pc === "mine") award("t4", 15, "Маршрут простежено! +15 🪙"); LINK.saveNow(); return; }
+  if(/^(ping|tracert)$/.test(lc)){ termPrint("Потрібна адреса. Приклад: " + lc + " google.com"); return; }
+  termPrint(`'${c}' не є внутрішньою або зовнішньою командою, виконуваною програмою або пакетним файлом.\n(Спробуй help)`);
+}
+$("termIn").addEventListener("keydown", e => { if(e.key === "Enter"){ const v = $("termIn").value; $("termIn").value = ""; runCmd(v); } });
+$("pcMine").onclick = () => { T.pc = "mine"; termReset(); $("pcMine").classList.add("y"); $("pcBroken").classList.remove("y"); };
+$("pcBroken").onclick = () => { T.pc = "broken"; termReset(); $("pcBroken").classList.add("y"); $("pcMine").classList.remove("y"); toast("Ноутбук учителя: перевір ping 8.8.8.8 і ping google.com"); };
+const DIAG = ["Немає підключення до Wi-Fi чи кабелю", "Проблема з DNS: сайти не перетворюються в IP-адреси", "Зламався монітор", "Закінчився папір у принтері"];
+function diagDraw(){
+  const done = S.got.diag;
+  $("diagOpts").innerHTML = DIAG.map((d,i) => `<button type="button" class="opt${done && i === 1 ? " ok" : ""}" data-d="${i}" ${done ? "disabled" : ""}>${d}</button>`).join("");
+  if(done){ $("diagFb").className = "fb ok"; $("diagFb").textContent = "✓ Так! ping 8.8.8.8 відповідає — інтернет є, але назви сайтів не «перекладаються». Сисадмін виправить адресу DNS-сервера (зараз там недоступний 10.0.0.99)."; }
+}
+$("diagOpts").addEventListener("click", e => { const b = e.target.closest("[data-d]"); if(!b || S.got.diag) return; const i = +b.dataset.d;
+  if(!(T.brokenIp && T.brokenDns)){ $("diagFb").className = "fb bad"; $("diagFb").textContent = "Спершу перевір ноутбук учителя командами ping 8.8.8.8 і ping google.com 🔎"; return; }
+  if(i === 1){ award("diag", 20, "Діагноз правильний! +20 🪙"); LINK.saveNow(); diagDraw(); }
+  else { $("diagFb").className = "fb bad"; $("diagFb").textContent = i === 0 ? "Але ж ping 8.8.8.8 відповідає — отже, підключення є!" : "Це не пов’язано з мережею. Подивись на результати ping ще раз."; } });
+
+/* ---------- Порядок діагностики ---------- */
+const ORD = ["🔌 Перевірити кабель / чи увімкнений Wi-Fi", "🖥 ipconfig — чи отримав комп’ютер IP-адресу", "📡 ping 192.168.1.1 — чи відповідає роутер", "🌍 ping 8.8.8.8 — чи є інтернет", "🔤 ping google.com — чи працює DNS", "📝 Записати рішення / повідомити провайдера"];
+const ordMix = [3, 0, 5, 1, 4, 2];
+function ordDraw(){
+  const done = S.got.ord ? ORD.length : (S.w.ord || 0);
+  $("ordDone").innerHTML = ORD.slice(0, done).map((x,i) => `<span>${i + 1}. ${x}</span>`).join("") || `<span class="muted">З чого почнеш?</span>`;
+  $("ord").innerHTML = ordMix.map(i => `<button type="button" class="tile${i < done ? " seen" : ""}" data-or="${i}" ${i < done ? "disabled" : ""}>${ORD[i]}</button>`).join("");
+  if(S.got.ord){ $("ordFb").className = "fb ok"; $("ordFb").textContent = "Чудово! Від простого до складного — так працюють професіонали ✓"; }
+}
+$("ord").addEventListener("click", e => {
+  const b = e.target.closest("[data-or]"); if(!b || S.got.ord) return;
+  const i = +b.dataset.or, pos = S.w.ord || 0;
+  if(i === pos){ S.w.ord = pos + 1; $("ordFb").className = "fb"; $("ordFb").textContent = ""; if(S.w.ord === ORD.length) award("ord", 20, "Алгоритм складено! +20 🪙"); LINK.saveNow(); }
+  else { $("ordFb").className = "fb bad"; $("ordFb").textContent = pos === 0 ? "Почни з найпростішого — з фізичного підключення 🔌" : "Не той крок. Що перевіряють далі — ближче до тебе чи далі в мережі?"; }
+  ordDraw();
+});
+
+/* ---------- Слово ---------- */
+const WORD = "МАРШРУТИЗАТОР";
+const WMIX = [5, 11, 0, 8, 2, 12, 6, 3, 9, 1, 10, 4, 7];
+function wordDraw(){
+  const w = S.w.word || (S.w.word = {used:[]}), pos = S.got.word ? WORD.length : w.used.length;
+  $("wordDone").innerHTML = WORD.split("").map((ch,i) => `<span class="${i < pos ? "on" : ""}">${i < pos ? ch : ""}</span>`).join("");
+  $("letters").innerHTML = WMIX.map(i => `<button type="button" data-l="${i}" ${S.got.word || w.used.includes(i) ? "disabled" : ""}>${WORD[i]}</button>`).join("");
+  if(S.got.word){ $("wordFb").className = "fb ok"; $("wordFb").textContent = "МАРШРУТИЗАТОР (роутер) — «двері» з локальної мережі в інтернет ✓"; }
+}
+$("letters").addEventListener("click", e => {
+  const b = e.target.closest("[data-l]"); if(!b || S.got.word) return; const w = S.w.word, i = +b.dataset.l;
+  if(WORD[i] === WORD[w.used.length]){ w.used.push(i); $("wordFb").className = "fb"; $("wordFb").textContent = ""; if(w.used.length === WORD.length) award("word", 15, "Слово зібрано! +15 🪙"); LINK.saveNow(); }
+  else { $("wordFb").className = "fb bad"; $("wordFb").textContent = "Не та літера — спробуй іншу 🙂"; }
+  wordDraw();
+});
+
+/* ---------- Завдання: пам’ятка ---------- */
+const TOPICS = ["📶 Немає інтернету / Wi-Fi", "🐢 Дуже повільний інтернет", "🌐 Не відкривається один сайт", "🖨 Не друкує принтер", "🥶 Комп’ютер зависає", "✏ Своя проблема"];
+function taskState(){ return S.w.task || (S.w.task = {p:-1, own:"", steps:["","","","","","","",""], done:0}); }
+function taskDraw(){
+  const st = taskState();
+  $("taskPick").innerHTML = TOPICS.map((p,i) => `<button type="button" class="${st.p === i ? "on" : ""}" data-pb="${i}" ${st.done ? "disabled" : ""}>${p}</button>`).join("");
+  if(st.p < 0){ $("taskForm").innerHTML = `<p class="note" style="margin:0">Обери проблему вище 👆</p>`; return; }
+  const title = st.p === TOPICS.length - 1 ? (st.own || "Своя проблема") : TOPICS[st.p];
+  if(st.done){ $("taskForm").innerHTML = `<div class="taskDone"><b>${esc(title)}</b><ol style="margin:6px 0 0;padding-left:20px">${st.steps.filter(x => x.trim()).map(x => `<li>${esc(x)}</li>`).join("")}</ol></div><button type="button" class="btn" id="taskEdit" style="margin-top:10px">✏ Змінити</button>`; return; }
+  $("taskForm").innerHTML = (st.p === TOPICS.length - 1 ? `<p style="margin:4px 0 6px;font-weight:800">Яка проблема?</p><input type="text" id="taskOwn" maxlength="60" placeholder="Наприклад: Не працює мікрофон" value="${esc(st.own)}" style="margin-bottom:8px">` : "") +
+    `<p style="margin:4px 0 6px;font-weight:800">Кроки інструкції (мінімум 5, від простого до складного):</p>` + st.steps.map((v,i) => `<div class="stepIn"><b>${i + 1}</b><input type="text" maxlength="140" data-st="${i}" value="${esc(v)}" placeholder="${i < 5 ? "Крок " + (i + 1) + " (обов’язково)" : "Крок " + (i + 1) + " (за бажанням)"}"></div>`).join("") +
+    `<button type="button" class="btn y" id="taskOk">Готово ✓</button>`;
+}
+$("taskPick").addEventListener("click", e => { const b = e.target.closest("[data-pb]"); if(!b) return; const st = taskState(); if(st.done) return; st.p = +b.dataset.pb; taskDraw(); LINK.saveNow(); });
+$("taskForm").addEventListener("input", e => { const st = taskState(); if(e.target.dataset.st !== undefined) st.steps[+e.target.dataset.st] = e.target.value; if(e.target.id === "taskOwn") st.own = e.target.value; });
+$("taskForm").addEventListener("click", e => {
+  const st = taskState();
+  if(e.target.id === "taskEdit"){ st.done = 0; taskDraw(); return; }
+  if(e.target.id !== "taskOk") return;
+  const good = st.steps.filter(x => x.trim().length >= 4).length, fb = $("taskFb");
+  if(st.p === TOPICS.length - 1 && st.own.trim().length < 3){ fb.className = "fb bad"; fb.textContent = "Напиши, яка саме проблема."; return; }
+  if(good < 5){ fb.className = "fb bad"; fb.textContent = "Потрібно щонайменше 5 кроків — кожен з конкретною дією."; return; }
+  st.done = 1; fb.className = "fb ok"; fb.textContent = "Пам’ятку збережено — учитель її побачить ✓";
+  award("task", 40, "Пам’ятка готова! +40 🪙"); taskDraw(); LINK.saveNow();
+});
+
+function missions(){ if($("missL")) $("missL").innerHTML = LM.map(m => `<li class="${S.got[m[0]] ? "done" : ""}">${m[1]}</li>`).join(""); }
+function drawAll(){ ordDraw(); wordDraw(); taskDraw(); diagDraw(); missions(); }
+termReset(); $("pcMine").classList.add("y");
+drawAll(); showCoins();
+
+/* ================= Зв’язок із TESTER ================= */
+/* ================= Зв’язок із TESTER ================= */
+const LINK = (() => {
+  const qs = new URLSearchParams(location.search);
+  const RUN = qs.get("r"), TOK = qs.get("k");
+  const API = qs.get("api") || "https://script.google.com/macros/s/AKfycbw-6oJv1cLc1mamx-NAxNyTE-yqobas_anOboLRF3RXni_rDG-Q16o9E2t2cPiHSYZu/exec";
+  const LS = "tester_lesson_" + RUN;
+  const on = !!(RUN && TOK);
+  let ready = false, lastSent = "", saving = false, active = 0, lastAct = Date.now(), sentAt = 0, studentId = "";
+  async function api(action, data){
+    const r = await fetch(API, {method:"POST", body:JSON.stringify(Object.assign({action, runId:RUN, token:TOK}, data))});
+    const j = await r.json(); if(!j.ok) throw new Error(j.error || "Помилка"); return j;
+  }
+  function snap(){
+    return {got:S.got, coins:S.coins, ans:S.ans,
+      seen:[...seen].map(c=>cards.indexOf(c)), cur:curCard, active, w:S.w};
+  }
+  function quizData(){
+    const groups = [];
+    Object.keys(GROUPS).forEach(gk => {
+      const items = []; let n = 0;
+      QZ.filter(g => g.group === gk).forEach(g => { n += g.items.length; g.items.forEach((q,i) => { const j = S.ans[g.key+i]; if(j !== undefined) items.push({q:q.q, a:q.a[j], ok:j===q.r?1:0}); }); });
+      SORTS.filter(s => s.group === gk).forEach(s => { n += s.items.length; s.items.forEach((it,i) => { const j = S.ans[s.key+i]; if(j !== undefined) items.push({q:it[0], a:s.cats[j], ok:j===it[1]?1:0}); }); });
+      groups.push({k:gk, t:GROUPS[gk][0], s:GROUPS[gk][1], n, items});
+    });
+    const pr = LM.concat([["diag","Діагноз ноутбука вчителя: проблема з DNS"],["ord","Алгоритм діагностики «від кабелю до сайту»"],["word","Зібрав слово «Маршрутизатор»"]]);
+    groups.push({k:"pr", t:"Практика: командний рядок і діагностика", s:"Практика", n:pr.length, items:pr.filter(x => S.got[x[0]]).map(x => ({q:x[1], a:"виконано", ok:1}))});
+    const tk = S.w.task;
+    if(tk && tk.done){ const ttl = tk.p === TOPICS.length - 1 ? tk.own : TOPICS[tk.p]; groups.push({k:"task", t:"Пам’ятка «Не панікуй — діагностуй!»", s:"Пам’ятка", n:1, items:[{q:"Проблема", a:ttl, ok:1}].concat(tk.steps.filter(x => x.trim()).map((x,i) => ({q:"Крок " + (i + 1), a:x, ok:1})))}); }
+    else groups.push({k:"task", t:"Пам’ятка «Не панікуй — діагностуй!»", s:"Пам’ятка", n:1, items:[]});
+    return {groups};
+  }
+  function apply(z){
+    if(!z) return;
+    S.got = z.got || {}; S.coins = z.coins || 0; S.ans = z.ans || {}; showCoins(); missions();
+    QZ.forEach(g => g.el.querySelectorAll(".q").forEach(box => { const i = +box.dataset.qi, j = S.ans[g.key+i]; if(j!==undefined) quizMark(box, g.items[i], j); }));
+    SORTS.forEach(s => s.draw()); S.w = z.w || {}; drawAll();
+    (z.seen || []).forEach(i => cards[i] && seen.add(cards[i])); showProg();
+    active = z.active || 0;
+    if(z.cur > 0 && cards[z.cur]) setTimeout(() => cards[z.cur].scrollIntoView({block:"start"}), 60);
+  }
+  function local(){ try { return JSON.parse(localStorage.getItem(LS) || "null"); } catch(e){ return null; } }
+  function keep(z){ try { localStorage.setItem(LS, JSON.stringify(Object.assign({ts:Date.now()}, z))); } catch(e){} }
+  function note2(t){ $("sendNote").innerHTML = t; }
+  const hhmm = ms => new Date(ms).toLocaleTimeString("uk-UA", {hour:"2-digit", minute:"2-digit"});
+  const apiQ = () => qs.get("api") ? "&api=" + encodeURIComponent(qs.get("api")) : "";
+  function backLink(){ return studentId ? ` <a href="../index.html?ls=${encodeURIComponent(studentId)}${apiQ()}">До моїх уроків</a>` : ""; }
+  function sentNote(bal){
+    note2(`Надіслано вчителю о ${hhmm(sentAt)}. Можеш продовжити урок — зміни теж збережуться.${bal != null ? ` На твоєму рахунку: 🪙 ${bal}.` : ""}${backLink()}`);
+    if(studentId && !$("toGame")){
+      const a = document.createElement("a"); a.id = "toGame"; a.className = "btn y"; a.style.cssText = "display:inline-flex;align-items:center;text-decoration:none;margin:4px 0 0";
+      a.href = `../games/index.html?s=${encodeURIComponent(studentId)}${apiQ()}`; a.textContent = "⛏ Витратити монети у грі"; $("sendNote").after(a);
+    }
+  }
+  async function save(extra){
+    if(!on || !ready) return null;
+    const z = snap(), body = JSON.stringify(z);
+    keep(z);
+    if(!extra && body === lastSent) return null;
+    if(saving && !extra) return null;
+    while(saving) await new Promise(r => setTimeout(r, 150));
+    saving = true;
+    try {
+      const r = await api("lesson.save", Object.assign({state:z, coins:S.coins, cards:seen.size, quiz:quizData(), activeSec:active}, extra || {}));
+      lastSent = body; return r;
+    } finally { saving = false; }
+  }
+  async function init(){
+    if(!on) return;
+    note2("Завантажую твій прогрес…");
+    try {
+      const d = await api("lesson.load", {});
+      studentId = d.studentId || "";
+      if(d.fresh){ try { localStorage.removeItem(LS); } catch(e){} }
+      const loc = d.fresh ? null : local(), srv = d.fresh ? null : d.state;
+      const pick = loc && (!srv || (loc.coins || 0) > (srv.coins || 0) || ((loc.coins || 0) === (srv.coins || 0) && (loc.ts || 0) > (srv.ts || 0))) ? loc : srv;
+      apply(pick);
+      if(!d.fresh && d.coins > S.coins) { S.coins = d.coins; showCoins(); }
+      if(d.student) $("topT").textContent = `${LESSON_TITLE} · ${d.student}`;
+      sentAt = d.fresh ? 0 : (d.sentAt || 0); ready = true;
+      if(sentAt) sentNote(d.balance); else note2(`Прогрес зберігається автоматично. Коли завершиш — натисни кнопку, і вчитель побачить твій результат.${backLink()}`);
+      if(!pick) toast(`Привіт, ${(d.student || "").split(" ").slice(-1)[0] || "друже"}! Прогрес зберігається 💾`);
+      lastSent = JSON.stringify(snap());
+      if(pick === loc) save();
+    } catch(e){
+      note2("Не вдалося з’єднатися із сервером. Перевір інтернет і онови сторінку.");
+      const loc = local(); if(loc) apply(loc);
+      ready = true;
+    }
+  }
+  if(on){
+    ["pointerdown","keydown","scroll","input"].forEach(ev => addEventListener(ev, () => { lastAct = Date.now(); }, {passive:true}));
+    setInterval(() => { if(ready && !document.hidden && Date.now() - lastAct < 90000) active++; }, 1000);
+    setInterval(() => { save().catch(() => {}); }, 4000);
+    document.addEventListener("visibilitychange", () => { if(document.hidden) save().catch(() => {}); });
+    addEventListener("pagehide", () => { if(!ready) return; keep(snap()); });
+    addEventListener("online", () => save().catch(() => {}));
+  }
+  $("send").addEventListener("click", async () => {
+    if(!on){ toast(`Демо: учитель отримав би твій результат — ${S.coins} 🪙`); return; }
+    const b = $("send"); b.disabled = true; const old = b.textContent; b.textContent = "Надсилаю…";
+    try {
+      const r = await save({send:true});
+      sentAt = r && r.sentAt || Date.now(); sentNote(r && r.balance);
+      toast(`Надіслано вчителю ✓ ${S.coins} 🪙`);
+    } catch(e){ toast(e.message && /Урок/.test(e.message) ? e.message : "Немає зв’язку. Спробуй ще раз за хвилину"); }
+    b.disabled = false; b.textContent = old;
+  });
+  init();
+  return { saveNow: () => { save().catch(() => {}); } };
+})();
+}
+
+</script>
+</body>
+</html>
