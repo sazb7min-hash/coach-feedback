@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Урок 2 · Ілюстрація. Цифрове мистецтво. Сучасна реклама та фірмовий стиль</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, fast, for 14–15 year olds; one idea per card
+   IDEA: a vertical feed of short cards, like Shorts, with a live sprite lab
+   PICTURE: original flat avatars and mock social-profile cards
+   COLOUR and TYPE: ink #14213d, sky #3aa0ff, sun #ffcf33, coral #ff6b4a, paper #fffaf0; Nunito
+   LAYOUT: full-width colour bands, content column up to 560px, sticky top bar with progress and coins */
+:root{color-scheme:light;--ink:#14213d;--sky:#3aa0ff;--sun:#ffcf33;--coral:#ff6b4a;--paper:#fffaf0;--ok:#1f9d55;--bad:#d63c3c}
+:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;scroll-padding-top:56px}
+body{margin:0;background:var(--ink);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.top{position:sticky;top:0;z-index:10;height:56px;display:flex;align-items:center;gap:12px;padding:0 max(4vw,14px);background:var(--ink);color:#fff}
+.top .t{font-weight:800;font-size:15px;white-space:nowrap}
+.prog{flex:1;height:10px;background:#ffffff26;border-radius:6px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--sun);transition:width .4s}
+.coins{background:var(--sun);color:var(--ink);font-weight:900;border-radius:20px;padding:4px 12px;white-space:nowrap}
+.coins.bump{animation:bump .4s}
+@keyframes bump{50%{transform:scale(1.25)}}
+@media(prefers-reduced-motion:reduce){.coins.bump{animation:none}.prog i{transition:none}}
+.card{min-height:calc(100svh - 56px);scroll-snap-align:start;padding:clamp(28px,5vw,56px) max(5vw,16px);display:flex;flex-direction:column;justify-content:center}
+.in{width:100%;max-width:560px;margin:0 auto}
+.c-ink{background:var(--ink);color:#fff}.c-sky{background:var(--sky);color:#fff}.c-sun{background:var(--sun)}.c-coral{background:var(--coral);color:#fff}.c-paper{background:var(--paper)}
+.kick{font-weight:800;font-size:14px;opacity:.8;margin:0 0 6px}
+h1{font-size:clamp(36px,8vw,52px);line-height:1.05;margin:0 0 12px;font-weight:900;text-wrap:balance}
+h2{font-size:clamp(28px,6vw,38px);line-height:1.08;margin:0 0 12px;font-weight:900;text-wrap:balance}
+p{margin:0 0 12px}
+.lead{font-size:19px}
+.hero{width:100%;max-width:420px;display:block;margin:10px auto 6px}
+.swipe{font-weight:800;opacity:.85;text-align:center;margin-top:8px}
+.panel{background:#fff;color:var(--ink);border-radius:20px;padding:16px;box-shadow:0 6px 0 #0000001f}
+.btn{font:inherit;font-weight:800;min-height:48px;padding:10px 18px;border-radius:14px;border:3px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn:focus-visible,.opt:focus-visible,.tile:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.btn.y{background:var(--sun)}.btn.g{background:#c9f2d9}.btn.r{background:#ffd5cc}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.stmt{font-size:21px;font-weight:800;min-height:96px;display:flex;align-items:center;justify-content:center;text-align:center;margin-bottom:12px}
+.fb{font-weight:700;min-height:26px;margin-top:10px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.dots{display:flex;gap:5px;justify-content:center;margin-bottom:10px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#14213d26}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:var(--bad)}.dots i.now{background:var(--ink)}
+.check{display:flex;gap:12px;align-items:flex-start;font-weight:800;cursor:pointer;margin-top:14px}
+.check input{width:26px;height:26px;flex:none;accent-color:var(--ok);margin:0}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.tile{font:inherit;background:#fff;border:3px solid transparent;border-radius:16px;padding:8px 6px;cursor:pointer;text-align:center;font-weight:800;color:var(--ink)}
+.tile svg{width:100%;height:70px;display:block}
+.tile.on{border-color:var(--ink)}
+.tile.seen::after{content:" ✓";color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td{padding:7px 4px;border-bottom:1px solid #14213d1a}
+td:first-child{color:#14213db0;width:42%}
+td:last-child{font-weight:800}
+.q{margin-bottom:14px}
+.q .qt{font-weight:800;font-size:18px;margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:16px;min-height:46px;padding:9px 12px;margin-bottom:7px;border-radius:12px;border:2px solid #14213d33;background:#fff;color:var(--ink);cursor:pointer}
+.opt.ok{background:#c9f2d9;border-color:var(--ok)}.opt.bad{background:#ffd5cc;border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.qx{font-size:15px;font-weight:700;margin-top:2px}
+.props{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.prop{background:#fff;color:var(--ink);border-radius:14px;padding:10px 12px}
+.prop b{display:block;font-size:13px;color:#14213da8;font-weight:800}
+.prop span{font-weight:900;font-size:19px}
+.stage{width:100%;aspect-ratio:4/3;background:#fff;border-radius:16px;display:block;touch-action:none;border:3px solid var(--ink)}
+.ctl{display:grid;gap:10px;margin-top:12px}
+.ctl label{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;align-items:center;gap:8px;font-weight:800;font-size:15px}
+.ctl output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--coral);height:28px}
+input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid #14213d55;width:100%}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg .btn{min-height:40px;padding:6px 10px;font-size:14px;box-shadow:0 3px 0 var(--ink)}
+.seg .btn.on{background:var(--sun)}
+.miss{list-style:none;padding:0;margin:12px 0 0}
+.miss li{padding:7px 0 7px 32px;position:relative;font-weight:700;border-bottom:1px solid #ffffff22}
+.miss li::before{content:"○";position:absolute;left:4px;font-weight:900}
+.miss li.done{opacity:.75;text-decoration:line-through}
+.miss li.done::before{content:"✓";color:var(--sun)}
+.c-paper .miss li{border-color:#14213d1a}.c-paper .miss li.done::before{color:var(--ok)}
+.pane{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px}
+.sp{flex:none;font:inherit;font-weight:800;font-size:13px;width:78px;padding:6px;border-radius:12px;border:3px solid #14213d33;background:#fff;cursor:pointer;color:var(--ink)}
+.sp svg{width:100%;height:44px;display:block}
+.sp.on{border-color:var(--coral)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.acts .btn{min-height:44px;padding:8px 12px;font-size:15px}
+.lib{display:none;gap:8px;flex-wrap:wrap;margin-top:8px}
+.lib.open{display:flex}
+.note{font-size:14px;opacity:.8;margin-top:10px}
+.note a{color:inherit;font-weight:800}
+.big{font-size:clamp(56px,14vw,88px);font-weight:900;line-height:1;margin:6px 0}
+.hw{background:#fff;color:var(--ink);border-radius:18px;padding:14px 16px;margin:10px 0;font-weight:800}
+.hw small{display:block;font-weight:700;color:#14213da8}
+ul.sum{padding-left:1.2em;margin:0 0 12px}
+ul.sum li{margin-bottom:4px}
+#toast{pointer-events:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--sun);color:var(--ink);font-weight:900;padding:10px 18px;border-radius:24px;box-shadow:0 6px 18px #0005;display:none;z-index:20;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.window{width:100%;display:block;margin:6px 0 14px}
+@media(max-width:600px){body{font-size:16px}.top .t{display:none}.ctl label{grid-template-columns:6.6em minmax(0,1fr) 3em;font-size:14px}.stmt{font-size:19px}}
+</style>
+<style>
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fb .ok{color:var(--ok)}.fb .bad{color:var(--bad)}
+.tiles4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tiles4.one{grid-template-columns:1fr}
+.tiles4 .tile{border:3px solid #14213d33;min-height:52px;text-align:left;padding:10px 12px}
+.tile:disabled{opacity:.45;cursor:default}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:36px;margin-bottom:10px;font-weight:800;font-size:14px}
+.chain.col{flex-direction:column;align-items:stretch}
+.chain span{background:var(--sun);border-radius:10px;padding:6px 10px}
+.chain .muted{background:none;opacity:.6}
+.pBtn{font:inherit;font-weight:900;min-width:46px;min-height:46px;border-radius:12px;border:2px solid #ffffff55;background:#ffffff1a;color:#fff;cursor:pointer;padding:4px 10px}
+.pBtn.sm{min-height:34px;min-width:0;font-size:13px;padding:4px 10px}
+.tools td{color:#fff;border-color:#ffffff22}.tools td:first-child{color:#ffffffb8}.tools td:last-child{color:var(--sun);font-family:Consolas,"Courier New",monospace}
+.term{margin-top:14px;border-radius:14px;overflow:hidden;border:3px solid #ffffff33;background:#0c0c0c}
+.termBar{background:#2b2b2b;color:#fff;font-size:13px;font-weight:800;padding:6px 12px}
+.termBody{font:14px/1.45 Consolas,"Courier New",monospace;color:#e8e8e8;padding:10px 12px;min-height:110px;max-height:230px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.termIn{display:flex;gap:6px;align-items:center;padding:8px 10px;border-top:1px solid #ffffff22;font:14px Consolas,"Courier New",monospace;color:#e8e8e8}
+.termIn input{flex:1;background:#1b1b1b;color:#fff;border:1px solid #ffffff44;border-radius:8px;padding:8px;font:inherit}
+.win{background:#fff;border:3px solid var(--ink);border-radius:16px;overflow:hidden;color:var(--ink)}
+.winBar{background:#e9eef7;font-weight:900;font-size:14px;padding:8px 12px;border-bottom:2px solid #14213d22}
+.dm{padding:8px 6px;font-size:15px}
+.dmRow{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;background:none;border:0;border-radius:8px;padding:7px 8px;cursor:pointer;color:var(--ink);min-height:40px}
+.dmRow:hover,.dmRow.sel{background:#dbe7ff}
+.dmRow.dev{padding-left:34px}
+.dmIc{flex:none;width:24px;height:20px;border-radius:4px;background:#9aa6bf;position:relative}
+.dmRow.dev .dmIc{background:#3a7bd5}
+.dmIc .bad{position:absolute;right:-8px;bottom:-6px;font-size:14px;line-height:1}
+.dmMenu{margin:2px 8px 8px 34px;background:#fff;border:2px solid #14213d33;border-radius:10px;box-shadow:0 6px 16px #0002;overflow:hidden}
+.dmMenu button{display:block;width:100%;text-align:left;font:inherit;font-size:15px;background:none;border:0;padding:9px 12px;cursor:pointer;color:var(--ink)}
+.dmMenu button:hover{background:#eef3ff}
+.dmMenu .info{padding:9px 12px;font-size:14px;background:#f6f8fc}
+.miss.dark li{border-color:#14213d1a}.miss.dark li.done::before{color:var(--ok)}
+.tm{padding:12px}
+.frozen{background:#0e1630;color:#fff;border-radius:12px;padding:16px;text-align:center}
+.spin{display:inline-block;width:40px;height:40px;border:5px solid #ffffff33;border-top-color:var(--sun);border-radius:50%;animation:sp 1s linear infinite;margin:6px 0}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.cad{display:grid;gap:6px;margin-top:10px}
+.cad button{font:inherit;font-weight:800;border:2px solid #14213d33;background:#f6f8fc;border-radius:10px;padding:10px;cursor:pointer;color:var(--ink)}
+.proc{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.proc th{text-align:left;font-size:12px;color:#14213da8;padding:6px 4px;border-bottom:2px solid #14213d22}
+.proc td{padding:8px 4px;border-bottom:1px solid #14213d14;width:auto;color:var(--ink);font-weight:700}
+.proc td:first-child{width:auto;color:var(--ink)}
+.proc tr{cursor:pointer}.proc tr.sel td{background:#dbe7ff}
+.proc .hot{color:var(--bad);font-weight:900}
+.pj{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:10px 0}
+.pjScr{background:#0e1630;border:3px solid #ffffff33;border-radius:14px;padding:8px}
+.pjLbl{font-weight:800;font-size:13px;margin-bottom:6px}
+.pjView{aspect-ratio:16/10;border-radius:8px;background:#000;display:grid;place-items:center;text-align:center;font-weight:800;font-size:14px;color:#ffffff99;padding:6px;overflow:hidden}
+.pjView.on{background:linear-gradient(135deg,#3aa0ff,#7b3fe4);color:#fff}
+.pjView.desk{background:linear-gradient(135deg,#1f9d55,#3aa0ff);color:#fff}
+.pjCtl{display:grid;gap:10px}
+.pjCtl b{display:block;font-size:14px;margin-bottom:4px}
+.chips2{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chips2 button{font:inherit;font-weight:800;font-size:15px;border:3px solid #14213d33;background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;color:var(--ink)}
+.chips2 button.on{background:var(--sun);border-color:var(--ink)}
+.stepIn{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.stepIn b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:14px}
+.taskDone{background:#c9f2d9;border-radius:12px;padding:10px 12px;font-weight:700}
+@media(max-width:600px){.pj{grid-template-columns:1fr 1fr;gap:6px}.pjView{font-size:12px}}
+.cats.many{grid-template-columns:repeat(2,minmax(0,1fr))}.cats.many .btn{font-size:14px;padding:8px 6px;min-height:46px}
+.story{background:#ffffff26;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-weight:700}
+.winBar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wx{font:inherit;font-weight:900;border:0;background:none;cursor:pointer;font-size:16px;color:var(--ink);padding:0 4px}
+.desk{position:relative;height:280px;background:linear-gradient(135deg,#1e6fd9,#5aa9ff);display:flex;gap:14px;padding:14px;align-items:flex-start}
+.deskIc{color:#fff;font-size:30px;text-align:center;width:70px}.deskIc small{display:block;font-size:12px;font-weight:800}
+.taskbar{position:absolute;left:0;right:0;bottom:0;height:46px;background:#14213dee;display:flex;align-items:center;justify-content:space-between;padding:0 8px;color:#fff;font-size:13px;font-weight:800}
+.startBtn{font:inherit;font-weight:900;background:#3aa0ff;color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+.start{position:absolute;left:8px;bottom:52px;background:#fff;border-radius:12px;box-shadow:0 8px 24px #0005;display:grid;min-width:210px;overflow:hidden}
+.start button,.lnk{font:inherit;text-align:left;background:none;border:0;padding:11px 14px;cursor:pointer;color:var(--ink);font-weight:800}
+.start button:hover{background:#eef3ff}
+.ws{padding:12px;font-size:15px}
+.ws small{display:block;color:#14213d99;font-size:12.5px;margin:0 0 8px 6px}
+.lnk{display:block;color:#1e5fd0;padding:8px 6px 2px}
+.cpGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cpGrid button{font:inherit;font-weight:800;display:flex;align-items:center;gap:10px;border:2px solid #14213d22;background:#f6f8fc;border-radius:12px;padding:12px;cursor:pointer;color:var(--ink);font-size:24px}
+.cpGrid span{font-size:15px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.tabs span{font-size:12px;border:1px solid #14213d33;border-radius:6px 6px 0 0;padding:4px 7px;color:#14213d99}
+.tabs .on{background:#dbe7ff;color:var(--ink);font-weight:800;border-color:#1e5fd0}
+.sm{font-size:13.5px;margin:6px 0}
+.warn{color:var(--bad);font-weight:800}
+.disks,.pts{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}
+.disks th,.pts th{text-align:left;font-size:12px;color:#14213d99;border-bottom:2px solid #14213d22;padding:5px 4px}
+.disks td,.pts td{padding:7px 4px;border-bottom:1px solid #14213d14;color:var(--ink);font-weight:700;width:auto}
+.pts tr{cursor:pointer}.pts tr.sel td{background:#1e5fd0;color:#fff}
+.wbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.wbtns button{font:inherit;font-size:14px;font-weight:800;border:2px solid #14213d44;background:#f6f8fc;border-radius:8px;padding:8px 12px;cursor:pointer;color:var(--ink)}
+.wbtns button.pri{background:#1e5fd0;color:#fff;border-color:#1e5fd0}
+.wbtns button:disabled{opacity:.45;cursor:default}
+.rad{display:flex;gap:8px;align-items:center;font-weight:700;margin:6px 0;cursor:pointer}.rad input{width:20px;height:20px;accent-color:#1e5fd0}
+.sl{display:grid;gap:4px;font-weight:700;font-size:14px;margin-top:6px}.sl input{accent-color:#1e5fd0}
+.big2{font-size:19px;font-weight:900;color:#1e5fd0;margin-bottom:6px}
+.ws input[type=text]{margin-top:6px}
+.pbar{height:12px;background:#14213d1a;border-radius:6px;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:#1e9d55;animation:pb 1.4s linear forwards}
+@keyframes pb{to{width:100%}}
+.wfoot{border-top:1px solid #14213d14;padding:6px 10px;text-align:right}
+.wfoot button{font:inherit;font-size:13px;font-weight:800;border:0;background:none;color:#14213d99;cursor:pointer}
+.reasons{display:grid;gap:8px}
+.rs{display:grid;grid-template-columns:44px 1fr;align-items:center;column-gap:10px;text-align:left;font:inherit;background:#ffffff14;border:2px solid #ffffff33;border-radius:16px;padding:12px;color:#fff;cursor:pointer}
+.rs .ri{font-size:28px;grid-row:span 2;text-align:center}.rs b{font-size:17px}
+.rs.seen b::after{content:" ✓";color:var(--sun)}
+.rs.open{background:#fff;color:var(--ink);border-color:var(--sun)}
+.rs .rt{grid-column:2;font-size:15px;margin-top:6px;font-weight:600}
+.app{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 2px;border-bottom:1px solid #14213d14}
+.app small{display:block;color:#14213d99;font-size:12.5px}
+.app button{font:inherit;font-weight:800;border:2px solid #1e5fd0;background:#1e5fd0;color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer}
+.word{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-bottom:12px}
+.word span{width:30px;height:38px;border-bottom:4px solid var(--ink);display:grid;place-items:center;font-weight:900;font-size:22px}
+.word span.on{color:var(--ok)}
+.letters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.letters button{width:48px;height:48px;font:inherit;font-weight:900;font-size:22px;border:3px solid var(--ink);border-radius:12px;background:#fff;cursor:pointer;box-shadow:0 3px 0 var(--ink);color:var(--ink)}
+.letters button:disabled{opacity:.25;box-shadow:none}
+.chips2.sm button{font-size:13.5px;padding:6px 10px}
+@media(max-width:600px){.word span{width:24px;font-size:19px}.letters button{width:42px;height:42px}}
+.facade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+.pcard{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px;text-align:center;box-shadow:0 4px 0 var(--ink)}
+.pcard b{display:block;font-size:16px;margin-top:6px}.pcard small{display:block;color:#14213d99;font-size:12.5px}
+.pav{width:96px;height:96px;margin:0 auto;border-radius:50%;overflow:hidden;transition:filter .3s}
+.pav.sm{width:52px;height:52px;margin:0;flex:none}
+.pav svg{width:100%;height:100%;display:block}
+.pav.glow{filter:saturate(1.4) brightness(1.08);box-shadow:0 0 0 4px #ffcf33}
+.ptag{display:inline-block;margin-top:6px;background:var(--sun);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800}
+.ftoggles{display:grid;gap:6px}
+.tg{font:inherit;font-weight:800;font-size:14px;text-align:left;border:3px solid #14213d33;background:#fff;border-radius:12px;padding:9px 10px;cursor:pointer;color:var(--ink)}
+.tg.on{background:var(--sun);border-color:var(--ink)}.tg:disabled{opacity:.45}
+.tg.real{background:var(--ink);color:#fff;border-color:var(--ink)}.tg.real.on{background:var(--ok);border-color:var(--ok)}
+.pairs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.pcol{display:grid;gap:8px;align-content:start}
+.pb{font:inherit;font-weight:800;font-size:14px;text-align:left;display:flex;gap:8px;align-items:center;border:3px solid #14213d33;background:#fff;border-radius:12px;padding:9px;cursor:pointer;color:var(--ink);min-height:56px}
+.pb i{flex:none;width:24px;height:24px;border-radius:50%;background:#dde3ee;font-style:normal;display:grid;place-items:center;color:#fff;font-size:13px}
+.pb.act{border-color:var(--ink);background:#fff6cc;box-shadow:0 0 0 3px var(--sun)}
+.pb.done{cursor:default;opacity:.9}.pb.done.c0 i{background:#2454ff}.pb.done.c1 i{background:#e5007e}.pb.done.c2 i{background:#1f9d55}.pb.done.c3 i{background:#f08a00}.pb.done.c4 i{background:#7b3fe4}
+.pb.done.c0{border-color:#2454ff}.pb.done.c1{border-color:#e5007e}.pb.done.c2{border-color:#1f9d55}.pb.done.c3{border-color:#f08a00}.pb.done.c4{border-color:#7b3fe4}
+.prof{background:#fff;color:var(--ink);border-radius:16px;padding:12px;margin-bottom:12px;border:3px solid transparent}
+.prof.right{border-color:var(--ok)}.prof.wrong{border-color:var(--bad)}
+.phead{display:flex;align-items:center;gap:10px}.phead b{font-size:17px}.phead small{display:block;color:#14213d99;font-size:12.5px}
+.prof ul{margin:8px 0;padding-left:4px;list-style:none;font-size:14px;font-weight:700}.prof li{margin:3px 0}
+.pmsg{background:#eef3ff;border-radius:12px;padding:8px 10px;font-size:14.5px;margin-bottom:8px}
+.stat{display:flex;gap:12px;align-items:center;background:#ffffff1a;border-radius:16px;padding:12px;margin:10px 0}
+.stat b{font-size:38px;color:var(--sun);line-height:1}.stat span{font-size:15px}
+.phone{background:#fff;border:3px solid var(--ink);border-radius:22px;overflow:hidden;max-width:420px;color:var(--ink)}
+.phBar{background:#14213d;color:#fff;font-weight:800;font-size:14px;padding:9px 12px}
+.phBody{padding:10px 12px}
+.meter{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-weight:800;font-size:13.5px;margin-bottom:8px}
+.meter div{height:12px;background:#14213d1a;border-radius:6px;overflow:hidden}.meter i{display:block;height:100%;transition:width .3s}
+.set{padding:8px 0;border-top:1px solid #14213d14}.set b{display:block;font-size:14px;margin-bottom:6px}
+.set .seg{display:flex;flex-wrap:wrap;gap:6px}
+.set .seg button{font:inherit;font-weight:800;font-size:13.5px;border:2px solid #14213d33;background:#f6f8fc;border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+.set .seg button.on{background:#1e5fd0;border-color:#1e5fd0;color:#fff}
+.lbl{font-weight:800;margin:10px 0 6px}
+.theory{background:#ffffffd9;color:var(--ink);border-radius:16px;padding:12px 14px;margin:8px 0 12px;font-size:15.5px;border-left:6px solid var(--sun)}
+.c-ink .theory,.c-coral .theory{background:#ffffff1f;color:inherit}
+.theory ul{margin:6px 0 0;padding-left:20px}.theory li{margin:4px 0}
+.theory.light{background:#ffffff26;color:inherit}
+#task textarea{width:100%;font:inherit;font-size:16px;border:3px solid #14213d33;border-radius:12px;padding:10px;resize:vertical}
+.myprof{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:12px}
+.myprof p{margin:8px 0}.tags{font-weight:800;font-size:14px}
+.emo{width:52px;height:52px;border-radius:50%;background:#eef3ff;display:grid;place-items:center;font-size:28px}
+@media(max-width:600px){.facade{grid-template-columns:1fr}}
+</style>
+<style>
+.qimg{display:flex;justify-content:center;margin:4px 0 8px}.qimg svg{width:220px;max-width:100%;height:auto;border-radius:12px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.gi{display:flex;flex-direction:column;align-items:stretch;gap:6px;border:3px solid #14213d;border-radius:16px;background:#fff;padding:8px;font:inherit;text-align:left;cursor:pointer;box-shadow:0 4px 0 #14213d;transition:transform .12s}
+.gi:active{transform:translateY(3px);box-shadow:0 1px 0 #14213d}.gi svg{width:100%;height:auto;border-radius:10px}.gi b{font-size:15px;line-height:1.15}.gi small{font-size:13px;line-height:1.3;color:#334}
+.gi.seen{background:#fff8d6}
+.slots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0 12px}.slot{width:42px;height:50px;border:3px dashed #14213d;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;background:#fff}
+.slot.on{border-style:solid;background:#ffcf33}.btn.lt{min-width:52px;font-size:22px}
+.rebus{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:30px;font-weight:900;margin:6px 0 10px}.rebus svg{width:90px;height:90px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.chip{border:3px solid #14213d;border-radius:999px;background:#fff;padding:7px 12px;font:inherit;font-weight:800;cursor:pointer}.chip.on{background:#3aa0ff;color:#fff}
+.pal{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.pal button{border:3px solid #14213d;border-radius:12px;padding:4px;background:#fff;cursor:pointer;display:flex;gap:3px}.pal button.on{outline:4px solid #ffcf33}.pal i{width:22px;height:30px;border-radius:6px;display:block}
+.task input[type=text],.task textarea{width:100%;box-sizing:border-box;border:3px solid #14213d;border-radius:12px;padding:10px;font:inherit;font-size:16px;margin:4px 0 10px}
+.task label{font-weight:800;display:block;margin-top:4px}.prev{display:flex;justify-content:center;margin:8px 0}.prev svg{width:100%;max-width:420px;height:auto;border-radius:14px;box-shadow:0 6px 0 #14213d}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.twocol{grid-template-columns:1fr}}
+.demo{background:#fff;border:3px solid #14213d;border-radius:16px;padding:10px;text-align:center}.demo svg{width:100%;height:auto}.demo b{display:block;margin-top:4px}
+.prop span{font-size:15px;line-height:1.35}.demo svg{max-width:170px}
+</style>
+</head>
+
+<header class="top">
+  <span class="t" id="topT">11 клас · Урок 2</span>
+  <div class="prog" aria-label="Прогрес уроку"><i id="prog"></i></div>
+  <span class="coins" id="coins">🪙 0</span>
+</header>
+<main id="feed">
+
+<section class="card c-ink">
+  <div class="in">
+    <p class="kick">Інформатика · 11 клас · Урок 2 · Розділ 1 § 2</p>
+    <h1>Ілюстрація. Цифрове мистецтво. Сучасна реклама та фірмовий стиль</h1>
+    <svg class="hero" viewBox="0 0 420 260" role="img" aria-label="Книжка з ілюстрацією, планшет і логотип">
+      <rect width="420" height="260" rx="22" fill="#1d2d52"/>
+      <path d="M30 70 q50 -16 85 0 v130 q-35 -16 -85 0z" fill="#fff6e8"/><path d="M115 70 q35 -16 85 0 v130 q-50 -16 -85 0z" fill="#ffe9c4"/><circle cx="72" cy="110" r="16" fill="#ffcf33"/><path d="M45 170 l25 -30 l18 20 l12 -12 l14 22z" fill="#3fbf6a"/><g stroke="#14213d55" stroke-width="4" stroke-linecap="round"><path d="M132 100 h52M132 116 h52M132 132 h40M132 148 h52M132 164 h30"/></g>
+      <rect x="220" y="64" width="86" height="130" rx="12" fill="#0e1630" stroke="#3aa0ff" stroke-width="5"/><path d="M232 170 q20 -60 40 -20 t25 -40" stroke="#ff6b4a" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M290 200 l20 -50 l6 3 l-20 50z" fill="#ffcf33"/>
+      <circle cx="358" cy="104" r="38" fill="#ff6b4a"/><path d="M340 104 l12 12 l24 -26" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="320" y="156" width="78" height="44" rx="8" fill="#fff"/><circle cx="338" cy="178" r="9" fill="#ff6b4a"/><rect x="352" y="170" width="38" height="6" rx="3" fill="#14213d"/><rect x="352" y="182" width="26" height="5" rx="2" fill="#14213d66"/>
+      <g font-family="Nunito,sans-serif" font-weight="800" font-size="14" fill="#fff" text-anchor="middle"><text x="115" y="228">ілюстрація</text><text x="263" y="228">цифрове мистецтво</text><text x="358" y="228">бренд</text></g>
+    </svg>
+    <p class="lead">Чому одні бренди впізнаєш за секунду, а інші — забуваєш одразу? Сьогодні ти дізнаєшся, що таке <b>ілюстрація</b> й <b>цифрове мистецтво</b>, які бувають <b>види реклами</b>, з чого складається <b>фірмовий стиль</b> — і створиш власний.</p>
+    <p class="swipe">Гортай униз ↓ · за кожне завдання — монети 🪙</p>
+  </div>
+</section>
+
+<section class="card c-sun">
+  <div class="in">
+    <p class="kick">Інструктаж з БЖД</p>
+    <h2>Можна чи не можна?</h2>
+    <p>Прочитай правило й обери відповідь. Кожна правильна — 🪙 5.</p>
+    <div class="panel">
+      <div class="dots" id="bjdDots"></div>
+      <div class="stmt" id="bjdStmt"></div>
+      <div class="row2" id="bjdBtns">
+        <button type="button" class="btn g" data-bjd="1">✅ Можна</button>
+        <button type="button" class="btn r" data-bjd="0">⛔ Не можна</button>
+      </div>
+      <div class="fb" id="bjdFb" role="status"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="bjdOk"> Я ознайомився(-лася) з інструкцією та виконуватиму правила безпеки в кабінеті інформатики</label>
+  </div>
+</section>
+
+<section class="card c-sky">
+  <div class="in">
+    <p class="kick">Ілюстрація · 🪙 6 за пару, 🪙 10 за відповідь</p>
+    <h2>Картинка, що допомагає тексту</h2>
+    <p class="lead"><b>Ілюстрація</b> — зображення, що супроводжує текст літературного твору, газетної статті тощо, щоб читачеві було легше <b>уявити зміст</b>. До винаходу книгодрукування рукописні книги ілюстрували художники <b>вручну</b>.</p>
+    <div class="props" style="margin-bottom:12px">
+      <div class="prop"><b>Окремі різновиди ілюстрацій</b><span>технічні малюнки · діаграми · схеми · графіки</span></div>
+    </div>
+    <p>З’єднай різновид ілюстрації з прикладом.</p>
+    <div class="panel" id="pIl"></div>
+    <div class="panel" style="margin-top:12px"><div id="qIl"></div></div>
+  </div>
+</section>
+
+<section class="card c-paper">
+  <div class="in">
+    <p class="kick">Цифрове мистецтво · 🪙 3 за картку, 🪙 10 за відповідь</p>
+    <h2>Коли пензель — це комп’ютер</h2>
+    <p class="lead"><b>Комп’ютерне (цифрове) мистецтво</b> — напрям медіамистецтва, заснований на використанні <b>комп’ютера та інформаційних технологій</b> як основи для художнього твору.</p>
+    <p>Натискай на картки — це поширені форми цифрового мистецтва.</p>
+    <div class="panel" id="gDa"></div>
+    <div class="panel" style="margin-top:12px"><div id="qDa"></div></div>
+  </div>
+</section>
+
+<section class="card c-sun">
+  <div class="in">
+    <p class="kick">Реклама · 🪙 5 за кожну правильну відповідь</p>
+    <h2>Які бувають види реклами</h2>
+    <p class="lead"><b>Реклама</b> — популяризація товарів, видовищ, послуг з метою привернути увагу покупців, споживачів, глядачів. Це й поширення інформації про когось чи щось для створення популярності, і сама медіапродукція: плакати, оголошення, відеокліпи.</p>
+    <div class="props" style="margin-bottom:12px">
+      <div class="prop"><b>📺 Масова</b><span>газети, журнали, радіо, ТБ, білборди</span></div>
+      <div class="prop"><b>✉ Адресна</b><span>поштова розсилка, e-mail</span></div>
+      <div class="prop"><b>👆 Інтерактивна</b><span>кіоск, вебсайт</span></div>
+      <div class="prop"><b>🎈 Нетрадиційна</b><span>тату, рекламні повітряні кулі, візки з товаром</span></div>
+      <div class="prop"><b>💡 Нетоварна</b><span>соціальна, пропагандистська — просуває ідеї, а не товар</span></div>
+    </div>
+    <p>До якого виду належить кожен приклад?</p>
+    <div class="panel" id="sAd"></div>
+  </div>
+</section>
+
+<section class="card c-sky">
+  <div class="in">
+    <p class="kick">Реклама і закон · 🪙 10 за відповідь</p>
+    <h2>Більше, ніж «купи це»</h2>
+    <p class="lead">Відповідно до законодавства України, <b>реклама</b> — це інформація про особу чи товар, розповсюджена в будь-якій формі та в будь-який спосіб, призначена <b>сформувати або підтримати обізнаність</b> споживачів та їхній інтерес до цієї особи чи товару.</p>
+    <p><b>Нетоварна реклама</b> пропагує ідеї та цілі, а не конкретний товар. Напр., нафтова компанія розповідає, що бурить свердловини без забруднення довкілля. Сюди ж належить <b>соціальна реклама</b>: здоровий спосіб життя, боротьба з наркотиками, увага до суспільних проблем.</p>
+    <p class="note">Розвиток реклами визначають потреби виробництва, торгівлі й фінансів, форма державного правління, цілі політиків, громадян, релігійних спільнот. Реклама — частина загальнолюдської культури.</p>
+    <div class="panel"><div id="qAd"></div></div>
+  </div>
+</section>
+
+<section class="card c-paper">
+  <div class="in">
+    <p class="kick">Фірмовий стиль · 🪙 5 за кожну правильну відповідь</p>
+    <h2>Обличчя компанії</h2>
+    <p class="lead"><b>Фірмовий стиль</b> — набір колірних, графічних, словесних, типографських, дизайнерських <b>постійних елементів (констант)</b>, що забезпечують візуальну й змістову єдність усіх товарів, послуг та інформації фірми.</p>
+    <div class="props" style="margin-bottom:12px">
+      <div class="prop"><b>🎯 Цілі</b><span>ідентифікувати товари й показати їхній зв’язок із фірмою; виділити їх серед товарів конкурентів</span></div>
+      <div class="prop"><b>🧩 Елементи</b><span>товарний знак, фірмовий лозунг (слоган), фірмові кольори, комплект шрифтів, поліграфічні константи, музичне оформлення, фірмовий блок (знак + логотип + написи)</span></div>
+      <div class="prop"><b>📦 Носії</b><span>ділова поліграфія (візитки, бланки), реклама, друковані видання, вивіски й дизайн будівель, сувенірна продукція, атрибути діяльності</span></div>
+    </div>
+    <p>Це елемент фірмового стилю чи його носій?</p>
+    <div class="panel" id="sFs"></div>
+  </div>
+</section>
+
+<section class="card c-sky">
+  <div class="in">
+    <p class="kick">Готовий фірмовий стиль · 🪙 10 за відповідь</p>
+    <h2>Що отримує замовник</h2>
+    <p>Остаточно фірмовий стиль передають замовнику на електронному носії в кількох форматах:</p>
+    <div class="props" style="margin-bottom:12px">
+      <div class="prop"><b>1</b><span>логотип у кольорі та в чорно-білому варіанті з розшифровкою кольорів і шрифтів</span></div>
+      <div class="prop"><b>2</b><span>основні текстові шрифти з розшифровкою</span></div>
+      <div class="prop"><b>3</b><span>макети візиток, бланків та іншої поліграфії в погодженому форматі</span></div>
+    </div>
+    <div class="panel"><div id="qFs"></div></div>
+  </div>
+</section>
+
+<section class="card c-coral">
+  <div class="in">
+    <p class="kick">Тренди фірмового стилю · 🪙 3 за кожну картку</p>
+    <h2>Як виглядають сучасні логотипи</h2>
+    <p>Натискай на картки й дізнайся про кожен тренд. Усі логотипи — вигадані.</p>
+    <div class="panel" id="gTr"></div>
+  </div>
+</section>
+
+<section class="card c-sky">
+  <div class="in">
+    <p class="kick">Вгадай тренд · 🪙 10 за відповідь</p>
+    <h2>Який тут прийом?</h2>
+    <div class="panel"><div id="qTr"></div></div>
+  </div>
+</section>
+
+<section class="card c-paper">
+  <div class="in">
+    <p class="kick">Товарний знак · 🪙 6 за пару, 🪙 10 за відповідь</p>
+    <h2>Навіщо фірмі знак</h2>
+    <p>Товарний знак виконує кілька <b>функцій</b>. З’єднай функцію з її поясненням.</p>
+    <div class="panel" id="pTz"></div>
+    <p style="margin-top:12px"><b>Вимоги до товарного знака:</b> простий і лаконічний, оригінальний, легко запам’ятовується, впізнається в чорно-білому й маленькому розмірі, відповідає діяльності фірми.</p>
+    <div class="panel"><div id="qTz"></div></div>
+  </div>
+</section>
+
+<section class="card c-sun">
+  <div class="in">
+    <p class="kick">Розгадай ребус · 🪙 20</p>
+    <h2>Слово, що об’єднує все</h2>
+    <div class="rebus"><svg viewBox="0 0 90 90"><rect x="10" y="14" width="70" height="56" rx="6" fill="#fff" stroke="#14213d" stroke-width="5"/><path d="M18 62 l18 -24 l12 14 l8 -8 l14 18z" fill="#3aa0ff"/><circle cx="64" cy="30" r="7" fill="#ffcf33"/><path d="M30 70 l-8 14 M60 70 l8 14" stroke="#14213d" stroke-width="5"/></svg><span>+</span><svg viewBox="0 0 90 90"><circle cx="45" cy="45" r="32" fill="#ffe9c4" stroke="#14213d" stroke-width="5"/><circle cx="32" cy="34" r="6" fill="#ff6b4a"/><circle cx="52" cy="28" r="6" fill="#3aa0ff"/><circle cx="62" cy="46" r="6" fill="#3fbf6a"/><circle cx="34" cy="56" r="7" fill="#fff" stroke="#14213d" stroke-width="3"/></svg><span>=</span><span>?</span></div>
+    <p>Мольберт + палітра = … Натискай літери в правильному порядку.</p>
+    <div class="panel" id="wReb"></div>
+  </div>
+</section>
+
+<section class="card c-coral">
+  <div class="in">
+    <p class="kick">Підсумковий квіз · 🪙 10 за відповідь</p>
+    <h2>Шість запитань</h2>
+    <div class="panel" id="qFin"></div>
+  </div>
+</section>
+
+<section class="card c-paper">
+  <div class="in">
+    <p class="kick">Завдання уроку · 🪙 40</p>
+    <h2>Мій фірмовий стиль</h2>
+    <p>Вигадай компанію й збери її фірмовий стиль: назву, слоган, кольори, тренд логотипа, шрифт і носії. Нижче одразу з’явиться логотип і візитка. Учитель побачить твою роботу.</p>
+    <div class="panel task"><div id="task"></div><div class="fb" id="taskFb" role="status"></div></div>
+  </div>
+</section>
+
+<section class="card c-ink">
+  <div class="in">
+    <p class="kick">Урок завершено</p>
+    <h2>Твій результат</h2>
+    <div class="big" id="total">🪙 0</div>
+    <p id="totalTxt"></p>
+    <ul class="sum">
+      <li>Ілюстрація допомагає уявити зміст тексту; її різновиди — технічні малюнки, діаграми, схеми, графіки.</li>
+      <li>Цифрове мистецтво використовує комп’ютер та ІТ як основу художнього твору.</li>
+      <li>Реклама буває масовою, адресною, інтерактивною, нетрадиційною й нетоварною (соціальною).</li>
+      <li>Фірмовий стиль — постійні елементи (знак, слоган, кольори, шрифти…), які роблять фірму впізнаваною.</li>
+      <li>Тренди логотипів: мінімалізм, негативний простір, геометрія, градієнти, вінтаж, анімація…</li>
+    </ul>
+    <div class="hw">Домашнє завдання<small>Опрацювати у підручнику § 2. Знайти інформацію з теми «Сучасна реклама» й підготувати виступ (текстовий документ, презентація тощо).</small></div>
+    <div class="hw">Працюємо за комп’ютером<small>Створи презентацію «Фірмовий стиль найбільших компаній України». Розмісти її на Google Диску, надай доступ для перегляду й редагування вчителю та 2 однокласникам. Переглянь роботи друзів, додай коментарі, порівняй зміст і оформлення, оціни свою й переглянуті роботи.</small></div>
+    <button type="button" class="btn y" id="send" style="margin-top:8px">Надіслати результат учителю</button>
+    <p class="note" id="sendNote">Демо-урок: результати не зберігаються й нікуди не надсилаються.</p>
+  </div>
+</section>
+
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const S = {coins:0, got:{}, ans:{}, w:{}};
+let TOT = 40, MAX = 0;
+const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+let tt;
+function toast(m){ const t=$("toast"); t.textContent=m; t.style.display="block"; clearTimeout(tt); tt=setTimeout(()=>{t.style.display="none";},2000); }
+function showCoins(){ $("coins").textContent = "🪙 " + S.coins; $("total").textContent = "🪙 " + S.coins; $("totalTxt").textContent = `Зібрано ${S.coins} з ${MAX} можливих монет.`; }
+function award(key, n, msg){
+  if(S.got[key]) return false;
+  S.got[key] = 1; S.coins += n;
+  const c = $("coins"); showCoins(); c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
+  toast(msg || ("+" + n + " 🪙"));
+  return true;
+}
+const cards = [...document.querySelectorAll(".card")]; const seen = new Set(); let curCard = 0;
+const showProg = () => { $("prog").style.width = (seen.size / cards.length * 100) + "%"; };
+const io = new IntersectionObserver(es => { es.forEach(e => { if(e.isIntersecting){ seen.add(e.target); curCard = cards.indexOf(e.target); } }); showProg(); }, {threshold:.35});
+cards.forEach(c => io.observe(c));
+
+/* ---------- БЖД ---------- */
+const BJD = [
+  ["Перед роботою перевірити, чи немає пошкоджених проводів і розеток", 1],
+  ["Їсти й пити біля клавіатури", 0],
+  ["Під час роботи робити перерви й вправи для очей", 1],
+  ["Самостійно лагодити комп’ютер, якщо він перестав працювати", 0],
+  ["Сидіти рівно, екран — на відстані 50–70 см від очей", 1],
+  ["Торкатися мокрими руками розеток і дротів", 0]
+];
+let bi = 0; const bres = [];
+function bjdDraw(){
+  $("bjdDots").innerHTML = BJD.map((_,i) => `<i class="${bres[i]===1?"ok":bres[i]===0?"bad":i===bi?"now":""}"></i>`).join("");
+  if(bi < BJD.length){ $("bjdStmt").textContent = BJD[bi][0]; $("bjdBtns").style.display = ""; }
+  else { $("bjdStmt").textContent = `Готово! Правильно: ${bres.filter(x=>x===1).length} з ${BJD.length}`; $("bjdBtns").style.display = "none"; }
+}
+$("bjdBtns").addEventListener("click", e => {
+  const b = e.target.closest("[data-bjd]"); if(!b || bi >= BJD.length) return;
+  const ans = +b.dataset.bjd, right = BJD[bi][1], fb = $("bjdFb");
+  if(ans === right){ bres[bi]=1; fb.className="fb ok"; fb.textContent = right ? "Так, це правило безпеки ✓" : "Правильно — так робити не можна ✓"; award("bjd"+bi, 5); }
+  else { bres[bi]=0; fb.className="fb bad"; fb.textContent = right ? "Насправді це можна й потрібно робити." : "Ні, так робити не можна!"; }
+  bi++; setTimeout(bjdDraw, 250);
+});
+$("bjdOk").addEventListener("change", e => { if(e.target.checked){ award("bjdOk", 10, "Інструктаж пройдено ✓ +10 🪙"); LINK.saveNow(); } });
+bjdDraw();
+
+/* ---------- Сортування ---------- */
+const SORTS = [];
+function sorter(el, items, cats, key, pts, group){
+  const st = {el, items, cats, key, group, i:0}; TOT += items.length*pts;
+  SORTS.push(st);
+  const draw = () => {
+    st.i = items.findIndex((_,k) => S.ans[key+k] === undefined); if(st.i < 0) st.i = items.length;
+    const dots = items.map((it,k) => { const a = S.ans[key+k]; return `<i class="${a===undefined ? (k===st.i?"now":"") : a===it[1] ? "ok" : "bad"}"></i>`; }).join("");
+    const right = items.filter((it,k) => S.ans[key+k] === it[1]).length;
+    el.innerHTML = `<div class="dots">${dots}</div>` + (st.i < items.length
+      ? `<div class="stmt">${items[st.i][0]}</div><div class="cats">${cats.map((c,j) => `<button type="button" class="btn" data-c="${j}">${c}</button>`).join("")}</div>`
+      : `<div class="stmt">Готово! Правильно: ${right} з ${items.length}</div>`) + `<div class="fb" role="status">${st.fb || ""}</div>`;
+  };
+  el.addEventListener("click", e => {
+    const b = e.target.closest("[data-c]"); if(!b || st.i >= items.length) return;
+    const j = +b.dataset.c, it = items[st.i], k = st.i;
+    S.ans[key+k] = j;
+    if(j === it[1]){ st.fb = `<span class="ok">✓ ${cats[it[1]]}${it[2] ? ". " + it[2] : ""}</span>`; award(key+k, pts); }
+    else { st.fb = `<span class="bad">✗ Правильно: ${cats[it[1]]}${it[2] ? ". " + it[2] : ""}</span>`; LINK.saveNow(); }
+    draw();
+  });
+  st.draw = draw; draw();
+}
+
+/* ---------- Квізи ---------- */
+const QZ = [];
+function quizMark(box, q, j){
+  box.dataset.done = 1;
+  box.querySelectorAll(".opt").forEach((o,k) => { o.disabled = true; if(k===q.r) o.classList.add("ok"); else if(k===j) o.classList.add("bad"); });
+  box.querySelector(".qx").textContent = (j===q.r ? "✓ " : "✗ ") + q.x;
+}
+function quiz(el, items, key, pts, group){
+  QZ.push({el, items, key, group}); TOT += items.length*pts;
+  el.innerHTML = items.map((q,i) => `<div class="q" data-qi="${i}">${q.img ? `<div class="qimg">${q.img}</div>` : ""}<div class="qt">${q.q}</div>${q.a.map((a,j)=>`<button type="button" class="opt" data-a="${j}">${a}</button>`).join("")}<div class="qx"></div></div>`).join("");
+  el.addEventListener("click", e => {
+    const b = e.target.closest("[data-a]"); if(!b) return;
+    const box = b.closest(".q"), i = +box.dataset.qi, q = items[i], j = +b.dataset.a;
+    if(box.dataset.done) return;
+    S.ans[key+i] = j; quizMark(box, q, j);
+    if(j === q.r) award(key+i, pts); else LINK.saveNow();
+  });
+}
+
+/* ---------- Пари ---------- */
+const PAIRS = [];
+function pairs(el, L, R, mix, key, pts, group){
+  const st = {el, L, R, key, group, sel:-1}; PAIRS.push(st); TOT += L.length*pts;
+  const fb = document.createElement("div"); fb.className = "fb"; fb.setAttribute("role","status");
+  const box = document.createElement("div"); box.className = "pairs"; el.append(box, fb);
+  const W = () => S.w["p_"+key] || (S.w["p_"+key] = {done:[], miss:0});
+  st.draw = () => { const done = W().done;
+    box.innerHTML = `<div class="pcol">${L.map((t,i) => `<button type="button" class="pb${done.includes(i) ? " done c" + i : ""}${st.sel === i ? " act" : ""}" data-pl="${i}" ${done.includes(i) ? "disabled" : ""}><i>${done.includes(i) ? i + 1 : ""}</i>${t}</button>`).join("")}</div>
+      <div class="pcol">${mix.map(i => `<button type="button" class="pb${done.includes(i) ? " done c" + i : ""}" data-pr="${i}" ${done.includes(i) ? "disabled" : ""}><i>${done.includes(i) ? i + 1 : ""}</i>${R[i]}</button>`).join("")}</div>`;
+    if(done.length === L.length){ fb.className = "fb ok"; fb.textContent = "Усі пари з’єднано ✓"; } };
+  box.addEventListener("click", e => {
+    const l = e.target.closest("[data-pl]"), r = e.target.closest("[data-pr]"), done = W().done;
+    if(l){ st.sel = +l.dataset.pl; st.draw(); return; }
+    if(!r) return;
+    if(st.sel < 0){ toast("Спершу обери елемент ліворуч"); return; }
+    const j = +r.dataset.pr;
+    if(j === st.sel){ done.push(j); award(key + j, pts, "Пара правильна! +" + pts + " 🪙"); fb.className = "fb ok"; fb.textContent = `✓ ${L[j]} → ${R[j]}`; st.sel = done.length < L.length ? L.findIndex((_,i) => !done.includes(i)) : -1; LINK.saveNow(); }
+    else { fb.className = "fb bad"; fb.textContent = "Не та пара — подумай ще 🙂"; W().miss++; }
+    st.draw();
+  });
+  st.draw();
+}
+
+/* ---------- Ребус-слово з літер ---------- */
+const WORDS = [];
+function word(el, w, key, pts, hint){
+  const st = {el, w, key}; WORDS.push(st); TOT += pts;
+  const letters = [...w]; const order = letters.map((_,i)=>i).sort((a,b)=>((a*7+3)%letters.length)-((b*7+3)%letters.length));
+  st.draw = () => { const p = S.w["w_"+key] || (S.w["w_"+key] = {got:[]}); const done = p.got.length === letters.length;
+    el.innerHTML = `<div class="slots">${letters.map((c,i)=>`<span class="slot${i<p.got.length?" on":""}">${i<p.got.length?c:""}</span>`).join("")}</div>
+      <div class="cats">${order.map(i=>`<button type="button" class="btn lt" data-l="${i}" ${p.got.includes(i)||done?"disabled":""}>${letters[i]}</button>`).join("")}</div>
+      <div class="fb ${done?"ok":""}" role="status">${done?"✓ Розгадано: "+w+"!":hint||""}</div>`; };
+  el.addEventListener("click", e => { const b = e.target.closest("[data-l]"); if(!b) return; const p = S.w["w_"+key], i = +b.dataset.l, need = p.got.length;
+    if(letters[i] === letters[need]){ p.got.push(i); if(p.got.length === letters.length){ award(key, pts, "Ребус розгадано! +" + pts + " 🪙"); LINK.saveNow(); } }
+    else { toast("Не ця літера 🙂"); }
+    st.draw(); });
+  st.draw();
+}
+
+/* ---------- Галерея (перегляд) ---------- */
+const GALS = [];
+function gallery(el, items, key, pts){
+  const st = {el, items, key}; GALS.push(st); TOT += items.length*pts;
+  st.draw = () => { const v = S.w["g_"+key] || (S.w["g_"+key] = {}); const n = Object.keys(v).length;
+    el.innerHTML = `<div class="gal">${items.map((it,i)=>`<button type="button" class="gi${v[i]?" seen":""}" data-g="${i}">${it.svg}<b>${it.t}</b>${v[i]?`<small>${it.d}</small>`:""}</button>`).join("")}</div><div class="fb ${n===items.length?"ok":""}">${n===items.length?"Усі переглянуто ✓":`Переглянуто ${n} з ${items.length} — натискай на картки`}</div>`; };
+  el.addEventListener("click", e => { const b = e.target.closest("[data-g]"); if(!b) return; const v = S.w["g_"+key]; v[b.dataset.g] = 1; award(key+b.dataset.g, pts); st.draw(); });
+  st.draw();
+}
+
+const LESSON_TITLE = "11 клас · Урок 2";
+const GROUPS = {il:["Ілюстрація й цифрове мистецтво","Ілюстрація"], ad:["Реклама","Реклама"], fs:["Фірмовий стиль і товарний знак","Фірм. стиль"], fin:["Підсумковий квіз","Підсумк."]};
+const sv = b => `<svg viewBox="0 0 120 80">${b}</svg>`;
+const DA = [
+ {t:"Цифровий живопис", d:"Малюють стилусом на графічному планшеті в редакторах — як фарбами, але з шарами й «скасувати».", svg:sv(`<rect width="120" height="80" fill="#fff6e8"/><path d="M10 60 q30 -40 60 -10 t40 -20" stroke="#ff6b4a" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M84 66 l22 -44 l6 3 l-22 44z" fill="#14213d"/>`)},
+ {t:"3D-графіка", d:"Об’ємні моделі персонажів, предметів і сцен для ігор, кіно, реклами.", svg:sv(`<rect width="120" height="80" fill="#eef2ff"/><path d="M60 12 l28 15 v28 l-28 15 l-28 -15 v-28z" fill="#3aa0ff"/><path d="M60 12 l28 15 l-28 15 l-28 -15z" fill="#8cc8ff"/><path d="M60 42 l28 -15 v28 l-28 15z" fill="#1f6fd8"/>`)},
+ {t:"Піксель-арт", d:"Зображення з помітних квадратиків-пікселів — стиль ретроігор.", svg:sv(`<rect width="120" height="80" fill="#14213d"/><g fill="#ffcf33"><rect x="48" y="16" width="24" height="8"/><rect x="40" y="24" width="40" height="8"/><rect x="40" y="32" width="8" height="8"/><rect x="56" y="32" width="8" height="8"/><rect x="72" y="32" width="8" height="8"/><rect x="40" y="40" width="40" height="8"/><rect x="40" y="48" width="8" height="16"/><rect x="56" y="48" width="8" height="16"/><rect x="72" y="48" width="8" height="16"/></g>`)},
+ {t:"Векторна ілюстрація", d:"Чисті фігури й лінії, які можна збільшувати без втрат: іконки, постери, інфографіка.", svg:sv(`<rect width="120" height="80" fill="#e8fff4"/><circle cx="40" cy="44" r="22" fill="#3fbf6a"/><rect x="66" y="22" width="36" height="44" rx="10" fill="#ff6b4a"/><circle cx="84" cy="44" r="8" fill="#fff"/>`)},
+ {t:"Генеративне мистецтво", d:"Зображення створює програма за правилами чи алгоритмом, зокрема зі штучним інтелектом.", svg:sv(`<rect width="120" height="80" fill="#1b1036"/>${[...Array(9)].map((_,i)=>`<circle cx="${60+Math.cos(i*.7)*i*3.5}" cy="${40+Math.sin(i*.7)*i*3.5}" r="${3+i*.6}" fill="none" stroke="hsl(${i*40},90%,65%)" stroke-width="2"/>`).join("")}`)},
+ {t:"Цифрова анімація", d:"Рухомі зображення: мультфільми, GIF, анімовані логотипи.", svg:sv(`<rect width="120" height="80" fill="#fff"/><circle cx="24" cy="54" r="10" fill="#ff6b4a" opacity=".25"/><circle cx="48" cy="38" r="10" fill="#ff6b4a" opacity=".5"/><circle cx="72" cy="30" r="10" fill="#ff6b4a" opacity=".75"/><circle cx="96" cy="34" r="10" fill="#ff6b4a"/>`)}
+];
+const L = (bg,b) => sv(`<rect width="120" height="80" fill="${bg}"/>${b}`);
+const TRB = [
+ {t:"Мінімалізм", d:"Лише найнеобхідніше: проста форма, один-два кольори, багато вільного місця.", svg:L("#ffffff",`<circle cx="60" cy="34" r="14" fill="none" stroke="#14213d" stroke-width="5"/><text x="60" y="68" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="12" fill="#14213d">LUMA</text>`)},
+ {t:"Малюнок від руки", d:"Нерівні, «живі» лінії — бренд виглядає теплим і щирим.", svg:L("#fff6e8",`<path d="M38 50 q8 -30 22 -8 q14 -22 22 8 q-10 18 -22 22 q-12 -4 -22 -22z" fill="none" stroke="#c2462a" stroke-width="4" stroke-linecap="round"/><text x="60" y="76" text-anchor="middle" font-family="cursive" font-size="11" fill="#c2462a">Тепло</text>`)},
+ {t:"Негативний простір", d:"Порожнє місце між формами утворює ще одне зображення — «прихований» знак.", svg:L("#14213d",`<circle cx="60" cy="40" r="26" fill="#ffcf33"/><path d="M60 22 l14 30 h-28z" fill="#14213d"/>`)},
+ {t:"Геометричні форми", d:"Кола, трикутники, квадрати — чітко, сучасно, надійно.", svg:L("#eef2ff",`<rect x="30" y="22" width="26" height="26" fill="#3aa0ff"/><circle cx="72" cy="35" r="13" fill="#ff6b4a"/><path d="M46 66 l14 -22 l14 22z" fill="#ffcf33"/>`)},
+ {t:"Візерунок", d:"Знак складається з візерунка або сам стає орнаментом на упаковці.", svg:L("#e8fff4",`${[...Array(12)].map((_,i)=>`<circle cx="${18+(i%4)*28}" cy="${18+Math.floor(i/4)*22}" r="7" fill="${["#3fbf6a","#3aa0ff","#ff6b4a"][i%3]}"/>`).join("")}`)},
+ {t:"Анімовані логотипи", d:"Логотип рухається на сайті, в застосунку чи відео — так його легше помітити.", svg:L("#ffffff",`<circle cx="60" cy="40" r="20" fill="#9b6bff"><animate attributeName="r" values="14;22;14" dur="1.6s" repeatCount="indefinite"/></circle><circle cx="60" cy="40" r="6" fill="#fff"/>`)},
+ {t:"Вінтаж", d:"Стиль «як у старовину»: емблеми, стрічки, класичні шрифти.", svg:L("#f3e6cc",`<circle cx="60" cy="38" r="26" fill="none" stroke="#6b3b1e" stroke-width="4"/><circle cx="60" cy="38" r="20" fill="none" stroke="#6b3b1e" stroke-width="1.5"/><text x="60" y="43" text-anchor="middle" font-family="Georgia,serif" font-size="13" fill="#6b3b1e">EST.1974</text><path d="M28 64 h64 l-6 6 l6 6 h-64 l6 -6z" fill="#6b3b1e"/>`)},
+ {t:"Кольорові переходи", d:"Градієнти — плавний перехід одного кольору в інший.", svg:`<svg viewBox="0 0 120 80"><defs><linearGradient id="gr1" x1="0" x2="1"><stop offset="0" stop-color="#ff2e88"/><stop offset="1" stop-color="#3aa0ff"/></linearGradient></defs><rect width="120" height="80" fill="#fff"/><rect x="36" y="16" width="48" height="48" rx="14" fill="url(#gr1)"/></svg>`},
+ {t:"Ілюстрації в логотипах", d:"У логотипі — маленька ілюстрація-персонаж або сцена.", svg:L("#e8f4ff",`<circle cx="60" cy="38" r="22" fill="#ffcf33"/><circle cx="52" cy="34" r="3" fill="#14213d"/><circle cx="68" cy="34" r="3" fill="#14213d"/><path d="M50 44 q10 8 20 0" stroke="#14213d" stroke-width="3" fill="none"/><path d="M40 20 l8 8 M80 20 l-8 8" stroke="#ff6b4a" stroke-width="4"/>`)},
+ {t:"Фотографія в логотипах", d:"Знак поєднують із фотографією — у формі букви, кола чи силуету.", svg:L("#ffffff",`<defs><clipPath id="cp1"><circle cx="60" cy="40" r="26"/></clipPath></defs><g clip-path="url(#cp1)"><rect x="30" y="10" width="60" height="60" fill="#8cc8ff"/><rect x="30" y="46" width="60" height="24" fill="#3fbf6a"/><circle cx="74" cy="26" r="7" fill="#ffcf33"/><path d="M30 50 l16 -14 l14 12 l12 -10 l18 14 v20 h-60z" fill="#2e8a4a"/></g>`)}
+];
+pairs($("pIl"), ["Технічний малюнок","Діаграма","Схема","Графік","Книжкова ілюстрація"],
+  ["Креслення деталі з розмірами","Кругова діаграма результатів опитування","Схема ліній метро","Лінія зміни температури за тиждень","Малюнок до казки"], [3,0,4,2,1], "pi", 6, "il");
+quiz($("qIl"), [
+  {q:"Ілюстрація — це…", a:["зображення, що супроводжує текст і допомагає уявити його зміст","шрифт для заголовків","вид реклами на радіо"], r:0, x:"Літературний твір, стаття, підручник — усе можна ілюструвати."},
+  {q:"Як ілюстрували книги до винаходу книгодрукування?", a:["Художники малювали вручну","Друкували на принтері","Не ілюстрували взагалі"], r:0, x:"Рукописні книги прикрашали мініатюрами вручну."}
+], "il", 10, "il");
+gallery($("gDa"), DA, "da", 3);
+quiz($("qDa"), [
+  {q:"Цифрове мистецтво — це напрям медіамистецтва, заснований на…", a:["використанні комп’ютера та інформаційних технологій","роботі лише олівцем на папері","ліпленні з глини"], r:0, x:"Комп’ютер і ІТ — основа твору."},
+  {q:"Стиль ретроігор, де видно кожен квадратик зображення, — це…", a:["Піксель-арт","Вінтаж","Генеративне мистецтво"], r:0, x:"Від слова «піксель»."}
+], "da", 10, "il");
+sorter($("sAd"), [
+  ["Ролик на телебаченні", 0], ["Білборд біля траси", 0],
+  ["Персональний лист на e-mail зі знижкою", 1], ["Каталог, надісланий поштою", 1],
+  ["Сенсорний кіоск у торговому центрі", 2], ["Вебсайт-каталог із кнопкою «Купити»", 2],
+  ["Рекламна повітряна куля над містом", 3], ["Соціальна реклама «Займайся спортом!»", 4]
+], ["📺 Масова","✉ Адресна","👆 Інтерактивна","🎈 Нетрадиційна","💡 Нетоварна"], "ad", 5, "ad");
+quiz($("qAd"), [
+  {q:"За законодавством України реклама призначена…", a:["сформувати або підтримати обізнаність споживачів та їхній інтерес до особи чи товару","лише розважати глядачів","замінити інструкцію до товару"], r:0, x:"Форма й спосіб поширення — будь-які."},
+  {q:"Що пропагує нетоварна реклама?", a:["Ідеї та цілі, а не конкретний товар","Тільки нові смартфони","Знижки в супермаркеті"], r:0, x:"Напр., соціальна реклама здорового способу життя."}
+], "aq", 10, "ad");
+sorter($("sFs"), [
+  ["Фірмовий колір", 0], ["Слоган (фірмовий лозунг)", 0], ["Комплект фірмових шрифтів", 0], ["Товарний знак", 0],
+  ["Візитна картка", 1], ["Вивіска на будівлі", 1], ["Фірмова чашка-сувенір", 1], ["Бланк листа", 1]
+], ["🧩 Елемент стилю","📦 Носій стилю"], "fs", 5, "fs");
+quiz($("qFs"), [
+  {q:"Що входить у фінальний пакет фірмового стилю?", a:["Логотип у кольорі й ч/б з розшифровкою кольорів і шрифтів, шрифти, макети візиток і бланків","Лише одне фото директора","Тільки рекламний відеоролик"], r:0, x:"Усе — на електронному носії в кількох форматах."},
+  {q:"Головна мета фірмового стилю —", a:["ідентифікувати товари фірми й виділити їх серед конкурентів","зробити товар дешевшим","замінити рекламу"], r:0, x:"А ще він показує впевненість власника в якості."}
+], "fq", 10, "fs");
+gallery($("gTr"), TRB, "tb", 3);
+quiz($("qTr"), [
+  {img:TRB[2].svg, q:"Усередині кола «захований» трикутник із порожнього місця. Це…", qs:"Вгадай тренд: прихований знак", a:["Негативний простір","Вінтаж","Візерунок"], r:0, x:"Порожнеча теж працює як форма."},
+  {img:TRB[7].svg, q:"Колір плавно перетікає з рожевого в синій. Це…", qs:"Вгадай тренд: градієнт", a:["Мінімалізм","Кольорові переходи","Малюнок від руки"], r:1, x:"Градієнт."},
+  {img:TRB[6].svg, q:"Емблема зі стрічкою й написом EST. 1974. Це…", qs:"Вгадай тренд: емблема зі стрічкою", a:["Геометричні форми","Анімовані логотипи","Вінтаж"], r:2, x:"Стиль «як у старовину»."},
+  {img:TRB[0].svg, q:"Одне коло й коротке слово. Це…", qs:"Вгадай тренд: просте коло", a:["Мінімалізм","Фотографія в логотипі","Візерунок"], r:0, x:"Лише найнеобхідніше."}
+], "tq", 10, "fs");
+pairs($("pTz"), ["Розрізняльна","Гарантійна","Естетична","Рекламна"],
+  ["Відрізнити підприємство від інших і захистити від конкурентів","Гарантувати якість позначених товарів","Прикрашати упаковку й сам виріб","Привертати увагу й запам’ятовуватися"], [2,0,3,1], "tz", 6, "fs");
+quiz($("qTz"), [
+  {q:"Який товарний знак відповідає вимогам?", a:["Простий, оригінальний, впізнається навіть маленьким і чорно-білим","Дуже складний, з 20 кольорами й дрібним текстом","Скопійований у відомої компанії"], r:0, x:"Простота й оригінальність — головне."},
+  {q:"Чому товари з фірмовим знаком часто популярніші за «анонімні»?", a:["Знак асоціюється з якістю: «фірмовий товар — якісний товар»","Вони завжди дешевші","Їх продають лише онлайн"], r:0, x:"Це гарантійна функція знака."}
+], "tzq", 10, "fs");
+word($("wReb"), "МИСТЕЦТВО", "reb", 20, "Підказка: мольберт + палітра…");
+quiz($("qFin"), [
+  {q:"Який із прикладів — різновид ілюстрації?", a:["Діаграма","Слоган","Бланк листа"], r:0, x:"Ще: технічні малюнки, схеми, графіки."},
+  {q:"Розсилка листів на e-mail — це реклама…", a:["адресна","масова","нетрадиційна"], r:0, x:"Вона звертається до конкретної людини."},
+  {q:"Фірмовий стиль — це…", a:["набір постійних колірних, графічних, словесних, типографських елементів фірми","будь-яка реклама в газеті","прайс-лист компанії"], r:0, x:"Константи забезпечують єдність."},
+  {q:"Що є носієм фірмового стилю?", a:["Візитка","Фірмовий колір","Слоган"], r:0, x:"Колір і слоган — це елементи."},
+  {q:"Соціальна реклама належить до…", a:["нетоварної","інтерактивної","адресної"], r:0, x:"Вона просуває ідеї, а не товар."},
+  {q:"Тренд, у якому логотип рухається на сайті чи у відео, — це…", a:["Анімовані логотипи","Вінтаж","Негативний простір"], r:0, x:"Рух привертає увагу."}
+], "fin", 10, "fin");
+
+/* ---------- Завдання: мій фірмовий стиль ---------- */
+const BPALS = [["Енергія",["#ff6b4a","#14213d"]],["Свіжість",["#3fbf6a","#0e3b2a"]],["Технології",["#3aa0ff","#0e1630"]],["Розкіш",["#c9a24a","#1a1a1a"]],["Ніжність",["#ff8fc2","#5a2a4a"]]];
+const STY = ["Мінімалізм","Геометричні форми","Вінтаж","Кольорові переходи","Малюнок від руки"];
+const FONTS = [["Без зарубок","Nunito,Arial,sans-serif"],["Із зарубками","Georgia,'Times New Roman',serif"],["Рукописний","'Comic Sans MS',cursive"]];
+const CAR = ["Візитка","Бланк листа","Вивіска","Упаковка","Сайт","Сувенірна чашка","Футболка персоналу","Рекламний плакат"];
+const TASK = {title:"Завдання: мій фірмовий стиль", pts:40,
+  st(){ return S.w.tk || (S.w.tk = {nm:"", sl:"", pal:-1, sty:-1, fn:-1, car:[], done:0}); },
+  items(){ const t = S.w.tk; if(!t || !t.done) return []; return [{q:"Назва", a:t.nm.slice(0,40), ok:1},{q:"Слоган", a:t.sl.slice(0,80), ok:1},{q:"Кольори", a:BPALS[t.pal][0], ok:1},{q:"Тренд логотипа", a:STY[t.sty], ok:1},{q:"Шрифт", a:FONTS[t.fn][0], ok:1},{q:"Носії", a:t.car.map(i=>CAR[i]).join(", "), ok:1}]; },
+  logo(t){ const c = t.pal >= 0 ? BPALS[t.pal][1] : ["#999","#333"], a = c[0], d = c[1], l = esc((t.nm||"?").trim().charAt(0).toUpperCase());
+    const f = t.fn >= 0 ? FONTS[t.fn][1] : "Nunito,sans-serif";
+    const m = [
+      `<circle cx="40" cy="40" r="26" fill="none" stroke="${a}" stroke-width="6"/><text x="40" y="50" text-anchor="middle" font-family="${f}" font-weight="800" font-size="28" fill="${d}">${l}</text>`,
+      `<rect x="14" y="14" width="30" height="30" fill="${a}"/><circle cx="52" cy="36" r="16" fill="${d}"/><path d="M20 66 l14 -20 l14 20z" fill="${a}" opacity=".7"/>`,
+      `<circle cx="40" cy="38" r="28" fill="none" stroke="${d}" stroke-width="3"/><circle cx="40" cy="38" r="22" fill="${a}"/><text x="40" y="46" text-anchor="middle" font-family="${f}" font-size="22" fill="#fff">${l}</text><path d="M8 64 h64 l-5 5 l5 5 h-64 l5 -5z" fill="${d}"/>`,
+      `<defs><linearGradient id="tg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${d}"/></linearGradient></defs><rect x="12" y="12" width="56" height="56" rx="16" fill="url(#tg)"/><text x="40" y="50" text-anchor="middle" font-family="${f}" font-weight="900" font-size="28" fill="#fff">${l}</text>`,
+      `<path d="M14 44 q6 -28 26 -24 q22 2 24 22 q-2 24 -26 24 q-20 -2 -24 -22z" fill="none" stroke="${a}" stroke-width="4" stroke-linecap="round"/><text x="40" y="50" text-anchor="middle" font-family="${f}" font-size="26" fill="${d}">${l}</text>`][t.sty >= 0 ? t.sty : 0];
+    return m; },
+  draw(){ const t = this.st(), c = t.pal >= 0 ? BPALS[t.pal][1] : ["#999","#333"], f = t.fn >= 0 ? FONTS[t.fn][1] : "Nunito,sans-serif", dis = t.done ? "disabled" : "";
+    const prev = `<svg viewBox="0 0 320 190"><rect width="320" height="190" fill="#f4f4f4"/>
+      <rect x="14" y="14" width="140" height="160" rx="10" fill="#fff"/><g transform="translate(44,24)">${this.logo(t)}</g>
+      <text x="84" y="128" text-anchor="middle" font-family="${f}" font-weight="800" font-size="16" fill="${c[1]}">${esc((t.nm||"Назва").slice(0,14))}</text>
+      <text x="84" y="148" text-anchor="middle" font-family="${f}" font-size="9" fill="${c[1]}">${esc((t.sl||"твій слоган").slice(0,30))}</text>
+      <rect x="168" y="40" width="138" height="80" rx="8" fill="${c[0]}"/><g transform="translate(176,52) scale(.55)">${this.logo(Object.assign({},t,{pal:t.pal}))}</g>
+      <text x="226" y="74" font-family="${f}" font-weight="800" font-size="13" fill="#fff">${esc((t.nm||"Назва").slice(0,12))}</text><text x="226" y="92" font-family="${f}" font-size="8" fill="#fff">+380 00 000 00 00</text>
+      <text x="237" y="140" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10" fill="#555">візитка</text>
+      <text x="168" y="166" font-family="Nunito,sans-serif" font-size="10" fill="#555">${esc(t.car.map(i=>CAR[i]).join(" · ").slice(0,40))}</text></svg>`;
+    $("task").innerHTML = `<label for="bNm">1. Назва компанії</label><input type="text" id="bNm" maxlength="24" value="${esc(t.nm)}" placeholder="Напр.: Кавуся" ${dis}>
+      <label for="bSl">2. Слоган (фірмовий лозунг)</label><input type="text" id="bSl" maxlength="60" value="${esc(t.sl)}" placeholder="Напр.: Кава, що надихає" ${dis}>
+      <label>3. Фірмові кольори</label><div class="pal">${BPALS.map((x,i)=>`<button type="button" class="${t.pal===i?"on":""}" data-pal="${i}" title="${x[0]}" ${dis}>${x[1].map(c=>`<i style="background:${c}"></i>`).join("")}</button>`).join("")}</div>
+      <label>4. Тренд логотипа</label><div class="chips">${STY.map((x,i)=>`<button type="button" class="chip${t.sty===i?" on":""}" data-sty="${i}" ${dis}>${x}</button>`).join("")}</div>
+      <label>5. Шрифт</label><div class="chips">${FONTS.map((x,i)=>`<button type="button" class="chip${t.fn===i?" on":""}" data-fn="${i}" style="font-family:${x[1]}" ${dis}>${x[0]}</button>`).join("")}</div>
+      <label>6. Носії фірмового стилю (обери 3)</label><div class="chips">${CAR.map((x,i)=>`<button type="button" class="chip${t.car.includes(i)?" on":""}" data-car="${i}" ${dis}>${x}</button>`).join("")}</div>
+      <div class="prev">${prev}</div>${t.done?"":`<button type="button" class="btn y" id="tGo">Готово — показати вчителю</button>`}`; }};
+$("task").addEventListener("click", e => { const t = TASK.st(); if(t.done) return; const g = (a) => e.target.closest("[data-"+a+"]");
+  if(g("pal")){ t.pal = +g("pal").dataset.pal; TASK.draw(); }
+  if(g("sty")){ t.sty = +g("sty").dataset.sty; TASK.draw(); }
+  if(g("fn")){ t.fn = +g("fn").dataset.fn; TASK.draw(); }
+  if(g("car")){ const i = +g("car").dataset.car; if(t.car.includes(i)) t.car = t.car.filter(x=>x!==i); else if(t.car.length < 3) t.car.push(i); else toast("Обери лише 3 носії"); TASK.draw(); }
+  if(e.target.id === "tGo"){ const fb = $("taskFb");
+    const miss = [t.nm.trim().length < 2 && "назву", t.sl.trim().length < 4 && "слоган", t.pal < 0 && "кольори", t.sty < 0 && "тренд", t.fn < 0 && "шрифт", t.car.length < 3 && "3 носії"].filter(Boolean);
+    if(miss.length){ fb.className = "fb bad"; fb.textContent = "Ще потрібно: " + miss.join(", "); return; }
+    t.done = 1; fb.className = "fb ok"; fb.textContent = "Фірмовий стиль готовий ✓ Компанія «" + t.nm + "» вже впізнавана!"; award("task", 40, "Фірмовий стиль готовий! +40 🪙"); TASK.draw(); LINK.saveNow(); } });
+$("task").addEventListener("input", e => { const t = TASK.st(), id = e.target.id; if(id !== "bNm" && id !== "bSl") return; if(id === "bNm") t.nm = e.target.value; else t.sl = e.target.value;
+  TASK.draw(); const i = $(id); i.focus(); i.setSelectionRange(i.value.length, i.value.length); });
+
+function drawAll(){ PAIRS.forEach(p=>p.draw()); WORDS.forEach(w=>w.draw()); GALS.forEach(g=>g.draw()); if(TASK.draw) TASK.draw(); }
+MAX = TOT + (TASK.pts||0);
+drawAll(); showCoins();
+
+/* ================= Зв’язок із TESTER ================= */
+const LINK = (() => {
+  const qs = new URLSearchParams(location.search);
+  const RUN = qs.get("r"), TOK = qs.get("k");
+  const API = qs.get("api") || "https://script.google.com/macros/s/AKfycbw-6oJv1cLc1mamx-NAxNyTE-yqobas_anOboLRF3RXni_rDG-Q16o9E2t2cPiHSYZu/exec";
+  const LS = "tester_lesson_" + RUN;
+  const on = !!(RUN && TOK);
+  let ready = false, lastSent = "", saving = false, active = 0, lastAct = Date.now(), sentAt = 0, studentId = "";
+  async function api(action, data){
+    const r = await fetch(API, {method:"POST", body:JSON.stringify(Object.assign({action, runId:RUN, token:TOK}, data))});
+    const j = await r.json(); if(!j.ok) throw new Error(j.error || "Помилка"); return j;
+  }
+  function snap(){
+    return {got:S.got, coins:S.coins, ans:S.ans, bi, bres:[...Array(BJD.length)].map((_,i)=>bres[i]===undefined?null:bres[i]), bjdOk:$("bjdOk").checked,
+      seen:[...seen].map(c=>cards.indexOf(c)), cur:curCard, active, w:S.w};
+  }
+  function quizData(){
+    const groups = [{k:"bjd", t:"БЖД: можна чи не можна", s:"БЖД", n:BJD.length,
+      items:BJD.map((b,i)=>bres[i]===undefined||bres[i]===null?null:{q:b[0], a:(bres[i]===1)===(b[1]===1)?"Можна":"Не можна", ok:bres[i]}).filter(Boolean)}];
+    Object.keys(GROUPS).forEach(gk => {
+      const items = []; let n = 0;
+      QZ.filter(g => g.group === gk).forEach(g => { n += g.items.length; g.items.forEach((q,i) => { const j = S.ans[g.key+i]; if(j !== undefined) items.push({q:q.qs || q.q, a:q.a[j], ok:j===q.r?1:0}); }); });
+      SORTS.filter(s => s.group === gk).forEach(s => { n += s.items.length; s.items.forEach((it,i) => { const j = S.ans[s.key+i]; if(j !== undefined) items.push({q:it[0], a:s.cats[j], ok:j===it[1]?1:0}); }); });
+      PAIRS.filter(p => p.group === gk).forEach(p => { n += p.L.length; p.L.forEach((t,i) => { if(S.got[p.key+i]) items.push({q:"Пара: " + t, a:p.R[i], ok:1}); }); });
+      groups.push({k:gk, t:GROUPS[gk][0], s:GROUPS[gk][1], n, items});
+    });
+    const pr = []; GALS.forEach(g => g.items.forEach((it,i) => pr.push([g.key+i, "Переглянуто: " + it.t]))); WORDS.forEach(w => pr.push([w.key, "Ребус «" + w.w + "»"]));
+    groups.push({k:"pr", t:"Практика: галерея й ребус", s:"Практика", n:pr.length, items:pr.filter(x => S.got[x[0]]).map(x => ({q:x[1], a:"виконано", ok:1}))});
+    groups.push({k:"task", t:TASK.title, s:"Завдання", n:1, items:TASK.items()});
+    return {groups};
+  }
+  function apply(z){
+    if(!z) return;
+    S.got = z.got || {}; S.coins = z.coins || 0; S.ans = z.ans || {}; showCoins();
+    bres.length = 0; (z.bres || []).forEach((v,i)=>{ if(v!==null && v!==undefined) bres[i]=v; }); bi = z.bi || 0; bjdDraw();
+    $("bjdOk").checked = !!z.bjdOk;
+    QZ.forEach(g => g.el.querySelectorAll(".q").forEach(box => { const i = +box.dataset.qi, j = S.ans[g.key+i]; if(j!==undefined) quizMark(box, g.items[i], j); }));
+    SORTS.forEach(s => s.draw()); S.w = z.w || {}; drawAll();
+    (z.seen || []).forEach(i => cards[i] && seen.add(cards[i])); showProg();
+    active = z.active || 0;
+    if(z.cur > 0 && cards[z.cur]) setTimeout(() => cards[z.cur].scrollIntoView({block:"start"}), 60);
+  }
+  function local(){ try { return JSON.parse(localStorage.getItem(LS) || "null"); } catch(e){ return null; } }
+  function keep(z){ try { localStorage.setItem(LS, JSON.stringify(Object.assign({ts:Date.now()}, z))); } catch(e){} }
+  function note2(t){ $("sendNote").innerHTML = t; }
+  const hhmm = ms => new Date(ms).toLocaleTimeString("uk-UA", {hour:"2-digit", minute:"2-digit"});
+  const apiQ = () => qs.get("api") ? "&api=" + encodeURIComponent(qs.get("api")) : "";
+  function backLink(){ return studentId ? ` <a href="../index.html?ls=${encodeURIComponent(studentId)}${apiQ()}">До моїх уроків</a>` : ""; }
+  function sentNote(bal){
+    note2(`Надіслано вчителю о ${hhmm(sentAt)}. Можеш продовжити урок — зміни теж збережуться.${bal != null ? ` На твоєму рахунку: 🪙 ${bal}.` : ""}${backLink()}`);
+    if(studentId && !$("toGame")){
+      const a = document.createElement("a"); a.id = "toGame"; a.className = "btn y"; a.style.cssText = "display:inline-flex;align-items:center;text-decoration:none;margin:4px 0 0";
+      a.href = `../games/index.html?s=${encodeURIComponent(studentId)}${apiQ()}`; a.textContent = "⛏ Витратити монети у грі"; $("sendNote").after(a);
+    }
+  }
+  async function save(extra){
+    if(!on || !ready) return null;
+    const z = snap(), body = JSON.stringify(z);
+    keep(z);
+    if(!extra && body === lastSent) return null;
+    if(saving && !extra) return null;
+    while(saving) await new Promise(r => setTimeout(r, 150));
+    saving = true;
+    try {
+      const r = await api("lesson.save", Object.assign({state:z, coins:S.coins, cards:seen.size, quiz:quizData(), activeSec:active,
+        bjd:$("bjdOk").checked, bjdScore:`${bres.filter(x=>x===1).length}/${BJD.length}`}, extra || {}));
+      lastSent = body; return r;
+    } finally { saving = false; }
+  }
+  async function init(){
+    if(!on) return;
+    note2("Завантажую твій прогрес…");
+    try {
+      const d = await api("lesson.load", {});
+      studentId = d.studentId || "";
+      if(d.fresh){ try { localStorage.removeItem(LS); } catch(e){} }
+      const loc = d.fresh ? null : local(), srv = d.fresh ? null : d.state;
+      const pick = loc && (!srv || (loc.coins || 0) > (srv.coins || 0) || ((loc.coins || 0) === (srv.coins || 0) && (loc.ts || 0) > (srv.ts || 0))) ? loc : srv;
+      apply(pick);
+      if(!d.fresh && d.coins > S.coins) { S.coins = d.coins; showCoins(); }
+      if(d.student) $("topT").textContent = `${LESSON_TITLE} · ${d.student}`;
+      sentAt = d.fresh ? 0 : (d.sentAt || 0); ready = true;
+      if(sentAt) sentNote(d.balance); else note2(`Прогрес зберігається автоматично. Коли завершиш — натисни кнопку, і вчитель побачить твій результат.${backLink()}`);
+      if(!pick) toast(`Привіт, ${(d.student || "").split(" ").slice(-1)[0] || "друже"}! Прогрес зберігається 💾`);
+      lastSent = JSON.stringify(snap());
+      if(pick === loc) save();
+    } catch(e){
+      note2("Не вдалося з’єднатися із сервером. Перевір інтернет і онови сторінку.");
+      const loc = local(); if(loc) apply(loc);
+      ready = true;
+    }
+  }
+  if(on){
+    ["pointerdown","keydown","scroll","input"].forEach(ev => addEventListener(ev, () => { lastAct = Date.now(); }, {passive:true}));
+    setInterval(() => { if(ready && !document.hidden && Date.now() - lastAct < 90000) active++; }, 1000);
+    setInterval(() => { save().catch(() => {}); }, 4000);
+    document.addEventListener("visibilitychange", () => { if(document.hidden) save().catch(() => {}); });
+    addEventListener("pagehide", () => { if(!ready) return; keep(snap()); });
+    addEventListener("online", () => save().catch(() => {}));
+  }
+  $("send").addEventListener("click", async () => {
+    if(!on){ toast(`Демо: учитель отримав би твій результат — ${S.coins} 🪙`); return; }
+    const b = $("send"); b.disabled = true; const old = b.textContent; b.textContent = "Надсилаю…";
+    try {
+      const r = await save({send:true});
+      sentAt = r && r.sentAt || Date.now(); sentNote(r && r.balance);
+      toast(`Надіслано вчителю ✓ ${S.coins} 🪙`);
+    } catch(e){ toast(e.message && /Урок/.test(e.message) ? e.message : "Немає зв’язку. Спробуй ще раз за хвилину"); }
+    b.disabled = false; b.textContent = old;
+  });
+  init();
+  return { saveNow: () => { save().catch(() => {}); } };
+})();
+}
+
+</script>
+</body>
+</html>
