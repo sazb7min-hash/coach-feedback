@@ -801,7 +801,7 @@ function flatInside(E,num,s,j,ox,y,oz,k,g){const X=u=>ox+s*(HALL+u),Z=v=>oz+v,h=
     iput(['sofa','bunk','armchair','sofa'][st],X(10.2),y,Z(13.5),R,1);iput(['desk','tv','bed','lamp'][st],X(8.4),y,Z(15.4),Math.PI,1);iput(['rug','aqua','lamp','plant'][st],X(8.6),y,Z(12.8),0);}
   // житло, у яке можна заселитися
   const xa=Math.min(X(0),X(L)),xb=Math.max(X(0),X(L)),za=Z(v0),zb=Z(v1),dz=big?7.5:3;
-  const H={id:'F'+E.key+'_'+num,num,kind:'flat',x:(xa+xb)/2,z:(za+zb)/2,y,inside:{x0:xa,x1:xb,z0:za,z1:zb},E,
+  const H={rooms:big?(s<0?3:2):1,fl:k+1,id:'F'+E.key+'_'+num,num,kind:'flat',x:(xa+xb)/2,z:(za+zb)/2,y,inside:{x0:xa,x1:xb,z0:za,z1:zb},E,
     contains:(px,pz)=>px>xa+.1&&px<xb-.1&&pz>za+.1&&pz<zb-.1,clamp:(px,pz)=>[Math.max(xa+.6,Math.min(xb-.6,px)),Math.max(za+.6,Math.min(zb-.6,pz))],
     mail:new THREE.Vector3(ox+s*(HALL-.7),y,oz+dz),items:new THREE.Group(),sg:null};
   H.items.userData.keep=true;g.add(H.items);
@@ -955,16 +955,26 @@ const hsh=(x,z,k)=>hash((x|0)+':'+(z|0)+':'+(k||''));
        if(o.chim||o.dormer)for(let k=0;k<Math.floor(w/6);k++){if(o.chim)box(.9,1.6,.9,0xa0402e,-w/2+3+k*6,H+p+.2,(k%2?1:-1)*1.2);if(k%2===0&&o.dormer)[-1,1].forEach(sg=>{box(1.4,1.2,1.2,c,-w/2+3+k*6,H+1.1,sg*(d/2-.6));box(1,.8,.1,WINM,-w/2+3+k*6,H+1.2,sg*(d/2));});}}
      else if(!o.ruin)box(w+.3,.5,d+.3,0x6b6f75,0,H+.25,0);
    if(o.brick)for(let f=0;f<=lv;f++)box(w+.06,.18,d+.06,0xe9e2d0,0,f*3+.2,0);
+   if(o.edel){box(w+.12,1.1,d+.12,0xd98a3a,0,.55,0);const n2=Math.max(3,Math.round(w/8)),sw=w/n2;for(let k=0;k<n2;k++){if(k%2===0)continue;const u=-w/2+(k+.5)*sw;[-1,1].forEach(s=>{box(sw,H-1.6,.3,0xf2c79a,u,(H-1.6)/2+1.1,s*(d/2+.15));for(let f=1;f<lv;f++){box(sw-.8,1.5,.1,0x4a4a4a,u,1.9+f*3,s*(d/2+.31));box(sw,.18,.5,0xf6f5f1,u,1.05+f*3,s*(d/2+.4));}});}}
+   if(o.bays)for(let k=0;k<Math.floor(w/3.2);k++){if(k%4!==1)continue;const u=-w/2+1.6+k*3.2;[-1,1].forEach(s=>{box(2.2,H-1.2,.5,0xf1efe9,u,(H-1.2)/2+.6,s*(d/2+.25));for(let f=0;f<lv;f++)box(1.6,1.3,.1,WINM,u,1.9+f*3,s*(d/2+.52));});}
    for(let f=0;f<lv;f++){const y=1.9+f*3;for(let k=0;k<Math.floor(w/3.2);k++){const u=-w/2+1.6+k*3.2;[-1,1].forEach(s=>{box(1.5,1.3,.1,o.ruin?0x2a2622:WINM,u,y,s*(d/2+.05));if((ten||o.brick||o.balc)&&k%2===0&&f>0){box(1.8,.12,.9,0xffffff,u,y-.75,s*(d/2+.45));if(o.balc)box(1.8,.9,.08,o.balc,u,y-.3,s*(d/2+.88));}});}
      for(let k=0;k<Math.floor(d/3.2);k++){const v=-d/2+1.6+k*3.2;if(!o.blind)[-1,1].forEach(s=>box(.1,1.3,1.5,o.ruin?0x2a2622:WINM,s*(w/2+.05),y,v));}}
    // під’їзди: двері з козирком, номер, домофон
    const ne=o.entr===0?0:o.entr||Math.max(1,Math.min(4,Math.round(w/16)));let ds=doorSide(F,x,z);if(o.face){const [dx,dz]=o.face;ds=(-dx*F.s+dz*F.c)>0?'+v':'-v';}else if(o.toward){const dx=o.toward[0]-x,dz=o.toward[1]-z;ds=(-dx*F.s+dz*F.c)>0?'+v':'-v';}const sv=ds==='+v'?1:-1;const no=++blockNo;
-   for(let k=0;k<ne;k++){const u=-w/2+w*(k+.5)/ne;box(1.6,2.3,.2,0x5a4636,u,1.15,sv*(d/2+.1));if(o.portal){box(.5,3.3,1.8,0xa9a294,u-1.3,1.65,sv*(d/2+.9));box(.5,3.3,1.8,0xa9a294,u+1.3,1.65,sv*(d/2+.9));box(3.1,.6,1.8,0xa9a294,u,3.6,sv*(d/2+.9));cyl(1.3,.5,0xa9a294,u,3.9,sv*(d/2+.9));box(.12,3.2,.12,0xff7a2a,u+1.7,1.6,sv*(d/2+.2));const rp=box(1.3,.3,5,0xa9a294,u+3,.35,sv*(d/2+2.6));rp.rotation.x=sv*.12;for(let q=0;q<5;q++)box(.05,.9,.05,0x9aa3ad,u+3.6,.9,sv*(d/2+.6+q));box(.05,.05,5,0x9aa3ad,u+3.6,1.35,sv*(d/2+2.6));box(2.6,.25,1.6,0x5a3f2a,u-3.4,.13,sv*(d/2+3));}else box(2.4,.15,1.4,0x9aa3ad,u,2.6,sv*(d/2+.7));box(.25,.35,.08,0x333333,u+1.1,1.3,sv*(d/2+.12));
+   for(let k=0;k<ne;k++){const u=-w/2+w*(k+.5)/ne;box(1.6,2.3,.2,0x5a4636,u,1.15,sv*(d/2+.1));if(o.porch){const P2=sv*(d/2+1.2);box(3.4,.9,2.2,0xb9b4aa,u,.45,P2);for(let q=0;q<3;q++)box(1.2,.3,.4,0xb9b4aa,u-2.3,.15+q*.3,sv*(d/2+1.9-q*.4));box(3.8,.2,2.6,0xe8d3a6,u,3,sv*(d/2+1.3));box(3.9,.12,2.7,0x7a1a26,u,3.12,sv*(d/2+1.3));
+       for(let q=0;q<6;q++)box(.05,1,.05,0x8a9096,u-1.6+q*.64,1.4,sv*(d/2+2.3));box(3.4,.05,.05,0x8a9096,u,1.9,sv*(d/2+2.3));const rp=box(1.2,.25,4,0xb9b4aa,u+2.4,.45,sv*(d/2+2.2));rp.rotation.x=sv*.2;box(.05,.05,4,0x8a9096,u+3,1.35,sv*(d/2+2.2));
+       box(1.4,2.3,.12,0x5f6368,u,2,sv*(d/2+.1));
+       [-5,-3].forEach(o2=>{box(2,.45,.5,0x2e6b3a,u+o2,.45,sv*(d/2+4.2));box(2,.5,.08,0x2e6b3a,u+o2,.8,sv*(d/2+4.45));});box(.45,.6,.45,0x3a3a3a,u-4,.3,sv*(d/2+3.6));}
+     else if(o.colPorch){box(4.4,.25,3.2,0x5a3f2a,u,3.4,sv*(d/2+1.6));box(4.2,.3,3,0xf6f5f1,u,3.15,sv*(d/2+1.6));[-1.9,1.9].forEach(o2=>box(.45,3,.45,0xf6f5f1,u+o2,1.5,sv*(d/2+2.9)));box(.1,3.2,.1,0x3a2a20,u-2.1,1.6,sv*(d/2+3.05));
+       box(2.6,.9,1.6,0xc9c4b8,u,.45,sv*(d/2+1));for(let q=0;q<4;q++)box(2,.22,.4,0xb9b4aa,u,.11+q*.22,sv*(d/2+3.2-q*.4));[-1.2,1.2].forEach(o2=>{const wl=box(.3,.9,2.6,0xf6f5f1,u+o2,.6,sv*(d/2+2.3));});box(1.8,2.3,.12,0xd8b48a,u,1.6,sv*(d/2+.1));}
+     else if(o.portal){box(.5,3.3,1.8,0xa9a294,u-1.3,1.65,sv*(d/2+.9));box(.5,3.3,1.8,0xa9a294,u+1.3,1.65,sv*(d/2+.9));box(3.1,.6,1.8,0xa9a294,u,3.6,sv*(d/2+.9));cyl(1.3,.5,0xa9a294,u,3.9,sv*(d/2+.9));box(.12,3.2,.12,0xff7a2a,u+1.7,1.6,sv*(d/2+.2));const rp=box(1.3,.3,5,0xa9a294,u+3,.35,sv*(d/2+2.6));rp.rotation.x=sv*.12;for(let q=0;q<5;q++)box(.05,.9,.05,0x9aa3ad,u+3.6,.9,sv*(d/2+.6+q));box(.05,.05,5,0x9aa3ad,u+3.6,1.35,sv*(d/2+2.6));box(2.6,.25,1.6,0x5a3f2a,u-3.4,.13,sv*(d/2+3));}else box(2.4,.15,1.4,0x9aa3ad,u,2.6,sv*(d/2+.7));box(.25,.35,.08,0x333333,u+1.1,1.3,sv*(d/2+.12));
      const flats=lv*4,f0=k*flats+1;sign('Під’їзд '+(k+1)+' · кв. '+f0+'–'+(f0+flats-1),u,3.2,sv*(d/2+.16),sv>0?0:Math.PI,2.6,'#1f4fa8');
      const [ex,ez]=F.w(u,sv*(d/2+1.6));const E=regEntrance({key:'b'+no+'e'+(k+1),title:(o.title||'Будинок')+' · під’їзд '+(k+1),floors:lv,lift:!!o.lift,flat0:f0,outX:ex,outZ:ez,fh:IFH,hallC:o.hallC});
      act(ex,ez,1.6,'🚪 Зайти в під’їзд '+(k+1)+' (кв. '+f0+'–'+(f0+flats-1)+')',()=>goInside(E));}
    if(nm){sign(nm,0,4.2,-sv*(d/2+.12),sv>0?Math.PI:0,Math.min(w-2,12),'#1d2433');}
-   if(o.extra)o.extra(F,sv);CUR=prev;RESERVED.push([x-w/2,x+w/2,z-w/2,z+w/2]);return F;}
+   if(o.park){box(w,.03,6,0x6e737a,0,.04,sv*(d/2+11));for(let q=0;q<=Math.floor(w/2.8);q++)box(.12,.02,5,0xffffff,-w/2+q*2.8,.06,sv*(d/2+11));box(w,.2,.25,0xf2f2ee,0,.1,sv*(d/2+7.7));}
+   if(o.porch){box(w+4,.04,3,0x8f949b,0,.05,sv*(d/2+5.5));box(w+4,.2,.25,0x9aa0a6,0,.1,sv*(d/2+7.1));}
+   if(o.extra)o.extra(F,sv);CUR=prev;if(o.park)for(let q=0;q<Math.floor(w/2.8);q++){if(hsh(x,z,q)<.55)continue;const [cx,cz]=F.w(-w/2+1.4+q*2.8,sv*(d/2+11));addCar(rm(),rc(),cx,cz,-a+(sv>0?0:Math.PI));}RESERVED.push([x-w/2,x+w/2,z-w/2,z+w/2]);return F;}
 
  // ---- особливі місця ----
  const shelves=(F,u0,u1,v0,v1,n,cols,fc)=>{for(let i=0;i<n;i++){const v=v0+(v1-v0)*(n===1?.5:i/(n-1));const L=u1-u0;fsolid(F,L,2,.8,fc||0x8a95a3,(u0+u1)/2,1,v);for(let k=0;k<Math.floor(L/.7);k++)for(let r=0;r<3;r++)box(.5,.36,.84,(cols||[0xff6b8b,0x5bb8ff,0xffcf3f,0x3fbf6a,0xff8a3d,0x9b6bff])[(k*3+r*5+i)%6],u0+.35+k*.7,.45+r*.6,v);}};
@@ -1066,12 +1076,13 @@ const hsh=(x,z,k)=>hash((x|0)+':'+(z|0)+':'+(k||''));
    if(role==='ruin'){block(x,z,w,d,a,5,ai++,'',{entr:0,ruin:1,paint:0xb5553a});if(!VPLACES.some(p=>/Недобудова/.test(p[0])))VPLACES.push(['🏚 Недобудова (будинок 8)',x+16,z]);return;}
    if(k==='a'){if(role==='chorno'){const T=[-1170,35],ttl='Чорноморська, '+nm.replace('b','');
        const C={
-        '1':{entr:2,balc:0xf4f4f4,dormer:1,blind:1,face:[0,-1],paint:0xc6d0d8,roofC:0x6a1a22},'2':{entr:2,balc:0xf4f4f4,dormer:1,blind:1,face:[0,-1],paint:0xc6d0d8,roofC:0x6a1a22},
-        '3':{entr:2,balc:0xf4f4f4,dormer:1,blind:1,face:[-1,0],paint:0xc6d0d8,roofC:0x6a1a22,extra:(F,sv)=>{sign('ENGLISH STUDIO',w/2-5,3,-sv*(d/2+.2),sv>0?Math.PI:0,4,'#1f4fa8');box(1.6,2.3,.2,0x1f4fa8,w/2-5,1.15,-sv*(d/2+.1));const [ex2,ez2]=F.w(w/2-5,-sv*(d/2+1.6));const E2=regEntrance({key:'eng',kind:'eng',title:'English Studio',floors:1,fh:3.2,outX:ex2,outZ:ez2});act(ex2,ez2,1.6,'🇬🇧 Зайти в English Studio (1 поверх)',()=>goInside(E2));VPLACES.push(['🇬🇧 English Studio',ex2,ez2]);}},
-        '4':{entr:2,balc:0xf4f4f4,dormer:1,blind:1,face:[1,0],paint:0xc6d0d8,roofC:0x9a1f28},
-        '5':{entr:2,balc:0xf4f4f4,dormer:1,blind:1,face:[-1,0],paint:0xe9d08e,roofC:0x9a1f28},
-        '6':{entr:2,lift:1,blind:1,paint:0xf4f2ee,balc:0xdfe6ec,face:[1,0],extra:(F,sv)=>{const u=-w/2+3;for(let q=0;q<6;q++)box(1.6,.2,.5,0x8a8f96,u,.1,-sv*(d/2+.6+q*.5));box(.2,1,3.2,0x6b6f75,u-.9,.5,-sv*(d/2+2));box(.2,1,3.2,0x6b6f75,u+.9,.5,-sv*(d/2+2));sign('СПОРТЗАЛ «ІМПУЛЬС» ↓',u,2.6,-sv*(d/2+.2),sv>0?Math.PI:0,4,'#d8392b');
-             const [ex2,ez2]=F.w(u,-sv*(d/2+4));const E2=regEntrance({key:'gym',kind:'gym',title:'Спортзал «Імпульс»',floors:1,fh:3.4,outX:ex2,outZ:ez2});act(ex2,ez2,1.8,'🏋 Спуститися в спортзал «Імпульс» (підвал)',()=>goInside(E2));VPLACES.push(['🏋 Спортзал «Імпульс»',ex2,ez2]);}},
+        '1':{entr:2,balc:0xf4f4f4,dormer:1,blind:1,porch:1,bays:1,face:[0,-1],paint:0xc6d0d8,roofC:0x6a1a22},'2':{entr:2,balc:0xf4f4f4,dormer:1,blind:1,porch:1,bays:1,face:[0,-1],paint:0xc6d0d8,roofC:0x6a1a22},
+        '3':{entr:2,balc:0xf4f4f4,dormer:1,blind:1,porch:1,bays:1,face:[-1,0],paint:0xc6d0d8,roofC:0x6a1a22,extra:(F,sv)=>{sign('ENGLISH STUDIO',w/2-5,3,-sv*(d/2+.2),sv>0?Math.PI:0,4,'#1f4fa8');box(1.6,2.3,.2,0x1f4fa8,w/2-5,1.15,-sv*(d/2+.1));const [ex2,ez2]=F.w(w/2-5,-sv*(d/2+1.6));const E2=regEntrance({key:'eng',kind:'eng',title:'English Studio',floors:1,fh:3.2,outX:ex2,outZ:ez2});act(ex2,ez2,1.6,'🇬🇧 Зайти в English Studio (1 поверх)',()=>goInside(E2));VPLACES.push(['🇬🇧 English Studio',ex2,ez2]);}},
+        '4':{entr:2,balc:0xf4f4f4,dormer:1,blind:1,porch:1,bays:1,face:[-1,0],paint:0xc6d0d8,roofC:0x9a1f28},
+        '5':{entr:2,balc:0xf4f4f4,dormer:1,blind:1,porch:1,bays:1,chim:1,park:1,face:[-1,0],paint:0xe8d3a6,roofC:0x8e1f2a},
+        '6':{entr:2,lift:1,blind:1,paint:0xf6f5f1,balc:0xf6f5f1,face:[-1,0],edel:1,colPorch:1,park:1,extra:(F,sv)=>{const right=F.w(w/2,0)[1]>F.w(-w/2,0)[1]?1:-1,u=right*(w/2-3.5);
+             for(let q=0;q<6;q++)box(1.6,.2,.5,0x8a8f96,u,.1,sv*(d/2+.6+q*.5));box(.2,1,3.2,0x6b6f75,u-.9,.5,sv*(d/2+2));box(.2,1,3.2,0x6b6f75,u+.9,.5,sv*(d/2+2));for(let q=0;q<4;q++)box(.05,.9,.05,0x333333,u+1,1.2,sv*(d/2+.8+q*.8));box(2.2,.12,1.6,0x5a3f2a,u,2.4,sv*(d/2+.9));sign('СПОРТЗАЛ «ІМПУЛЬС» ↓',u,2.9,sv*(d/2+.2),sv>0?0:Math.PI,4,'#d8392b');
+             const [ex2,ez2]=F.w(u,sv*(d/2+4));const E2=regEntrance({key:'gym',kind:'gym',title:'Спортзал «Імпульс»',floors:1,fh:3.4,outX:ex2,outZ:ez2});act(ex2,ez2,1.8,'🏋 Спуститися в спортзал «Імпульс» (підвал)',()=>goInside(E2));VPLACES.push(['🏋 Спортзал «Імпульс»',ex2,ez2]);}},
         '7':{entr:2,lift:1,blind:1,paint:0xbdb6a6,balc:0xb0a998,face:[0,1],portal:1,hallC:0xece6d6},
         '7b':{entr:0,lift:1,blind:1,paint:0xbdb6a6,balc:0xb0a998,toward:T}}[nm]||{entr:2,toward:T};
        const L=nm==='5'?6:lv;C.title=ttl+(L>=10?' (10 пов.)':'');block(x,z,w,d,a,L,ai++,'',C);return;}
@@ -1219,7 +1230,9 @@ const hsh=(x,z,k)=>hash((x|0)+':'+(z|0)+':'+(k||''));
    for(let q=0;q<=13;q++){const [px,pz]=F7.w(-13+q*2,-5);box(.12,1.3,.12,0xf4f4f4,px,.65,pz);}for(let q=0;q<=5;q++){const [px,pz]=F7.w(-13,-5+q*2);box(.12,1.3,.12,0xf4f4f4,px,.65,pz);}
    CUR=prev;mergeInto(g,false);{const [cx,cz]=F7.w(-4,0);addCar('suv',0xbfc3c7,cx,cz,-.4+Math.PI/2);}[[-9,-7],[-5,-7.5]].forEach(([u,v])=>{const [tx,tz]=F7.w(u,v);TREES.push([tx,tz,.6,1]);});}
  {const b1=V.bld.find(q=>q[7]==='1'),b3=V.bld.find(q=>q[7]==='3');if(b1&&b3){const px=(b1[0]+b3[0])/2,pz=(b1[1]+b3[1])/2,F=frame(px,pz,b1[4]),g=fgroup(F),prev=CUR;CUR=g;
-   plane(26,18,0xd9c49a,0,.05,0);box(9,.3,6,0xf0d9a0,-7,.15,-4);for(let q=0;q<4;q++)box(.4,.4,.4,[0xff6b8b,0x5bb8ff,0xffcf3f,0x3fbf6a][q],-9+q*1.4,.45,-4);
+   plane(26,18,0x86a84e,0,.05,0);
+   [[-11,-1],[-6,-1],[-11,4],[-6,4]].forEach(([u,v],q)=>box(.2,2.4,.2,[0x2a7fd8,0xffcf3f][q%2],u,1.2,v));{const r1=box(6.4,.15,3.4,0xb0242c,-8.5,2.7,.4);r1.rotation.x=.35;const r2=box(6.4,.15,3.4,0xb0242c,-8.5,2.7,2.6);r2.rotation.x=-.35;}fsolid(F,3.6,.75,1.2,0x8d6e63,-8.5,.38,1.5);
+   for(let q=0;q<4;q++){box(.1,2.6,.1,0x9aa3ad,7+q*1.6,1.3,7);}box(4.9,.08,.08,0x9aa3ad,9.4,2.6,7);box(3.2,.06,.06,0x9aa3ad,8.6,1.9,7);for(let q=0;q<3;q++)box(.08,1.4,1.6,0x2e8a4a,11.5,.7+q*.0,4+q*.0);box(9,.3,6,0xf0d9a0,-7,.15,-4);for(let q=0;q<4;q++)box(.4,.4,.4,[0xff6b8b,0x5bb8ff,0xffcf3f,0x3fbf6a][q],-9+q*1.4,.45,-4);
    [-1.4,1.4].forEach(o2=>box(.12,2.6,.12,0xd8392b,4+o2*2,1.3,-5));box(5.8,.12,.12,0xd8392b,4,2.6,-5);[-1,1].forEach(q=>{box(.04,1.8,.04,0x777777,4+q*1.4-.25,1.7,-5);box(.04,1.8,.04,0x777777,4+q*1.4+.25,1.7,-5);box(.7,.08,.35,0x5bb8ff,4+q*1.4,.75,-5);});
    fsolid(F,1.4,1.8,1.4,0xffcf3f,-4,.9,4);const sl=box(.9,.1,3.4,0x3fbf6a,-4,.95,6.2);sl.rotation.x=.45;fsolid(F,3,.6,.3,0x5bb8ff,6,.3,4);box(.2,.8,.2,0xff6b8b,8,.4,5);box(2.4,.12,.4,0x8d6e63,8,.85,5);
    [[-12,-8],[12,-8],[-12,8],[12,8]].forEach(([u,v])=>box(.12,.9,.12,0x3fbf6a,u,.45,v));[[0,-8.5,24,.1],[0,8.5,24,.1],[-12.5,0,.1,17],[12.5,0,.1,17]].forEach(([u,v,ww,dd])=>box(ww,.08,dd,0x3fbf6a,u,.85,v));
@@ -1510,7 +1523,7 @@ APTS.forEach(A=>{A._built=1;A._st='';styleFurnish(A,'');});
 
 /* ================= ДІЇ ================= */
 const nearY=(y)=>Math.abs(P.y-(y||0))<1.6;
-function nearMail(){return HOMES.find(h=>Math.hypot(P.x-h.mail.x,P.z-h.mail.z)<(h.kind==='flat'?1.3:2)&&nearY(h.mail.y));}
+function nearMail(){return HOMES.find(h=>Math.hypot(P.x-h.mail.x,P.z-h.mail.z)<(h.kind==='flat'?1.3:2)&&nearY(h.mail.y))||HOMES.find(h=>h.kind==='flat'&&!houses[h.id]&&nearY(h.y)&&h.contains(P.x,P.z));}
 function nearDoor(){let b=null,bd=2.9;for(const D of DOORS){if(!nearY(D.y0))continue;const d=Math.hypot(P.x-D.x,P.z-D.z);if(d<bd){bd=d;b=D;}}return b;}
 function nearItem(){const h=myHouse();if(!h||!h.keys)return null;let b=null,bd=1.6;h.keys.forEach(it=>{const d=Math.hypot(P.x-it.x,P.z-it.z);if(d<bd&&nearY(it.y)){bd=d;b=it;}});return b?{h,it:b}:null;}
 function nearAct(){let b=null,bd=1e9;for(const a of ACT){if(!!a.car!==!!P.car)continue;if(!nearY(a.y))continue;const d=Math.hypot(P.x-a.x,P.z-a.z);if(d<a.r&&d<bd){bd=d;b=a;}}return b;}
@@ -1535,7 +1548,7 @@ async function use(){
   if(m){const st=houses[m.id];
     if(!st){if(myHouse()){msg('У тебе вже є дім 🏠 Спершу виселись зі старого');return;}
       if(m.kind==='apt'){openStyle(m,true);return;}
-      if(m.kind==='flat'){const ok=await net.claim(m.id,ME.n);msg(ok?'🎉 Вітаємо з новосіллям! Квартира №'+m.num+' твоя. Меблі — кнопка «Меблі»':'Цю квартиру щойно зайняли');return;}
+      if(m.kind==='flat'){openFlatClaim(m);return;}
       const ok=await net.claim(m.id,ME.n);msg(ok?'🎉 Вітаємо з новосіллям! Будинок №'+m.num+' твій':'Цей будинок щойно зайняли');return;}
     if(st.o===myId){openHouseMenu(m);return;} msg('Тут живе '+st.on);return;}
   if(it){net.delItem(it.h.id,it.it.k);msg('Прибрано: '+FURN[it.it.kind][1]);return;}
@@ -1543,6 +1556,11 @@ async function use(){
   if(e){const l=e.lines[Math.floor(Math.random()*e.lines.length)];talk[e.label+e.x]={t:l,until:performance.now()+4500};return;}
   if(D){toggleDoor(D);return;}
   msg('Підійди до дверей, людей чи предметів — і натисни «Дія»');}
+function openFlatClaim(h){const R={1:'1-кімнатна: кімната, кухня, санвузол',2:'2-кімнатна: дві кімнати, кухня, ванна, коридор',3:'3-кімнатна: дві кімнати, кухня, ванна, окремий туалет, великий коридор'}[h.rooms];
+  ov(`<button class="x" data-x>✕</button><h2>🏠 Квартира №${h.num}</h2><p class="muted">${esc(h.E.title)} · ${h.fl} поверх${h.E.lift?' · є ліфт 🛗':''}</p><p><b>${R}</b></p><p class="muted">Квартира вільна. Заселишся — на дверях з’явиться твоє ім’я, можна ставити меблі, а кнопка «Мій дім» приведе сюди.</p>
+    <button class="big" data-ok style="background:#3fbf6a;box-shadow:0 5px 0 #2a8a4a">🔑 Заселитися в квартиру №${h.num}</button><button class="big" data-x2 style="background:#999;box-shadow:0 5px 0 #666">Подивитися інші</button>`);
+  $('pan').querySelector('[data-x]').onclick=closeOv;$('pan').querySelector('[data-x2]').onclick=closeOv;
+  $('pan').querySelector('[data-ok]').onclick=async()=>{closeOv();const ok=await net.claim(h.id,ME.n);msg(ok?'🎉 Вітаємо з новосіллям! Квартира №'+h.num+' твоя. Меблі — кнопка «Меблі»':'Цю квартиру щойно зайняли');};}
 function openStyle(A,claim){ov(`<button class="x" data-x>✕</button><h2>🏢 Квартира №${A.num}</h2><p class="muted">${claim?'Обери, якою буде твоя квартира. Меблі з’являться одразу — потім можна додати свої.':'Змінити стиль квартири:'}</p>
   <div class="cat" style="grid-template-columns:repeat(2,1fr)">${Object.keys(STYLES).map(k=>`<button data-s="${k}"><span>${STYLES[k][0]}</span>${STYLES[k][1]}</button>`).join('')}</div>`);
   $('pan').querySelector('[data-x]').onclick=closeOv;
