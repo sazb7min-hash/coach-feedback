@@ -154,8 +154,43 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const haptic = (t='light') => { try { tg && tg.HapticFeedback.impactOccurred(t); } catch (e) {} };
 const notifyH = (t='success') => { try { tg && tg.HapticFeedback.notificationOccurred(t); } catch (e) {} };
 
+// ---- вхід учителя з браузера (без Telegram): ключ зашифровано паролем ----
+const TK_BLOB = {"s": "ijjwek4m8ogL9+kZdZHfkA==", "i": "C3TxMdv/WHfKNTfn", "c": "/lRVKQnBhxsfeCw63lN/NAzX7bTU3xO+p33A1TxX17/1kTPj+MjaQmtbAixEu5Au"};
+let teacherKey = '';
+try { teacherKey = localStorage.getItem('tester_tk') || sessionStorage.getItem('tester_tk') || ''; } catch (e) {}
+const b64u8 = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
+async function unlockTeacher(pw) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64u8(TK_BLOB.s), iterations: 250000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u8(TK_BLOB.i) }, key, b64u8(TK_BLOB.c));
+  return new TextDecoder().decode(pt);
+}
+function teacherLogout() { teacherKey = ''; try { localStorage.removeItem('tester_tk'); sessionStorage.removeItem('tester_tk'); } catch (e) {} }
+function teacherLogin() {
+  stack.length = 0; stack.push([codeEntry, ['']]);
+  render(header('TESTER', 'Вхід для вчителя') + `<div class="wrap">
+    <div class="hero" style="text-align:center"><h2>🔐 Кабінет <span class="y">учителя</span></h2><div style="opacity:.85">Введи пароль — і відкриється панель учителя, як у Telegram</div></div>
+    <div class="card" style="margin-top:14px">
+      <input type="password" id="tpw" autocomplete="current-password" placeholder="Пароль" style="font-size:20px;padding:14px">
+      <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" id="trem"> Запам’ятати на цьому комп’ютері</label>
+      <div class="muted" style="font-size:13px;margin-top:6px">Не став галочку на шкільних комп’ютерах, якими користуються учні.</div>
+      <button class="btn b-yellow full" id="tgo" style="margin-top:14px">Увійти</button>
+    </div></div>`);
+  const go2 = async () => {
+    const pw = tpw.value.trim(); if (!pw) { tpw.focus(); return; }
+    tgo.disabled = true; tgo.textContent = 'Перевіряю…';
+    try {
+      const k = await unlockTeacher(pw);
+      teacherKey = k;
+      try { (trem.checked ? localStorage : sessionStorage).setItem('tester_tk', k); } catch (e) {}
+      await api('dump');
+      toast('Вітаю! Ти в кабінеті вчителя', 'y'); stack.length = 0; go(home);
+    } catch (e) { teacherLogout(); toast('Неправильний пароль', 'red'); tgo.disabled = false; tgo.textContent = 'Увійти'; tpw.select(); }
+  };
+  tgo.onclick = go2; tpw.onkeydown = e => { if (e.key === 'Enter') go2(); }; tpw.focus();
+}
 async function api(action, data = {}) {
-  const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, initData, ...data }) });
+  const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, initData, ...(teacherKey && !initData ? { adminKey: teacherKey } : {}), ...data }) });
   const j = await r.json();
   if (!j.ok) throw new Error(j.error || 'Помилка');
   return j;
@@ -228,6 +263,7 @@ function render(html) { $app.innerHTML = html; updBack(); }
   if (p.get('ls')) { stack.length = 0; stack.push([codeEntry, ['']]); go(studentLessons, p.get('ls')); return; }
   if (p.has('lessons')) { stack.length = 0; stack.push([codeEntry, ['']]); go(lessonPicker); return; }
   if (p.has('game')) { stack.length = 0; stack.push([codeEntry, ['']]); go(lessonPicker, p.get('game') === 'yard' ? 'yard' : 'game'); return; }
+  if (p.has('teacher') && !initData) { if (teacherKey) { stack.length = 0; go(home); } else teacherLogin(); return; }
   if (testId) { studentStart(testId); return; }
   if (p.get('code')) { codeEntry(p.get('code')); return; }
   if (!initData) { codeEntry(); return; }
@@ -1020,6 +1056,7 @@ function codeEntry(pref = '') {
       <button class="btn b-yellow full" id="cdGo" style="margin-top:14px">Далі</button>
     </div>
     <button class="tile k" id="toLes" style="margin-top:4px"><div class="ic">🎓</div><div><b>Перехід на уроки</b><span>Обери свій клас і себе — і відкривай уроки</span></div><div class="chev">›</div></button>
+    ${initData ? '' : '<div style="text-align:center;margin-top:18px"><a href="?teacher" id="tLogin" style="color:inherit;opacity:.55;font-size:13px">🔐 Вхід для вчителя</a></div>'}
     </div>`);
   toLes.onclick = () => go(lessonPicker);
   const goCode = async () => {
