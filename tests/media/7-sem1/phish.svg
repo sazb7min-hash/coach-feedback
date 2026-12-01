@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 330" font-family="Arial, Helvetica, sans-serif">
+<rect width="600" height="330" rx="14" fill="#F4F6FB"/><rect x="30" y="20" width="540" height="290" rx="10" fill="#fff" stroke="#C9D2E3" stroke-width="2"/>
+<text x="50" y="52" font-size="16" fill="#56627a">Від: <tspan fill="#1D2433" font-weight="700">Служба безпеки банку</tspan> &lt;support@bank-secure-24.top&gt;</text>
+<text x="50" y="78" font-size="16" fill="#56627a">Тема: <tspan fill="#D8262B" font-weight="700">ТЕРМІНОВО!!! Ваш профіль буде заблоковано</tspan></text>
+<line x1="50" y1="92" x2="550" y2="92" stroke="#E3E8F2" stroke-width="2"/>
+<text x="50" y="125" font-size="17" fill="#1D2433">Шановний клієнте! Через збій у системі ваш профіль</text>
+<text x="50" y="150" font-size="17" fill="#1D2433">буде заблоковано протягом 1 години.</text>
+<text x="50" y="180" font-size="17" fill="#1D2433">Щоб уникнути блокування, введіть номер картки,</text>
+<text x="50" y="205" font-size="17" fill="#1D2433">пароль і код із СМС за посиланням:</text>
+<rect x="50" y="225" width="300" height="44" rx="8" fill="#D8262B"><animate attributeName="opacity" values="1;.55;1" dur="1.2s" repeatCount="indefinite"/></rect>
+<text x="200" y="253" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">ПІДТВЕРДИТИ ДАНІ</text>
+<text x="370" y="253" font-size="13" fill="#56627a">http://bank-secure-24.top/login</text></svg>

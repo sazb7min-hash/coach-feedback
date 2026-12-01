@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" font-family="Arial, Helvetica, sans-serif">
+<rect width="600" height="340" rx="14" fill="#E9EDF4"/><rect x="40" y="20" width="520" height="300" rx="12" fill="#fff" stroke="#C9D2E3" stroke-width="2"/>
+<text x="64" y="60" font-size="22" fill="#1D2433">Поділіться файлом «Проєкт.docx»</text>
+<rect x="64" y="82" width="472" height="50" rx="6" fill="#fff" stroke="#3AA0FF" stroke-width="2"/><text x="80" y="113" font-size="16" fill="#7a8599">Додайте людей, групи й події в календарі</text>
+<text x="64" y="166" font-size="16" fill="#1D2433">Люди з доступом</text>
+<circle cx="84" cy="198" r="16" fill="#3FBF6A"/><text x="84" y="204" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">О</text><text x="110" y="203" font-size="15" fill="#1D2433">olena.k@ukr.net</text>
+<rect x="380" y="182" width="120" height="34" rx="6" fill="#F4F6FB" stroke="#C9D2E3"/><text x="440" y="204" text-anchor="middle" font-size="14" fill="#1D2433">Читач ▾</text>
+<circle cx="520" cy="56" r="16" fill="#F4F6FB" stroke="#C9D2E3"/><text x="520" y="62" text-anchor="middle" font-size="17" fill="#56627a">⚙</text>
+<rect x="64" y="262" width="150" height="40" rx="20" fill="#fff" stroke="#C9D2E3"/><text x="139" y="287" text-anchor="middle" font-size="15" fill="#1D2433">🔗 Копіювати</text>
+<rect x="436" y="262" width="100" height="40" rx="20" fill="#1A73E8"/><text x="486" y="287" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">Готово</text></svg>

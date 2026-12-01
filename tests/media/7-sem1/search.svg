@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 260" font-family="Arial, Helvetica, sans-serif">
+<rect width="600" height="260" rx="14" fill="#F4F6FB"/>
+<text x="300" y="52" text-anchor="middle" font-size="40" font-weight="700"><tspan fill="#4285F4">П</tspan><tspan fill="#EA4335">о</tspan><tspan fill="#FBBC05">ш</tspan><tspan fill="#4285F4">у</tspan><tspan fill="#34A853">к</tspan></text>
+<rect x="50" y="90" width="500" height="58" rx="29" fill="#fff" stroke="#C9D2E3" stroke-width="2"/>
+<circle cx="88" cy="119" r="10" fill="none" stroke="#7a8599" stroke-width="3"/><path d="M95 126 l9 9" stroke="#7a8599" stroke-width="3"/>
+<text x="118" y="128" font-size="24" fill="#1D2433">"Як <tspan fill="#EA4335" font-weight="700">*</tspan> так і відгукнеться"</text>
+<rect x="527" y="104" width="3" height="30" fill="#1D2433"><animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/></rect>
+<circle cx="166" cy="120" r="14" fill="none" stroke="#EA4335" stroke-width="3"><animate attributeName="r" values="12;20;12" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;.2;1" dur="1.8s" repeatCount="indefinite"/></circle>
+<text x="300" y="225" text-anchor="middle" font-size="18" fill="#56627a">Розширений пошук: запит із лапками та зірочкою</text></svg>
