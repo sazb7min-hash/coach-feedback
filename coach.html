@@ -200,9 +200,13 @@ function render(){
     $('#subtitle').textContent=''; $('#view').replaceChildren(el('div','empty','Это кабинет тренера. Чтобы оценить тренировку, нажмите кнопку «📝 Оцінити тренування» под постом в своём канале.'));
     return;
   }
-  const p=await store.get('coach_pass');
-  if(p){ try{ DATA=await decrypt(p); return render(); }catch(e){ store.del('coach_pass'); } }
-  lockView();
+  const hk=new URLSearchParams(location.hash.slice(1)).get('k');
+  for (const p of [hk, await store.get('coach_pass')]){
+    if(!p) continue;
+    try{ DATA=await decrypt(p); store.set('coach_pass',p); return render(); }catch(e){}
+  }
+  $('#title').textContent='Кабинет тренера'; $('#subtitle').textContent='';
+  $('#view').replaceChildren(el('div','empty','Откройте кабинет кнопкой «Кабинет» слева от поля ввода в чате с ботом — данные загрузятся сами.'));
 })();
 </script>
 </body>
