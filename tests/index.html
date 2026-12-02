@@ -282,6 +282,7 @@ function home() {
     <button class="tile" id="tCls"><div class="ic">👥</div><div><b>Додати клас</b><span>Новий клас і список учнів</span></div><div class="chev">›</div></button>
     <button class="tile y" id="tNew"><div class="ic">📝</div><div><b>Додати новий тест</b><span>Заявка для Claude з критеріями</span></div><div class="chev">›</div></button>
     <button class="tile k" id="tRes"><div class="ic">📊</div><div><b>Результати тестів</b><span>За датою або за класом</span></div><div class="chev">›</div></button>
+    <button class="tile g" id="tSfn"><div class="ic">🏡</div><div><b>Перевірка СФН</b><span>Сімейна форма навчання · 5–11 класи</span></div><div class="chev">›</div></button>
     <button class="tile" id="tAll"><div class="ic">📋</div><div><b>Мої тести</b><span>Усі створені тести та чернетки</span></div><div class="chev">›</div></button>
     <button class="tile y" id="tLes"><div class="ic">🎓</div><div><b>Уроки</b><span>Інтерактивні уроки, результати, журнал БЖД</span></div><div class="chev">›</div></button>
     <h3>Ще</h3>
@@ -289,8 +290,79 @@ function home() {
     <button class="tile" id="tDr"><div class="ic">🗂</div><div><b>Нові тести та заявки</b><span>Перевірити й опублікувати</span></div><div class="chev">›</div></button>
     <button class="tile" id="tIm"><div class="ic">📥</div><div><b>Імпортувати тест</b><span>Вставити готовий тест із чату з Claude</span></div><div class="chev">›</div></button>
   </div>`);
-  tCls.onclick = () => go(addClass); tNew.onclick = () => go(newTest); tRes.onclick = () => go(resultsHome); tAll.onclick = () => go(allTests, 'all'); tLes.onclick = () => go(lessonsHome);
+  tSfn.onclick = () => go(sfnHome); tCls.onclick = () => go(addClass); tNew.onclick = () => go(newTest); tRes.onclick = () => go(resultsHome); tAll.onclick = () => go(allTests, 'all'); tLes.onclick = () => go(lessonsHome);
   tMy.onclick = () => go(gradeGroups, 'manage'); tDr.onclick = () => go(drafts); tIm.onclick = () => go(importTest);
+}
+
+// ================= Перевірка СФН (сімейна форма навчання) =================
+let SFN = null;
+const isSFN = c => /сімейн/i.test(c.name || '');
+async function pool(items, n, fn) { const q = items.slice(); await Promise.all(Array.from({ length: Math.min(n, q.length) }, async () => { while (q.length) await fn(q.shift()); })); }
+async function sfnLoad(force) {
+  if (SFN && !force && Date.now() - SFN.t < 120000) return SFN;
+  const C = (await api('classes.list')).classes.filter(isSFN).sort((a, b) => a.name.localeCompare(b.name, 'uk', { numeric: true }));
+  const studs = [];
+  await pool(C, 6, async c => { const r = await api('class.students', { classId: c.id }); c.students = r.students; r.students.forEach(x => studs.push(Object.assign({ classId: c.id, className: c.name }, x))); });
+  const rows = [];
+  await pool(studs.filter(x => x.done > 0), 6, async x => { const r = await api('student.results', { studentId: x.id });
+    r.rows.filter(a => a.status === 'done' || a.status === 'timeout').forEach(a => rows.push(Object.assign({}, a, { name: x.name, studentId: x.id, classId: x.classId, className: x.className, fin: a.started + (a.durationSec || 0) * 1000, leaveMs: 0 }))); });
+  const pairs = [...new Set(rows.filter(r => r.leaves > 0).map(r => r.testId + '|' + r.classId))], lm = {};
+  await pool(pairs, 6, async p => { const [testId, classId] = p.split('|'); const R = await api('results', { testId, classId }); (R.groups || []).forEach(g => g.rows.forEach(x => { if (x.attemptId) lm[x.attemptId] = x.leaveMs || 0; })); });
+  rows.forEach(r => { r.leaveMs = lm[r.attemptId] || 0; });
+  rows.sort((a, b) => b.fin - a.fin);
+  SFN = { t: Date.now(), C, studs, rows }; return SFN;
+}
+const sfnShort = n => n.replace(/\s*клас,?\s*сімейна форма( навчання)?/i, ' кл. СФН');
+const fmtFin = ms => new Date(ms).toLocaleString('uk-UA', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+function sfnTable(rows, showCls) {
+  if (!rows.length) return '<div class="card empty">Ще ніхто не здав жодного тесту.</div>';
+  return `<div class="card scroll-x"><table class="res"><thead><tr>${showCls ? '<th>Клас</th>' : ''}<th>Учень</th><th>Оцінка</th><th>Час</th><th>Виходи</th></tr></thead><tbody>
+    ${rows.map((r, i) => `<tr data-k="${i}" style="cursor:pointer">${showCls ? `<td class="small"><b>${esc(sfnShort(r.className))}</b></td>` : ''}
+      <td><b>${esc(r.name)}</b><br><span class="small muted">${esc(r.title)}<br>🕒 ${fmtFin(r.fin)}</span>${r.status === 'timeout' ? ' <span class="pill p-r">час вийшов</span>' : ''}</td>
+      <td>${r.score != null ? `<span class="grade ${r.score >= 10 ? 'hi' : r.score <= 3 ? 'lo' : ''}">${r.score}</span>` : '—'}</td>
+      <td class="small">${fmtDur(r.durationSec)}</td>
+      <td class="small">${r.leaves ? `<span style="color:var(--red);font-weight:700">${r.leaves} раз.</span><br>${fmtDur(Math.round(r.leaveMs / 1000))}` : '0'}</td></tr>`).join('')}
+  </tbody></table></div><div class="small muted" style="margin:-4px 0 14px">Угорі — хто здав останнім. «Виходи» — скільки разів учень виходив із тесту і скільки часу був поза ним. Натисни на учня, щоб побачити його відповіді.</div>`;
+}
+function sfnBind(rows) { $app.querySelectorAll('tr[data-k]').forEach(tr => tr.onclick = () => { const r = rows[+tr.dataset.k]; go(attemptDetail, r.attemptId, r.testId, r.classId); }); }
+async function sfnHome(force) {
+  render(header('Перевірка СФН', 'Сімейна форма навчання', true) + spinner());
+  let D; try { D = await sfnLoad(force); } catch (e) { render(header('Перевірка СФН', '', true) + `<div class="wrap"><div class="card">${esc(e.message)}</div></div>`); return; }
+  const wk = D.rows.filter(r => Date.now() - r.fin < 7 * 864e5).length, last = D.rows[0];
+  render(header('Перевірка СФН', 'Сімейна форма навчання · 5–11 класи', true) + `<div class="wrap">
+    <div class="row" style="margin-bottom:12px">
+      <div class="card" style="margin:0;text-align:center"><div class="muted small">Учнів СФН</div><div style="font-size:24px;font-weight:800">${D.studs.length}</div></div>
+      <div class="card" style="margin:0;text-align:center"><div class="muted small">Зданих тестів</div><div style="font-size:24px;font-weight:800">${D.rows.length}</div></div>
+      <div class="card" style="margin:0;text-align:center"><div class="muted small">За 7 днів</div><div style="font-size:24px;font-weight:800">${wk}</div></div>
+    </div>
+    ${last ? `<div class="card small">Останнім здав(-ла): <b>${esc(last.name)}</b> (${esc(sfnShort(last.className))}) — ${esc(last.title)}, оцінка <b>${last.score}</b>, ${fmtFin(last.fin)}</div>` : ''}
+    <button class="tile k" id="sCls"><div class="ic">🏫</div><div><b>Результати по класах</b><span>${D.C.map(c => esc(sfnShort(c.name))).join(' · ')}</span></div><div class="chev">›</div></button>
+    <button class="tile y" id="sAll"><div class="ic">📋</div><div><b>Результати всіх списком</b><span>Усі учні СФН · спершу — хто здав останнім</span></div><div class="chev">›</div></button>
+    <button class="btn b-ghost full" id="sRf" style="margin-top:6px">🔄 Оновити дані</button>
+    <div class="small muted" style="margin-top:12px">Щоп’ятниці о 21:00 бот сам перевіряє нові здачі учнів СФН за тиждень і надсилає список із прізвищами та оцінками.</div>
+  </div>`);
+  sCls.onclick = () => go(sfnClasses); sAll.onclick = () => go(sfnAll); sRf.onclick = () => sfnHome(true);
+}
+async function sfnClasses() {
+  render(header('Результати по класах', 'СФН', true) + spinner());
+  let D; try { D = await sfnLoad(); } catch (e) { toast(e.message, 'red'); return; }
+  render(header('Результати по класах', 'Сімейна форма навчання', true) + `<div class="wrap">
+    ${D.C.map(c => { const rs = D.rows.filter(r => r.classId === c.id), who = new Set(rs.map(r => r.studentId)).size;
+      return `<button class="tile" data-c="${esc(c.id)}"><div class="ic">🏡</div><div><b>${esc(c.name)}</b><span>Учнів: ${c.students.length} · здали хоча б один тест: ${who} · зданих тестів: ${rs.length}</span></div><div class="chev">›</div></button>`; }).join('')}
+  </div>`);
+  $app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => go(sfnClass, b.dataset.c));
+}
+async function sfnClass(classId) {
+  let D; try { D = await sfnLoad(); } catch (e) { toast(e.message, 'red'); return; }
+  const c = D.C.find(x => x.id === classId), rows = D.rows.filter(r => r.classId === classId), none = (c.students || []).filter(x => !rows.some(r => r.studentId === x.id));
+  render(header(c.name, `Здано тестів: ${rows.length}`, true) + `<div class="wrap">${sfnTable(rows, false)}
+    ${none.length ? `<h3>Ще не здали жодного тесту (${none.length})</h3><div class="card small">${none.map(x => esc(x.name)).join('<br>')}</div>` : ''}</div>`);
+  sfnBind(rows);
+}
+async function sfnAll() {
+  let D; try { D = await sfnLoad(); } catch (e) { toast(e.message, 'red'); return; }
+  render(header('Усі учні СФН', `Зданих тестів: ${D.rows.length} · спершу останні`, true) + `<div class="wrap">${sfnTable(D.rows, true)}</div>`);
+  sfnBind(D.rows);
 }
 
 const LETTERS = ['А', 'Б', 'В', 'Г', 'Д', 'Е', 'Є', 'Ж', 'З', 'И', 'І', 'К'];
