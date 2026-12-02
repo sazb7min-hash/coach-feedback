@@ -1118,17 +1118,18 @@ async function studentLessons(studentId) {
   const games = R.lessons.some(l => l.sent) || /^Учитель\s+Учитель$/.test((R.student || '').trim());
   render(header(R.student, R.className, true) + `<div class="wrap noselect">
     <div class="hero" style="text-align:center"><div style="opacity:.8">Мої монети за всі уроки</div><div style="font-size:48px;font-weight:800;color:var(--yellow);line-height:1.15">🪙 ${R.balance}</div></div>
-    ${games ? `<button class="tile g" id="gGo" style="margin-top:12px"><div class="ic">⛏</div><div><b>Кубосвіт — витратити монети</b><span>Купуй блоки й будуй свою ділянку</span></div><div class="chev">›</div></button>
+    <h2>Уроки</h2>
+    ${R.lessons.length ? R.lessons.map(l => `<button class="tile ${l.coins == null ? 'y' : ''}" data-id="${esc(l.id)}"><div class="ic">${l.sent ? '✅' : l.coins != null ? '▶️' : '🎓'}</div><div><b>${l.num ? 'Урок ' + l.num + '. ' : ''}${esc(l.title)}</b><span>${l.coins == null ? 'Ще не відкривав' : `🪙 ${l.coins} з ${l.maxCoins}${l.sent ? ' · надіслано вчителю' : ' · продовжити'}`}</span></div><div class="chev">›</div></button>`).join('') : '<div class="card empty">Для твого класу уроків ще немає.</div>'}
+    ${games ? `<h2 style="margin-top:22px">🎮 Ігри</h2><button class="tile g" id="gGo"><div class="ic">⛏</div><div><b>Кубосвіт — витратити монети</b><span>Купуй блоки й будуй свою ділянку</span></div><div class="chev">›</div></button>
     <button class="tile g" id="hotelGoL"><div class="ic">🏨</div><div><b>Готель «П’ять зірок»</b><span>Розноси 3D-готель · 5 🪙 = 1 хвилина</span></div><div class="chev">›</div></button>
     <button class="tile g" id="yGo"><div class="ic">🌳</div><div><b>Подвір’я</b><span>Саджанці, трава, вода — твій маленький світ</span></div><div class="chev">›</div></button>
     <button class="tile g" id="nbGoL"><div class="ic">🌾</div><div><b>Natural Business</b><span>Двір, риболовля, сад і торгівля</span></div><div class="chev">›</div></button>
     <button class="tile g" id="popGoL"><div class="ic">🎈</div><div><b>Кулькопад</b><span>Лусни кульки й потрап у таблицю лідерів</span></div><div class="chev">›</div></button>
+    <button class="tile g" id="chefGoL"><div class="ic">👨‍🍳</div><div><b>Кухар</b><span>3D-кухня: готуй страви за рецептами · безкоштовно</span></div><div class="chev">›</div></button>
     <button class="tile g" id="snowGoL"><div class="ic">❄</div><div><b>Сніжкова битва</b><span>Спільна онлайн-арена школи</span></div><div class="chev">›</div></button>` : ''}
-    <h2>Уроки</h2>
-    ${R.lessons.length ? R.lessons.map(l => `<button class="tile ${l.coins == null ? 'y' : ''}" data-id="${esc(l.id)}"><div class="ic">${l.sent ? '✅' : l.coins != null ? '▶️' : '🎓'}</div><div><b>${l.num ? 'Урок ' + l.num + '. ' : ''}${esc(l.title)}</b><span>${l.coins == null ? 'Ще не відкривав' : `🪙 ${l.coins} з ${l.maxCoins}${l.sent ? ' · надіслано вчителю' : ' · продовжити'}`}</span></div><div class="chev">›</div></button>`).join('') : '<div class="card empty">Для твого класу уроків ще немає.</div>'}
   </div>`);
   $app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => openLesson(b.dataset.id, studentId, b));
-  if (games) { hotelGoL.onclick = () => { location.href = nbUrl(studentId).replace('natural-business', 'hotel'); }; gGo.onclick = () => openGame(studentId); yGo.onclick = () => openGame(studentId, true); nbGoL.onclick = () => { location.href = nbUrl(studentId) + '&from=l'; }; popGoL.onclick = () => { location.href = nbUrl(studentId).replace('natural-business', 'balloons'); }; snowGoL.onclick = () => { location.href = nbUrl(studentId).replace('natural-business', 'snow'); }; }
+  if (games) { chefGoL.onclick = () => { location.href = nbUrl(studentId).replace('natural-business', 'chef'); }; hotelGoL.onclick = () => { location.href = nbUrl(studentId).replace('natural-business', 'hotel'); }; gGo.onclick = () => openGame(studentId); yGo.onclick = () => openGame(studentId, true); nbGoL.onclick = () => { location.href = nbUrl(studentId) + '&from=l'; }; popGoL.onclick = () => { location.href = nbUrl(studentId).replace('natural-business', 'balloons'); }; snowGoL.onclick = () => { location.href = nbUrl(studentId).replace('natural-business', 'snow'); }; }
 }
 async function openLesson(lessonId, studentId, btn) {
   if (btn) { btn.disabled = true; btn.querySelector('span').textContent = 'Відкриваю…'; }
