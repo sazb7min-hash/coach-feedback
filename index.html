@@ -266,9 +266,10 @@ $('send').onclick = ()=>{
     link = `https://t.me/${BOT}?text=${encodeURIComponent(msg)}`;
   } else {
     clearDraft();
+    $('thanksText').innerHTML = 'Залишився один крок: у чаті з ботом натисніть <b>START / Почати</b> внизу екрана — тоді відгук дійде тренеру.';
     link = `https://t.me/${BOT}?start=${payload}`;
   }
-  setTimeout(()=>{ if (tg) { tg.openTelegramLink(link); setTimeout(()=>tg.close(),400); } else location.href = link; }, notes.length ? 2500 : 900);
+  setTimeout(()=>{ if (tg) { tg.openTelegramLink(link); setTimeout(()=>tg.close(),400); } else location.href = link; }, 2500);
 };
 </script>
 </body>
