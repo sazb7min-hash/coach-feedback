@@ -32,7 +32,7 @@ h1{font-size:26px;margin:6px 0 4px;text-align:center}
 <script>
 const tg = window.Telegram && window.Telegram.WebApp; try { tg && tg.ready(); tg && tg.expand(); } catch (e) {}
 const qs = new URLSearchParams(location.search);
-const sid = /^[\w-]{1,40}$/.test(qs.get('s') || '') ? qs.get('s') : '';
+const sid = /^[\w-]{1,40}$/.test(qs.get('s') || '') ? (v => /^\d{1,9}$/.test(v) ? v.padStart(10, '0') : v)(qs.get('s')) : '';
 const apiQ = qs.get('api') ? '&api=' + encodeURIComponent(qs.get('api')) : '';
 const app = document.getElementById('app');
 if (!sid) {

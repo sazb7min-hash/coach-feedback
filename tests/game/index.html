@@ -108,7 +108,7 @@ const qs = new URLSearchParams(location.search);
 const API = qs.get("api") || "https://script.google.com/macros/s/AKfycbw-6oJv1cLc1mamx-NAxNyTE-yqobas_anOboLRF3RXni_rDG-Q16o9E2t2cPiHSYZu/exec";
 const apiQ = qs.get("api") ? "&api=" + encodeURIComponent(qs.get("api")) : "";
 const TEACHER = qs.get("teacher") === "1", CLASS = qs.get("c") || "";
-let SID = qs.get("s") || "";
+let SID = (v => /^\d{1,9}$/.test(v) ? v.padStart(10, "0") : v)(qs.get("s") || "");
 if(!SID && !TEACHER){ try { const me = JSON.parse(localStorage.getItem("tester_me") || "null"); if(me && me.id) SID = me.id; } catch(e){} }
 if(!SID && !TEACHER){ location.replace("../index.html?game=1" + apiQ); }
 const tgApp = window.Telegram && Telegram.WebApp; try { tgApp && tgApp.ready(); tgApp && tgApp.expand(); } catch(e){}
@@ -528,7 +528,7 @@ async function start(){
   if(!SID) return;
   try {
     const d = await api("game.enter");
-    TOKEN = d.token; SID = d.studentId;
+    TOKEN = d.token; SID = (v => /^\d{1,9}$/.test(v) ? v.padStart(10, "0") : v)(String(d.studentId || ""));
     try { localStorage.setItem("tester_me", JSON.stringify({id:d.studentId, name:d.student, cls:d.className})); } catch(e){}
     $("logo").textContent = `⛏ Кубосвіт · ${d.className}`;
     S.inv = d.inv || {}; setWallet(d.wallet); setUnlocks(d);

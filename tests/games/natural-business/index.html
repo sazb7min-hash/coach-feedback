@@ -198,7 +198,7 @@ h3{margin:14px 0 6px;font-size:15px}
 <script>
 'use strict';
 // TESTER: окреме збереження для кожного учня (?s=<id учня>) і кнопка повернення до тестів
-const QP=new URLSearchParams(location.search);const SID=/^[\w-]{1,40}$/.test(QP.get('s')||'')?QP.get('s'):'';
+const QP=new URLSearchParams(location.search);const SID=/^[\w-]{1,40}$/.test(QP.get('s')||'')?(v=>/^\d{1,9}$/.test(v)?v.padStart(10,'0'):v)(QP.get('s')):'';
 const NBKEY='nb_save_v1'+(SID?'_'+SID:'');
 const TAPI=QP.get('api')||'https://script.google.com/macros/s/AKfycbw-6oJv1cLc1mamx-NAxNyTE-yqobas_anOboLRF3RXni_rDG-Q16o9E2t2cPiHSYZu/exec';
 const BANK={on:false,token:'',bal:null,closed:false,busy:false,err:''};

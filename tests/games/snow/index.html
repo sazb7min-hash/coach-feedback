@@ -102,9 +102,6 @@ button{font-family:inherit}
   </div>
 </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 /* ================= НАЛАШТУВАННЯ FIREBASE =================
    Сюди вставляється firebaseConfig із консолі Firebase. Поки порожньо — працює лише локальна демо-арена з ботами. */
@@ -124,7 +121,8 @@ const tg = window.Telegram && window.Telegram.WebApp; try { tg && tg.ready(); tg
 const $ = id => document.getElementById(id);
 const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const QP = new URLSearchParams(location.search);
-const SID = /^[\w-]{1,40}$/.test(QP.get("s") || "") ? QP.get("s") : "";
+const fixId = v => /^\d{1,9}$/.test(v) ? v.padStart(10, "0") : v; // id учня — 10 символів; ведучі нулі іноді губляться
+const SID = /^[\w-]{1,40}$/.test(QP.get("s") || "") ? fixId(QP.get("s")) : "";
 const TEACHER = QP.has("teacher");
 const FAMILY = QP.has("family"); // пісочниця для сім’ї: ?family=1 (або ?family=код)
 let LOCAL = QP.has("local") || !(window.FIREBASE_CONFIG || FIREBASE_CONFIG), SOLO = false;
@@ -155,12 +153,18 @@ function shotBlocked(x, y){ for(const o of OBST){ if(o.r){ if(Math.hypot(x - o.x
 
 /* ================= МЕРЕЖА =================
    Спільний інтерфейс: init, setMe, onPlayers, shoot, onShot, hit, onHits(round), onMeta, setMeta, now, leave */
+// Firebase вантажимо лише коли треба: повільна мережа більше не «заморожує» кнопки на старті
+let fbP = null;
+function loadJS(u){ return new Promise((ok, no) => { const e = document.createElement("script"); e.src = u; e.onload = ok; const er = () => no(new Error("не завантажився онлайн-модуль (повільний інтернет). Спробуй ще раз або грай з ботами")); e.onerror = er; setTimeout(er, 15000); document.head.appendChild(e); }); }
+function loadFB(){ if(window.firebase && firebase.database) return Promise.resolve(); const V = "https://www.gstatic.com/firebasejs/10.12.2/";
+  return fbP || (fbP = loadJS(V + "firebase-app-compat.js").then(() => Promise.all([loadJS(V + "firebase-auth-compat.js"), loadJS(V + "firebase-database-compat.js")])).catch(e => { fbP = null; throw e; })); }
 function netFirebase(room){
   const N = {}; let db, uid, base, off = 0, hitsRef = null, failed = 0;
   const fail = e => { if(failed++) return; const m = String(e && (e.code || e.message) || e); console.error("Firebase:", e);
     netStatus("err", m); banner("⚠ Онлайн-сервер відмовив: " + m + (/permission/i.test(m) ? " — перевір Rules у Realtime Database" : ""), 15000); };
   N.init = async () => {
     const CFG = window.FIREBASE_CONFIG || FIREBASE_CONFIG;
+    await loadFB();
     try { firebase.database.enableLogging(m => { m = String(m); if(/^p:\d+: (from server|Listen|Making a connection|Ignoring)|warn|error|fail|denied|invalid|redirect|not found|ensure|closed|disconnect/i.test(m) && !/"a":"m"|"a":"p"/.test(m)) { fbLog.push(m.slice(0, 160)); if(fbLog.length > 14) fbLog.shift(); } }); } catch(e){}
     fetch(CFG.databaseURL + "/rooms/school/meta.json").then(r => r.text().then(t => { restProbe = r.status + " " + t.slice(0, 80); })).catch(e => { restProbe = "немає доступу: " + e.message; });
     firebase.initializeApp(CFG);
@@ -240,7 +244,12 @@ async function enter(solo){
   SOLO = !!solo; if(SOLO) LOCAL = true;
   const btn = SOLO ? $("bSolo") : $("bPlay"), btxt = btn.innerHTML; $("bPlay").disabled = $("bSolo").disabled = true; btn.textContent = "⏳ Підключаюся…";
   try {
-    if(SID){ const j = await call("pop.enter"); myName = shortName(j.student) + (j.className ? " (" + j.className + ")" : ""); fullName = j.student + (j.className ? " (" + j.className + ")" : ""); room = "school"; closed = !!j.closed;
+    if(SID && SOLO){ // гра з ботами не залежить від сервера: ім’я беремо з сервера, якщо він швидко відповів
+      let j = null; try { j = await Promise.race([call("pop.enter"), new Promise(r => setTimeout(() => r(null), 5000))]); } catch(e){}
+      let me = null; try { me = JSON.parse(localStorage.getItem("tester_me") || "null"); } catch(e){}
+      const nm = j ? j.student : (me && me.name) || "Гравець", cl = j ? j.className : (me && me.cls) || "";
+      myName = shortName(nm) + (cl ? " (" + cl + ")" : ""); fullName = nm + (cl ? " (" + cl + ")" : ""); room = "school"; }
+    else if(SID){ const j = await Promise.race([call("pop.enter"), new Promise((_, no) => setTimeout(() => no(new Error("сервер TESTER не відповідає. Спробуй ще раз за хвилину або грай з ботами")), 20000))]); myName = shortName(j.student) + (j.className ? " (" + j.className + ")" : ""); fullName = j.student + (j.className ? " (" + j.className + ")" : ""); room = "school"; closed = !!j.closed;
       if(closed){ $("introMsg").innerHTML = `<p class="muted">🔒 Учитель зараз закрив ігри для вашого класу.</p>`; btn.textContent = "Закрито"; return; } }
     else if(TEACHER){ room = QP.get("room") || "school"; myName = "Учитель"; }
     else if(FAMILY){ const nm = ($("nameIn").value || "").trim().slice(0, 20);

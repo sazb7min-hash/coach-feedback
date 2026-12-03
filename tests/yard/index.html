@@ -101,7 +101,7 @@ const qs = new URLSearchParams(location.search);
 const API = qs.get("api") || "https://script.google.com/macros/s/AKfycbw-6oJv1cLc1mamx-NAxNyTE-yqobas_anOboLRF3RXni_rDG-Q16o9E2t2cPiHSYZu/exec";
 const apiQ = qs.get("api") ? "&api=" + encodeURIComponent(qs.get("api")) : "";
 const SANDBOX = qs.get("sandbox") === "1", TEACHER = qs.get("teacher") === "1", CLASS = qs.get("c") || "";
-let SID = qs.get("s") || "";
+let SID = (v => /^\d{1,9}$/.test(v) ? v.padStart(10, "0") : v)(qs.get("s") || "");
 if(!SANDBOX && !TEACHER && !SID){ try { const me = JSON.parse(localStorage.getItem("tester_me") || "null"); if(me && me.id) SID = me.id; } catch(e){} }
 if(!SANDBOX && !TEACHER && !SID) location.replace("../index.html?game=yard" + apiQ);
 document.body.classList.add(SANDBOX ? "sandbox" : TEACHER ? "teacher" : "student");
@@ -290,7 +290,7 @@ async function start(){
   }
   try {
     const d = await api("yard.enter");
-    TOKEN = d.token; SID = d.studentId; S.shop = d.shop || {};
+    TOKEN = d.token; SID = (v => /^\d{1,9}$/.test(v) ? v.padStart(10, "0") : v)(String(d.studentId || "")); S.shop = d.shop || {};
     try { localStorage.setItem("tester_me", JSON.stringify({id:d.studentId, name:d.student, cls:d.className})); } catch(e){}
     $("logo").textContent = `🌳 Подвір’я · ${d.className}`;
     Y.limits = d.inv || {sapling:0, seeds:0, stone:0}; setWallet(d.wallet);
