@@ -821,9 +821,12 @@ const LINK = (() => {
   const LS = "tester_lesson_" + RUN;
   const on = !!(RUN && TOK);
   let ready = false, lastSent = "", saving = false, active = 0, lastAct = Date.now(), sentAt = 0, studentId = "";
+  let RID = RUN; // таблиця могла зберегти id уроку як число (напр. 7063933e70 → 7.063933e+76) — пробуємо і такий запис
   async function api(action, data){
-    const r = await fetch(API, {method:"POST", body:JSON.stringify(Object.assign({action, runId:RUN, token:TOK}, data))});
-    const j = await r.json(); if(!j.ok) throw new Error(j.error || "Помилка"); return j;
+    const go = async id => { const r = await fetch(API, {method:"POST", body:JSON.stringify(Object.assign({action, runId:id, token:TOK}, data))}); return r.json(); };
+    let j = await go(RID);
+    if(!j.ok && RID === RUN && /^\d+(e\d+)?$/i.test(RUN) && /не знайдено/i.test(j.error || "")){ const alt = String(Number(RUN)); if(alt !== RUN){ const j2 = await go(alt); if(j2.ok){ RID = alt; j = j2; } } }
+    if(!j.ok) throw new Error(j.error || "Помилка"); return j;
   }
   function snap(){
     return {got:S.got, coins:S.coins, ans:S.ans, bi, bres:[...Array(BJD.length)].map((_,i)=>bres[i]===undefined?null:bres[i]), bjdOk:$("bjdOk").checked,
