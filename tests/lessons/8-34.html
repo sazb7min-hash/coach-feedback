@@ -294,6 +294,9 @@ pre.code,.qt pre{font-family:'JetBrains Mono',Consolas,'Courier New',monospace;b
 #stProg .btn,#stProg .stp{font-family:Consolas,'Courier New',monospace;white-space:pre;text-align:left}
 .prop span b{display:inline;font-size:inherit;color:inherit;font-weight:900}
 .props{grid-template-columns:1fr!important}.prop span{font-weight:700}
+.prop .ln{display:block;font-style:normal;margin:3px 0}.prop .ln+.ln{border-top:1px dashed #14213d22;padding-top:4px}.prop code{background:#eaf1ff;color:#14213d;border-radius:6px;padding:1px 6px;font-weight:700;white-space:nowrap;display:inline-block;margin:1px 0}
+#pOps .pb,#pOut .pb{font-family:Consolas,'Courier New',monospace;white-space:pre-wrap;text-align:left;font-size:14px;line-height:1.45}
+#pOps .pairs,#pOut .pairs{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}#pOps .pb,#pOut .pb{white-space:pre;overflow-x:auto;font-size:13px}#pOps .pcol:last-child .pb,#pOut .pcol:last-child .pb{white-space:pre-wrap}
 </style>
 </head>
 
@@ -352,11 +355,11 @@ pre.code,.qt pre{font-family:'JetBrains Mono',Consolas,'Courier New',monospace;b
     <p class="kick">Повторення · урок 33 · 🪙 5, 🪙 10, 🪙 10</p>
     <h2>Згадаймо минулий урок</h2>
     <div class="props" style="margin-bottom:12px">
-      <div class="prop"><b>📋 Список (list)</b><span>упорядкована послідовність значень будь-яких типів у <code>[ ]</code> через кому</span></div>
-      <div class="prop"><b>🧮 Масив</b><span>в інших мовах — сукупність однотипних даних зі спільним іменем</span></div>
-      <div class="prop"><b>🔢 Індекс</b><span>номер елемента: перший — <code>0</code>, останній — <code>-1</code>; вихід за межі — помилка</span></div>
-      <div class="prop"><b>🧬 Копія</b><span><code>a.copy()</code>, <code>list(a)</code>, <code>a[:]</code>; а <code>b = a</code> — лише друге ім’я</span></div>
-      <div class="prop"><b>🔒 Кортеж (tuple)</b><span>незмінна послідовність у круглих дужках <code>( )</code></span></div>
+      <div class="prop"><b>📋 Список (list)</b><span><i class="ln">упорядкована послідовність значень будь-яких типів</i><i class="ln">записується у <code>[ ]</code>, елементи — через кому</i></span></div>
+      <div class="prop"><b>🧮 Масив</b><span><i class="ln">в інших мовах програмування —</i><i class="ln">сукупність однотипних даних зі спільним іменем</i></span></div>
+      <div class="prop"><b>🔢 Індекс</b><span><i class="ln">номер елемента в списку</i><i class="ln">перший елемент — <code>0</code></i><i class="ln">останній елемент — <code>-1</code></i><i class="ln">індекс за межами списку — помилка</i></span></div>
+      <div class="prop"><b>🧬 Копія</b><span><i class="ln">✅ копія: <code>a.copy()</code> <code>list(a)</code> <code>a[:]</code></i><i class="ln">⚠ <code>b = a</code> — не копія, а лише друге ім’я списку</i></span></div>
+      <div class="prop"><b>🔒 Кортеж (tuple)</b><span><i class="ln">незмінна послідовність</i><i class="ln">записується у круглих дужках <code>( )</code></i></span></div>
     </div>
     <p>Список чи кортеж?</p>
     <div class="panel" id="sRep"></div>
@@ -371,8 +374,8 @@ pre.code,.qt pre{font-family:'JetBrains Mono',Consolas,'Courier New',monospace;b
     <h2>Списки «+» і «*»</h2>
     <p class="lead">Над списками можна виконувати дії, як над рядками. Але <b>рядок незмінний</b>: при <code>+</code> чи <code>*</code> створюється новий рядок. А <b>список змінюваний</b> — у нього можна додавати й видаляти елементи, не створюючи нового.</p>
     <div class="props" style="margin-bottom:12px">
-      <div class="prop"><b>➕ Об’єднання (конкатенація)</b><span><code>[1, 2, 3] + [4, 5, 6]</code> → <code>[1, 2, 3, 4, 5, 6]</code>; порядок важливий: <code>b + a</code> дасть <code>[4, 5, 6, 1, 2, 3]</code>. Додати можна лише <b>список</b>: <code>[1, 2, 3] + 4</code> → помилка TypeError, а <code>+ [4]</code> — можна</span></div>
-      <div class="prop"><b>✖ Дублювання</b><span><code>[1, 2, 3] * 3</code> → <code>[1, 2, 3, 1, 2, 3, 1, 2, 3]</code>; множник 0 або від’ємний → порожній список <code>[]</code>; дробовий (<code>2.5</code>) → помилка TypeError</span></div>
+      <div class="prop"><b>➕ Об’єднання (конкатенація)</b><span><i class="ln"><code>[1, 2, 3] + [4, 5, 6]</code> → <code>[1, 2, 3, 4, 5, 6]</code></i><i class="ln">Порядок важливий: <code>[4, 5, 6] + [1, 2, 3]</code> → <code>[4, 5, 6, 1, 2, 3]</code></i><i class="ln">Додавати можна лише <b>список</b>:</i><i class="ln">❌ <code>[1, 2, 3] + 4</code> → помилка TypeError</i><i class="ln">✅ <code>[1, 2, 3] + [4]</code> → <code>[1, 2, 3, 4]</code></i></span></div>
+      <div class="prop"><b>✖ Дублювання</b><span><i class="ln"><code>[1, 2, 3] * 3</code> → <code>[1, 2, 3, 1, 2, 3, 1, 2, 3]</code></i><i class="ln">Множник 0 або від’ємний → порожній список:</i><i class="ln"><code>[1, 2, 3] * -3</code> → <code>[]</code></i><i class="ln">Дробовий множник → помилка:</i><i class="ln">❌ <code>[1, 2, 3] * 2.5</code> → TypeError</i></span></div>
     </div>
     <p>З’єднай фрагмент програми з результатом:</p>
     <div class="panel" id="pOps"></div>
@@ -400,9 +403,9 @@ print(a[<span class="n">3</span>:<span class="n">10</span>])   <span class="c">#
     <p class="kick">Змінюємо вміст · 🪙 10 за кожен код</p>
     <h2>Замінити й додати</h2>
     <div class="props" style="margin-bottom:12px">
-      <div class="prop"><b>✏ Заміна</b><span><code>a[2] = 'f'</code> — звертаємося за індексом і надаємо нове значення: <code>['a', 'b', 'c', 'd']</code> → <code>['a', 'b', 'f', 'd']</code></span></div>
-      <div class="prop"><b>➕ append(x)</b><span>додає елемент <b>у кінець</b>: <code>a.append('e')</code> → <code>['a', 'b', 'c', 'd', 'e']</code></span></div>
-      <div class="prop"><b>📌 insert(i, x)</b><span>вставляє <b>x на позицію i</b>: <code>a = ['a', 'c', 'd']</code>, <code>a.insert(1, 'b')</code> → <code>['a', 'b', 'c', 'd']</code></span></div>
+      <div class="prop"><b>✏ Заміна</b><span><i class="ln">звертаємося за індексом і надаємо нове значення</i><i class="ln">було: <code>a = ['a', 'b', 'c', 'd']</code></i><i class="ln">команда: <code>a[2] = 'f'</code></i><i class="ln">стало: <code>['a', 'b', 'f', 'd']</code></i></span></div>
+      <div class="prop"><b>➕ append(x)</b><span><i class="ln">додає елемент <b>у кінець</b> списку</i><i class="ln">було: <code>a = ['a', 'b', 'c', 'd']</code></i><i class="ln">команда: <code>a.append('e')</code></i><i class="ln">стало: <code>['a', 'b', 'c', 'd', 'e']</code></i></span></div>
+      <div class="prop"><b>📌 insert(i, x)</b><span><i class="ln">вставляє значення <b>x</b> на позицію <b>i</b></i><i class="ln">було: <code>a = ['a', 'c', 'd']</code></i><i class="ln">команда: <code>a.insert(1, 'b')</code></i><i class="ln">стало: <code>['a', 'b', 'c', 'd']</code></i></span></div>
     </div>
     <div class="panel" id="cCh1"></div>
     <div class="panel" style="margin-top:12px" id="cCh2"></div>
@@ -415,9 +418,9 @@ print(a[<span class="n">3</span>:<span class="n">10</span>])   <span class="c">#
     <p class="kick">Видаляємо й рахуємо · 🪙 10 за відповідь і за код</p>
     <h2>del, remove, len</h2>
     <div class="props" style="margin-bottom:12px">
-      <div class="prop"><b>🗑 del a[i]</b><span>видаляє елемент <b>за індексом</b>: <code>del a[2]</code> у <code>['a', 'b', 'c', 'd']</code> → <code>['a', 'b', 'd']</code>; можна видаляти й зріз: <code>del a[1:3]</code></span></div>
-      <div class="prop"><b>❌ a.remove(x)</b><span>видаляє <b>значення</b> x: <code>a.remove('b')</code> → <code>['a', 'c', 'd']</code></span></div>
-      <div class="prop"><b>📏 len(a)</b><span>кількість елементів: <code>len([2, 4, 6, 8, 10])</code> → <code>5</code></span></div>
+      <div class="prop"><b>🗑 del a[i]</b><span><i class="ln">видаляє елемент <b>за індексом</b></i><i class="ln">було: <code>a = ['a', 'b', 'c', 'd']</code></i><i class="ln">команда: <code>del a[2]</code></i><i class="ln">стало: <code>['a', 'b', 'd']</code></i><i class="ln">можна видалити й зріз: <code>del a[1:3]</code></i></span></div>
+      <div class="prop"><b>❌ a.remove(x)</b><span><i class="ln">видаляє елемент <b>за значенням</b></i><i class="ln">було: <code>a = ['a', 'b', 'c', 'd']</code></i><i class="ln">команда: <code>a.remove('b')</code></i><i class="ln">стало: <code>['a', 'c', 'd']</code></i></span></div>
+      <div class="prop"><b>📏 len(a)</b><span><i class="ln">повертає кількість елементів</i><i class="ln"><code>a = [2, 4, 6, 8, 10]</code></i><i class="ln"><code>print(len(a))</code> → <code>5</code></i></span></div>
     </div>
     <div class="panel"><div id="qDel"></div></div>
     <div class="panel" style="margin-top:12px" id="cDel1"></div>
@@ -729,8 +732,8 @@ quiz($("qRep"), [
 ], "qr", 10, "rep");
 code($("cRep"), {task:"Виведи на екран <b>перший</b> елемент списку <code>colors</code>.", ctx:`colors = [${Q("red")}, ${Q("green")}, ${Q("blue")}]`, ans:["print(colors[0])"], re:[/^print\(colors\[-3\]\)$/], hint:"індекс першого елемента — 0", out:"red", lab:"print(colors[0])"}, "cr", 10);
 /* --- + і * --- */
-pairs($("pOps"), ["a = [1, 2, 3]; b = [4, 5, 6]\nprint(b + a)","a = [1, 2, 3]\nprint(a * -1)","a = [1, 2, 3]\nprint(a + 4)","a = [1, 2]\nprint(a * 3)"],
-  ["[4, 5, 6, 1, 2, 3]","[]","TypeError: can only concatenate list (not \"int\") to list","[1, 2, 1, 2, 1, 2]"], [3,1,0,2], "po", 6, "ops");
+pairs($("pOps"), ["a = [1, 2, 3]\nb = [4, 5, 6]\nprint(b + a)","a = [1, 2, 3]\nprint(a * -1)","a = [1, 2, 3]\nprint(a + 4)","a = [1, 2]\nprint(a * 3)"],
+  ["[4, 5, 6, 1, 2, 3]","[]","помилка TypeError","[1, 2, 1, 2, 1, 2]"], [3,1,0,2], "po", 6, "ops");
 code($("cOps"), {task:"Список <code>a = [1, 2, 3]</code>. Виведи список, у якому до <code>a</code> в кінець приєднано число <code>4</code> (без помилки!).", ctx:`a = [${N(1)}, ${N(2)}, ${N(3)}]`, ans:["print(a + [4])"], hint:"додавати можна лише список: [4]", out:"[1, 2, 3, 4]", lab:"print(a + [4])"}, "co", 10);
 /* --- Зрізи --- */
 const A6 = `a = [${N(1)}, ${N(2)}, ${N(3)}, ${N(4)}, ${N(5)}, ${N(6)}]\n`;
@@ -767,8 +770,8 @@ WORDS.push({w:"", lab:"Консоль введення: обидва спосо�
 code($("cIn1"), {task:"Напиши рядок, який вводить <b>слова через пробіл</b> у список <code>words</code>.", ans:["words = input().split()"], hint:"input(), а потім .split()", out:"# cat dog fox → ['cat', 'dog', 'fox']", lab:"words = input().split()"}, "ci1", 10);
 code($("cIn2"), {task:"Напиши рядок, який вводить <b>цілі числа через пробіл</b> у список <code>nums</code>.", ans:["nums = [int(i) for i in input().split()]"], re:[/^nums=\[int\((\w+)\)for\1ininput\(\)\.split\(\)\]$/, /^nums=list\(map\(int,input\(\)\.split\(\)\)\)$/], hint:"[int(i) for i in input().split()]", out:"# 3 7 1 → [3, 7, 1]", lab:"nums = [int(i) for i in input().split()]"}, "ci2", 10);
 /* --- Виведення --- */
-pairs($("pOut"), ["a = [5, 2, 7]\nprint(a)","a = [5, 2, 7]\nfor x in a:\n    print(x, end=' ')","a = [5, 2, 7]\nfor i in range(len(a)):\n    print(a[i])","a = [5, 2, 7]\nprint(len(a))"],
-  ["[5, 2, 7]","5 2 7  (в один рядок)","5 ⏎ 2 ⏎ 7  (у стовпець)","3"], [1,3,0,2], "pt", 6, "io");
+pairs($("pOut"), ["a = [5, 2, 7]\nprint(a)","a = [5, 2, 7]\nfor x in a:\n  print(x, end=' ')","a = [5, 2, 7]\nfor x in a:\n  print(x)","a = [5, 2, 7]\nprint(len(a))"],
+  ["[5, 2, 7]","5 2 7","5\n2\n7","3"], [1,3,0,2], "pt", 6, "io");
 code($("cOut1"), {task:"Виведи всі елементи списку <code>a</code> <b>у стовпець</b> циклом <code>for</code> (2 рядки).", ctx:`a = [${N(5)}, ${N(2)}, ${N(7)}, ${N(4)}, ${N(3)}]`, lines:3, ans:["for x in a:\n    print(x)"], re:[/^for(\w+)ina:\nprint\(\1\)$/, /^for(\w+)inrange\(len\(a\)\):\nprint\(a\[\1\]\)$/], hint:"for x in a:  ↵  (відступ) print(x)", out:"5\n2\n7\n4\n3", lab:"for x in a: print(x)"}, "cu1", 15);
 code($("cOut2"), {task:"Тепер виведи елементи <b>в один рядок через пробіл</b> циклом <code>for</code>.", ctx:`a = [${N(5)}, ${N(2)}, ${N(7)}, ${N(4)}, ${N(3)}]`, lines:3, ans:["for elem in a:\n    print(elem, end=' ')"], re:[/^for(\w+)ina:\nprint\(\1,end='\s?'\)$/, /^for(\w+)inrange\(len\(a\)\):\nprint\(a\[\1\],end=''\)$/], hint:"додай у print параметр end=' '", out:"5 2 7 4 3", lab:"for elem in a: print(elem, end=' ')"}, "cu2", 15);
 /* --- Збери програму --- */
