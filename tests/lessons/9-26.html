@@ -712,8 +712,8 @@ const TASK = {title:"Завдання: комунікаційна стратег
     return `<div class="lbl"><div style="display:flex;gap:10px;align-items:center"><div style="width:42px;height:42px;border-radius:50%;background:#3aa0ff;display:grid;place-items:center;color:#fff;font-weight:900">${esc((t.nm||"Б").slice(0,1).toUpperCase())}</div><div><b>${esc(t.nm) || "Назва блогу"}</b><div class="small">${esc(t.tp) || "тема"}${t.a>=0 ? " · для: " + AUD[t.a].toLowerCase() : ""}</div></div></div>
       <p style="margin:10px 0;white-space:pre-wrap">${esc(t.post) || "Тут з’явиться твій перший допис…"}</p><div class="small">❤ 0 · 💬 0 · ↗ 0</div></div>`; },
   draw(){ const t = this.st(), dis = t.done ? "disabled" : "", ch = (arr,k) => `<div class="chips">${arr.map((x,i)=>`<button type="button" class="chip${t[k]===i?" on":""}" data-k="${k}" data-v="${i}" ${dis}>${x}</button>`).join("")}</div>`;
-    $("task").innerHTML = `<label for="t_nm">1. Назва блогу</label><input id="t_nm" data-f="nm" maxlength="30" value="${esc(t.nm)}" placeholder="Напр.: Кібер-Кіт" ${dis}>
-      <label for="t_tp">2. Про що блог</label><input id="t_tp" data-f="tp" maxlength="40" value="${esc(t.tp)}" placeholder="Напр.: огляди ігор" ${dis}>
+    $("task").innerHTML = `<label for="t_nm">1. Назва блогу</label><input type="text" id="t_nm" data-f="nm" maxlength="30" value="${esc(t.nm)}" placeholder="Напр.: Кібер-Кіт" ${dis}>
+      <label for="t_tp">2. Про що блог</label><input type="text" id="t_tp" data-f="tp" maxlength="40" value="${esc(t.tp)}" placeholder="Напр.: огляди ігор" ${dis}>
       <label>3. Ціль</label>${ch(GOAL,"g")}<label>4. Аудиторія</label>${ch(AUD,"a")}<label>5. Стиль спілкування</label>${ch(STY,"s")}
       <label for="t_post">6. Перший допис (2–3 речення)</label><textarea id="t_post" data-f="post" rows="4" maxlength="400" ${dis} style="width:100%;box-sizing:border-box;border:3px solid #14213d;border-radius:12px;padding:10px;font:inherit">${esc(t.post)}</textarea>
       <div id="tPrev">${this.prev()}</div>${t.done ? "" : `<button type="button" class="btn y" id="tGo" style="margin-top:8px">Готово — показати вчителю</button>`}`; }};
