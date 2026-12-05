@@ -42,6 +42,20 @@
 .tierbar{display:flex;gap:4px;margin:8px 0}
 .tierbar i{flex:1;height:8px;border-radius:4px;background:var(--line)}
 .tierbar i.on{background:var(--o)}
+.prevh{margin-top:10px;padding:9px 12px;border-radius:var(--rs);border:2px dashed var(--line);font-size:14px}
+.tblwrap{overflow-x:auto;padding:8px}
+.atbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.atbl th{font-size:11px;text-transform:uppercase;letter-spacing:.3px;color:var(--muted);text-align:left;padding:8px 6px;border-bottom:2px solid var(--line);white-space:nowrap}
+.atbl td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.atbl tbody tr[data-i]{cursor:pointer}
+.atbl tbody tr[data-i]:hover td{background:var(--os)}
+.atbl tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--o)}
+.atbl.dtl td:not(.dn){color:var(--muted)}
+.nowrap{white-space:nowrap;font-size:12px}
+@media (max-width:480px){.atbl{font-size:13px}.atbl th{font-size:10px;padding:6px 4px}.atbl td{padding:8px 4px}}
+.gain{font-weight:800;white-space:nowrap}.gain.up{color:var(--ok)}.gain.down{color:var(--bad)}
+.sumgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sumgrid .v{font-size:22px;font-weight:800}
+.timer button+button{margin-left:6px}
 .thm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
 .thm button{border:2px solid var(--line);border-radius:var(--rs);padding:8px 6px 7px;cursor:pointer;font:600 13px/1.2 var(--font);text-align:center}
 .thm button.on{border-color:var(--o);box-shadow:0 0 0 2px var(--o)}
@@ -106,11 +120,12 @@ h2{font-size:22px;margin:6px 0 12px;font-family:var(--hf);text-transform:var(--h
 <body>
 <header><img src="icon-192.png" alt=""><div><h1>Bench Force</h1><div class="sub" id="hsub"></div></div><button class="hb" id="menuBtn" aria-label="menu">☰</button></header>
 <main id="app"></main>
-<div class="timer" id="timer"><div><div class="muted" style="color:inherit;opacity:.7;font-size:12px" id="trest"></div><div class="t" id="tt">0:00</div></div><div class="sp"></div><button id="tplus"></button><button id="tstop"></button></div>
+<div class="timer" id="timer"><div><div class="muted" style="color:inherit;opacity:.7;font-size:12px" id="trest"></div><div class="t" id="tt">0:00</div></div><div class="sp"></div><button id="tminus"></button><button id="tplus"></button><button id="tstop"></button></div>
 <nav id="nav">
   <button data-v="today"><span>🏋️</span><i data-t="nav_today"></i></button>
   <button data-v="plan"><span>📅</span><i data-t="nav_plan"></i></button>
   <button data-v="progress"><span>📈</span><i data-t="nav_progress"></i></button>
+  <button data-v="archive"><span>🗂️</span><i data-t="nav_archive"></i></button>
   <button data-v="settings"><span>⚙️</span><i data-t="nav_settings"></i></button>
 </nav>
 <script src="i18n.js"></script>
@@ -291,13 +306,14 @@ function testsCard(c,onch){
 
 // ===== UI =====
 let view='today', openS=null;
-function go(v){ view=v; openS=null; render(); window.scrollTo(0,0); }
+let archiveCycle=null;
+function go(v){ view=v; openS=null; archiveCycle=null; render(); window.scrollTo(0,0); }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 $('#menuBtn').onclick=()=>go(view==='about'?'today':'about');
 function applyStatic(){
   document.documentElement.lang=S.settings.lang;
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
-  $('#trest').textContent=t('rest'); $('#tplus').textContent=t('plus30'); $('#tstop').textContent=t('stop');
+  $('#trest').textContent=t('rest'); $('#tplus').textContent=t('plus30'); $('#tminus').textContent=t('minus30'); $('#tstop').textContent=t('stop');
   $('#menuBtn').setAttribute('aria-label',t('menu'));
 }
 function render(){
@@ -307,10 +323,11 @@ function render(){
   const c=S.cycles[S.cur];
   $('#hsub').textContent = c ? t('cyc_sub',{n:S.cur+1,rm:fmt(c.rm)}) : t('sub');
   if(view==='about'){ app.append(about()); return; }
-  if(!c && view!=='settings'){ app.append(onboarding()); return; }
+  if(!c && view!=='settings' && view!=='archive'){ app.append(onboarding()); return; }
   if(view==='today'){ const n=openS||nextSession(c); app.append(n? session(c,n[0],n[1]) : finished(c)); }
   if(view==='plan') app.append(planView(c));
   if(view==='progress') app.append(progress());
+  if(view==='archive') app.append(archiveCycle!=null? archiveDetail(archiveCycle) : archive());
   if(view==='settings') app.append(settings());
 }
 function langCard(){
@@ -402,7 +419,7 @@ function session(c,w,d){
     warmup(s.w, s.reps<=3).forEach(([kg,reps])=>wc.append(setRow(kg,reps,true)));
     { const h=el('div','lbl',t('work')); h.style.marginTop='10px'; wc.append(h); }
     const st=c.sets?.[key]||[];
-    for(let i=0;i<s.sets;i++){ const row=setRow(s.w,s.reps,false,st[i]); row.querySelector('.chk').onclick=e=>{ c.sets=c.sets||{}; c.sets[key]=c.sets[key]||[]; c.sets[key][i]=!c.sets[key][i]; e.currentTarget.classList.toggle('on'); save(); if(c.sets[key][i]) startTimer(s.reps<=3?180:120); }; wc.append(row); }
+    for(let i=0;i<s.sets;i++){ const row=setRow(s.w,s.reps,false,st[i]); row.querySelector('.chk').onclick=e=>{ c.sets=c.sets||{}; c.sets[key]=c.sets[key]||[]; c.sets[key][i]=!c.sets[key][i]; e.currentTarget.classList.toggle('on'); save(); if(c.sets[key][i]) startTimer(restSec()); }; wc.append(row); }
     box.append(wc);
   }
   if(s.kind==='test'){
@@ -416,6 +433,7 @@ function session(c,w,d){
     const wc=el('div','card'); wc.append(el('div','lbl',t('warmup')));
     warmup(rnd(est*k),true).forEach(([kg,reps])=>wc.append(setRow(kg,reps,true)));
     box.append(wc);
+    const pv=prevRes(c,'t'+(w+1)); if(pv) cd.append(el('div','prevh',`📜 ${t('prev_cycle',{n:pv.n})}: <b>${s.n}${t('pm')} ${fmt(pv.v)} ${t('kg')}</b>`));
     const rc=el('div','card'); rc.append(el('div','lbl',t('best',{n:s.n})));
     const i=el('input'); i.type='number'; i.inputMode='decimal'; i.value=c.res['t'+(w+1)]??''; rc.append(i);
     i.onchange=()=>{ const v=num(i.value); c.res['t'+(w+1)]=isNaN(v)?undefined:v; save(); };
@@ -426,6 +444,7 @@ function session(c,w,d){
     cd.append(el('div','big',`${fmt(s.w)}<small>${t('kg_max')}</small>`));
     cd.append(el('div','plates',plates(s.w)));
     cd.append(el('div','tip',t('max_tip',{min:s.min,top:s.top})));
+    const pv=prevRes(c,'f'+s.wk); if(pv){ const pw=plan(pv.c)[s.wk-1][1].w; cd.append(el('div','prevh',`📜 ${t('prev_cycle',{n:pv.n})}: <b>${fmt(pw)} ${t('kg')} × ${pv.v}</b>`)); }
     box.append(cd);
     const wc=el('div','card'); wc.append(el('div','lbl',t('warmup')));
     warmup(s.w,false).forEach(([kg,reps])=>wc.append(setRow(kg,reps,true)));
@@ -437,9 +456,11 @@ function session(c,w,d){
       out.innerHTML = (isNaN(v)? t('recalc_wait') : t('recalc_done',{v:r1(nv)})) + `<div class="nw"><b>${t('new_w')}</b><br>${affected(c,s.wk)}</div>`; };
     i.oninput=upd; upd(); box.append(rc);
   }
+  const tb=el('button','btn sec',`⏱ ${t('rest')} ${Math.floor(restSec()/60)}:${String(restSec()%60).padStart(2,'0')}`); tb.style.marginBottom='10px';
+  tb.onclick=()=>startTimer(restSec()); box.append(tb);
   const b=el('button','btn', done?t('undo'):t('done'));
   if(done) b.classList.add('sec');
-  b.onclick=()=>{ c.done[key]=!done; save(); openS=null; render(); window.scrollTo(0,0); };
+  b.onclick=()=>{ c.done[key]=done? false : Date.now(); save(); openS=null; render(); window.scrollTo(0,0); };
   box.append(b);
   const nt=el('div','card'); nt.style.marginTop='12px'; nt.append(el('div','lbl',t('note')));
   const ta=el('input'); ta.placeholder=t('note_ph'); ta.value=(c.notes||{})[key]||''; ta.style.fontWeight='400';
@@ -478,6 +499,55 @@ function finished(c){
   const ad=adaptTier(c);
   if(ad.d) d.append(el('div','card',`<div class="lbl">📊 ${t('volume')}</div><div class="muted">${t(ad.d>0?'adapt_up':'adapt_down',{v:t(TIERS[ad.tier])})}</div>`));
   d.append(onboarding(sug,ad.tier));
+  return d;
+}
+// ===== архив циклов =====
+function prevRes(c,key){ const i=S.cycles.indexOf(c); for(let j=i-1;j>=0;j--){ const v=(S.cycles[j].res||{})[key]; if(v!=null) return {v,n:j+1,c:S.cycles[j]}; } return null; }
+const dstr=ts=>{ if(!ts) return '…'; const d=new Date(ts); return isNaN(d)? '…' : d.toLocaleDateString(S.settings.lang==='en'?'en-GB':S.settings.lang,{day:'2-digit',month:'2-digit',year:'numeric'}); };
+function cycEnd(c){ const v=Object.values(c.done||{}).filter(x=>typeof x==='number'); return v.length? Math.max(...v) : null; }
+function cycFinished(c){ return !nextSession(c); }
+function cycSummary(c){ const r=rms(c), res=c.res||{};
+  const fact=res.t9??null, calc=res.f9!=null? r.R3 : null, result=fact??calc;
+  return {start:c.rm, t3:res.t3, t2:res.t6, t1:fact, calc, result, gain: result!=null? result-c.rm : null}; }
+function gainHtml(g){ if(g==null) return '—'; const v=Math.round(g*10)/10; return `<span class="gain ${v>0?'up':v<0?'down':''}">${v>0?'+':''}${fmt(v)} ${t('kg')}</span>`; }
+function archive(){
+  const d=el('div'); d.append(el('h2','',t('archive')));
+  if(!S.cycles.length){ d.append(el('div','card',t('nodata'))); return d; }
+  d.append(el('div','muted',t('arch_hint')));
+  const card=el('div','card tblwrap');
+  let h=`<table class="atbl"><thead><tr><th>№</th><th>${t('arch_dates')}</th><th>${t('arch_start')}</th><th>3${t('pm')}</th><th>2${t('pm')}</th><th>1${t('pm')}</th><th>${t('arch_calc')}</th><th>${t('arch_gain')}</th></tr></thead><tbody>`;
+  S.cycles.forEach((c,i)=>{ const m=cycSummary(c), fin=cycFinished(c);
+    h+=`<tr data-i="${i}" class="${i===S.cur?'cur':''}"><td><b>${i+1}</b></td><td class="nowrap">${dstr(c.start)} –<br>${fin? dstr(cycEnd(c)) : t('arch_now')}</td><td>${fmt(m.start)}</td><td>${m.t3!=null?fmt(m.t3):'—'}</td><td>${m.t2!=null?fmt(m.t2):'—'}</td><td>${m.t1!=null?'<b>'+fmt(m.t1)+'</b>':'—'}</td><td>${m.calc!=null?r1(m.calc):'—'}</td><td>${gainHtml(m.gain)}</td></tr>`; });
+  h+='</tbody></table>'; card.innerHTML=h;
+  card.querySelectorAll('tr[data-i]').forEach(tr=>tr.onclick=()=>{ archiveCycle=+tr.dataset.i; render(); window.scrollTo(0,0); });
+  d.append(card);
+  const tot=S.cycles.map(cycSummary).filter(m=>m.gain!=null);
+  if(tot.length){ const sum=tot.reduce((a,m)=>a+m.gain,0); d.append(el('div','card',`<div class="lbl">${t('arch_total')}</div><div class="big">${gainHtml(sum)}</div><div class="muted">${t('arch_total_d',{a:fmt(S.cycles[0].rm),n:tot.length})}</div>`)); }
+  return d;
+}
+function archiveDetail(i){
+  const c=S.cycles[i], m=cycSummary(c), p=plan(c), r=rms(c);
+  const d=el('div');
+  const back=el('button','mini','← '+t('archive')); back.onclick=()=>{ archiveCycle=null; render(); }; d.append(back);
+  d.append(el('h2','',`${t('cycle',{n:i+1})} · ${dstr(c.start)} – ${cycFinished(c)? dstr(cycEnd(c)) : t('arch_now')}`));
+  d.append(el('div','card',`<div class="sumgrid">
+    <div><div class="lbl">${t('arch_start')}</div><div class="v">${fmt(m.start)}</div></div>
+    <div><div class="lbl">${t('arch_calc')}</div><div class="v">${m.calc!=null?r1(m.calc):'—'}</div></div>
+    <div><div class="lbl">1${t('pm')} ${t('arch_fact')}</div><div class="v">${m.t1!=null?fmt(m.t1):'—'}</div></div>
+    <div><div class="lbl">${t('arch_gain')}</div><div class="v">${gainHtml(m.gain)}</div></div></div>
+    <div class="muted" style="margin-top:8px">${t('volume')}: ${t(TIERS[tierOf(c)])}</div>`));
+  const tb=el('div','card tblwrap');
+  let h=`<table class="atbl dtl"><thead><tr><th>#</th><th>${t('arch_d1')}</th><th>${t('arch_d2')}</th></tr></thead><tbody>`;
+  const cell=(s,w,dd)=>{ const k=sid(w,dd), dn=c.done[k], nt=(c.notes||{})[k];
+    let x='';
+    if(s.kind==='rest') x=t('rest');
+    else if(s.kind==='work') x=`${fmt(s.w)} × ${s.sets} × ${s.reps}`;
+    else if(s.kind==='test'){ const v=c.res['t'+(w+1)]; x=`${t('go_n',{n:s.n})}${v!=null?`: <b>${fmt(v)} ${t('kg')}</b>`:''}`; }
+    else { const v=c.res['f'+s.wk]; x=`${fmt(s.w)} × ${v!=null?`<b>${v}</b>`:'max'}`; }
+    return `<td class="${dn?'dn':''}">${dn?'✓ ':''}${x}${typeof dn==='number'?`<div class="nw">${dstr(dn)}</div>`:''}${nt?`<div class="nw">📝 ${esc(nt)}</div>`:''}</td>`; };
+  p.forEach((wk,w)=>{ h+=`<tr><td><b>${w+1}</b></td>${cell(wk[0],w,0)}${cell(wk[1],w,1)}</tr>`; });
+  h+='</tbody></table>'; tb.innerHTML=h; d.append(tb);
+  d.append(el('div','muted',t('arch_est',{a:r1(r.R1),b:r1(r.R2),c:r1(r.R3)})));
   return d;
 }
 function progress(){
@@ -524,7 +594,10 @@ let tEnd=0,tInt=null;
 function startTimer(sec){ tEnd=Date.now()+sec*1000; $('#timer').style.display='flex'; clearInterval(tInt); tick(); tInt=setInterval(tick,250); }
 function tick(){ const left=Math.max(0,Math.round((tEnd-Date.now())/1000)); $('#tt').textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
   if(left<=0){ clearInterval(tInt); try{ navigator.vibrate&&navigator.vibrate([300,150,300]); }catch(e){} try{ const a=new (window.AudioContext||window.webkitAudioContext)(), o=a.createOscillator(); o.frequency.value=880; o.connect(a.destination); o.start(); setTimeout(()=>{o.stop();a.close();},500);}catch(e){} setTimeout(()=>$('#timer').style.display='none',3000); } }
-$('#tplus').onclick=()=>{ tEnd+=30000; tick(); };
+const restSec=()=>Math.max(60, S.settings.rest||120);
+function setRest(v){ S.settings.rest=Math.max(60,Math.min(900,v)); save(); }
+$('#tplus').onclick=()=>{ tEnd+=30000; setRest(restSec()+30); tick(); };
+$('#tminus').onclick=()=>{ if(restSec()>60){ setRest(restSec()-30); tEnd-=30000; } tick(); };
 $('#tstop').onclick=()=>{ clearInterval(tInt); $('#timer').style.display='none'; };
 applyTheme(); save(); render();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
