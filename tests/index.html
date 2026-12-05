@@ -33,6 +33,10 @@ h3{font-size:16px;margin:16px 0 8px;font-weight:700}
 .tile:active{transform:scale(.985)}
 .tile .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;flex:none;background:var(--blue-soft)}
 .tile.y .ic{background:var(--yellow)} .tile.k .ic{background:var(--black);color:#fff} .tile.g .ic{background:#5fa838;color:#fff}
+.tile.r .ic{background:var(--red);color:#fff}
+.tile.les{background:#2fae4e;padding:24px 18px;box-shadow:0 6px 0 #1f7a35;animation:lesPulse 2.4s ease-in-out infinite}.tile.les .ic{width:58px;height:58px;font-size:30px;background:#fff}.tile.les b{font-size:21px;font-weight:800}.tile.les b{color:#fff}.tile.les span{color:#eafff0;font-size:14.5px}.tile.les .chev{color:#fff;font-size:28px}
+@keyframes lesPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+.ltile{display:flex;gap:8px;align-items:stretch;margin:0 0 12px}.ltile .tile{margin:0;flex:1;min-width:0}.ltile .vis{flex:none;width:92px;border:0;border-radius:18px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;line-height:1.25;padding:8px}.vis.on{background:#fde2e1;color:var(--red)}.vis.off{background:#e3f4dc;color:#3f7d22}
 .tile b{display:block;font-size:16.5px;font-weight:700} .tile span{color:var(--muted);font-size:13.5px}
 .tile .chev{margin-left:auto;color:var(--muted);font-size:22px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:14px 18px;font-weight:700;font-size:15.5px;cursor:pointer;transition:opacity .15s}
@@ -166,7 +170,7 @@ async function unlockTeacher(pw) {
   const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u8(TK_BLOB.i) }, key, b64u8(TK_BLOB.c));
   return new TextDecoder().decode(pt);
 }
-function teacherLogout() { teacherKey = ''; try { localStorage.removeItem('tester_tk'); sessionStorage.removeItem('tester_tk'); } catch (e) {} }
+function teacherLogout() { try { localStorage.removeItem('tester_teacher'); } catch (e) {} teacherKey = ''; try { localStorage.removeItem('tester_tk'); sessionStorage.removeItem('tester_tk'); } catch (e) {} }
 function teacherLogin() {
   stack.length = 0; stack.push([codeEntry, ['']]);
   render(header('TESTER', 'Вхід для вчителя') + `<div class="wrap">
@@ -219,6 +223,16 @@ async function api(action, data = {}) {
   if (age < KEEP) { const n = navN, old = c.s; fetchC(action, data, key).then(j => { if (JSON.stringify(j) !== old && n === navN) rerenderTop(); }).catch(() => {}); return JSON.parse(old); }
   return fetchC(action, data, key);
 }
+// Сторінка учня в TESTER: коли вчитель натисне «Повернути всіх на стартову сторінку», повертаємось на вхід (крім тесту, що триває)
+let ctlTeacher = false;
+(function ctlPoll() {
+  let base = null;
+  const tick = () => { if (ctlTeacher || teacherKey) return; try { if (localStorage.getItem('tester_teacher') === '1') return; } catch (e) {}
+    api0('ctl').then(j => { if (base === null) { base = j.reset; return; } if (j.reset === base) return; base = j.reset;
+      const t = window.__liveTest; if (t && !t.ended) return;
+      const q = new URLSearchParams(location.search); location.replace(location.pathname + (q.get('api') ? '?api=' + encodeURIComponent(q.get('api')) : '')); }).catch(() => {}); };
+  setTimeout(tick, 3000); setInterval(tick, 20000);
+})();
 function prefetch() { if (!teacherKey && !initData) return; ['classes.list', 'tests.list', 'lessons.list'].forEach(a => api(a).catch(() => {})); }
 let toastT;
 function toast(msg, cls = '', ms = 2600) {
@@ -315,13 +329,16 @@ function crumbs() {
 
 // ================= УЧИТЕЛЬ =================
 function home() {
+  try { localStorage.setItem('tester_teacher', '1'); } catch (e) {}
   setTimeout(prefetch, 400);
+  ctlTeacher = true;
   render(header('TESTER', 'Панель учителя') + `<div class="wrap">
     <h2>Що робимо?</h2>
     <button class="tile" id="tCls"><div class="ic">👥</div><div><b>Додати клас</b><span>Новий клас і список учнів</span></div><div class="chev">›</div></button>
     <button class="tile y" id="tNew"><div class="ic">📝</div><div><b>Додати новий тест</b><span>Заявка для Claude з критеріями</span></div><div class="chev">›</div></button>
     <button class="tile k" id="tRes"><div class="ic">📊</div><div><b>Результати тестів</b><span>За датою або за класом</span></div><div class="chev">›</div></button>
     <button class="tile g" id="tSfn"><div class="ic">🏡</div><div><b>Перевірка СФН</b><span>Сімейна форма навчання · 5–11 класи</span></div><div class="chev">›</div></button>
+    <button class="tile r" id="tReset"><div class="ic">🔄</div><div><b>Повернути всіх учнів на старт</b><span>Відкриті уроки й ігри на всіх пристроях учнів перейдуть на сторінку входу (тести, що тривають, не перериваються)</span></div><div class="chev">›</div></button>
     <button class="tile" id="tAll"><div class="ic">📋</div><div><b>Мої тести</b><span>Усі створені тести та чернетки</span></div><div class="chev">›</div></button>
     <button class="tile y" id="tLes"><div class="ic">🎓</div><div><b>Уроки</b><span>Інтерактивні уроки, результати, журнал БЖД</span></div><div class="chev">›</div></button>
     <h3>Ще</h3>
@@ -329,6 +346,8 @@ function home() {
     <button class="tile" id="tDr"><div class="ic">🗂</div><div><b>Нові тести та заявки</b><span>Перевірити й опублікувати</span></div><div class="chev">›</div></button>
     <button class="tile" id="tIm"><div class="ic">📥</div><div><b>Імпортувати тест</b><span>Вставити готовий тест із чату з Claude</span></div><div class="chev">›</div></button>
   </div>`);
+  tReset.onclick = async () => { if (!(await confirmBox('Повернути всі відкриті уроки й ігри учнів на стартову сторінку?', 'Так, повернути'))) return;
+    try { await api('ctl.reset'); toast('Готово! Протягом ~20 секунд усі учні опиняться на сторінці входу ✓', 'y', 4000); } catch (e) { toast(e.message, 'red', 4000); } };
   tSfn.onclick = () => go(sfnHome); tCls.onclick = () => go(addClass); tNew.onclick = () => go(newTest); tRes.onclick = () => go(resultsHome); tAll.onclick = () => go(allTests, 'all'); tLes.onclick = () => go(lessonsHome);
   tMy.onclick = () => go(gradeGroups, 'manage'); tDr.onclick = () => go(drafts); tIm.onclick = () => go(importTest);
 }
@@ -1166,7 +1185,7 @@ function codeEntry(pref = '') {
         style="font-size:40px;font-weight:800;letter-spacing:12px;text-align:center;padding:14px 8px">
       <button class="btn b-yellow full" id="cdGo" style="margin-top:14px">Далі</button>
     </div>
-    <button class="tile k" id="toLes" style="margin-top:4px"><div class="ic">🎓</div><div><b>Перехід на уроки</b><span>Обери свій клас і себе — і відкривай уроки</span></div><div class="chev">›</div></button>
+    <button class="tile les" id="toLes" style="margin-top:8px"><div class="ic">🎓</div><div><b>Перехід на уроки</b><span>Обери свій клас і себе — і відкривай уроки</span></div><div class="chev">›</div></button>
     ${initData ? '' : '<div style="text-align:center;margin-top:18px"><a href="?teacher" id="tLogin" style="color:inherit;opacity:.55;font-size:13px">🔐 Вхід для вчителя</a></div>'}
     </div>`);
   toLes.onclick = () => go(lessonPicker);
@@ -1313,10 +1332,12 @@ async function lessonsClass(classId, name, g) {
     <button class="tile g" id="gCls"><div class="ic">⛏</div><div><b>Ігри: монети, виставки, доступ</b><span>Кубосвіт і Подвір’я: баланс учнів, ручне нарахування, відкрити чи закрити</span></div><div class="chev">›</div></button>
     <h3>Уроки</h3>
     ${L.length ? L.map((l, i) => { const rows = stats[i], st = rows.filter(r => r.status !== 'not_started').length, sent = rows.filter(r => r.status === 'sent').length;
-      return `<button class="tile ${l.status === 'published' ? '' : 'y'}" data-id="${esc(l.id)}"><div class="ic">🎓</div><div><b>${l.num ? 'Урок ' + l.num + '. ' : ''}${esc(l.title)}</b><span>почали ${st} з ${rows.length} · надіслали ${sent}${l.status === 'published' ? '' : ' · прихований'}</span></div><div class="chev">›</div></button>`; }).join('') : '<div class="card empty">Для цієї паралелі уроків ще немає.</div>'}
+      return `<div class="ltile"><button class="tile ${l.status === 'published' ? '' : 'y'}" data-id="${esc(l.id)}"><div class="ic">🎓</div><div><b>${l.num ? 'Урок ' + l.num + '. ' : ''}${esc(l.title)}</b><span>почали ${st} з ${rows.length} · надіслали ${sent}${l.status === 'published' ? '' : ' · 🙈 прихований від учнів'}</span></div><div class="chev">›</div></button><button type="button" class="vis ${l.status === 'published' ? 'on' : 'off'}" data-vis="${esc(l.id)}" data-st="${esc(l.status)}">${l.status === 'published' ? '🙈 Приховати від учнів' : '👁 Відкрити для учнів'}</button></div>`; }).join('') : '<div class="card empty">Для цієї паралелі уроків ще немає.</div>'}
   </div>`);
   $app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => go(lessonResults, b.dataset.id, classId));
   gCls.onclick = () => go(gameClass, classId);
+  $app.querySelectorAll('[data-vis]').forEach(b => b.onclick = async () => { b.disabled = true; const pub = b.dataset.st === 'published';
+    try { await api('lesson.update', { id: b.dataset.vis, status: pub ? 'hidden' : 'published' }); toast(pub ? 'Урок приховано від учнів' : 'Урок відкрито для учнів ✓'); lessonsClass(classId, name, g); } catch (e) { b.disabled = false; toast(e.message, 'red'); } });
 }
 async function gameClass(classId) {
   render(header('Кубосвіт', '', true) + spinner());
@@ -1580,6 +1601,7 @@ async function runTest(testId, studentId) {
     } finally { saving = false; }
   }
   let ticks = 0;
+  window.__liveTest = S;
   const autosave = setInterval(() => { ticks++; if (!S.ended && (S.dirty || ticks % 4 === 0)) save().catch(() => {}); }, 15000);
 
   // таймер
