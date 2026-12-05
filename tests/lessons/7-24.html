@@ -571,14 +571,17 @@ function sorter(el, items, cats, key, pts, group){
 
 /* ---------- Квізи ---------- */
 const QZ = [];
+// порядок варіантів перемішується (стабільно для кожного запитання), щоб правильна відповідь не стояла завжди першою
+function qOrd(seed, n){ let h = 7; for(const c of String(seed) + (typeof LESSON_TITLE === "string" ? LESSON_TITLE : location.pathname)) h = (h * 31 + c.charCodeAt(0)) >>> 0; const o = [...Array(n).keys()];
+  for(let i = n - 1; i > 0; i--){ h = (h * 1103515245 + 12345) >>> 0; const j = (h >>> 16) % (i + 1); [o[i], o[j]] = [o[j], o[i]]; } return o; }
 function quizMark(box, q, j){
   box.dataset.done = 1;
-  box.querySelectorAll(".opt").forEach((o,k) => { o.disabled = true; if(k===q.r) o.classList.add("ok"); else if(k===j) o.classList.add("bad"); });
+  box.querySelectorAll(".opt").forEach(o => { const k = +o.dataset.a; o.disabled = true; if(k===q.r) o.classList.add("ok"); else if(k===j) o.classList.add("bad"); });
   box.querySelector(".qx").textContent = (j===q.r ? "✓ " : "✗ ") + q.x;
 }
 function quiz(el, items, key, pts, group){
   QZ.push({el, items, key, group}); TOT += items.length*pts;
-  el.innerHTML = items.map((q,i) => `<div class="q" data-qi="${i}">${q.img ? `<div class="qimg">${q.img}</div>` : ""}<div class="qt">${q.q}</div>${q.a.map((a,j)=>`<button type="button" class="opt" data-a="${j}">${a}</button>`).join("")}<div class="qx"></div></div>`).join("");
+  el.innerHTML = items.map((q,i) => `<div class="q" data-qi="${i}">${q.img ? `<div class="qimg">${q.img}</div>` : ""}<div class="qt">${q.q}</div>${qOrd(key+i, q.a.length).map(j=>`<button type="button" class="opt" data-a="${j}">${q.a[j]}</button>`).join("")}<div class="qx"></div></div>`).join("");
   el.addEventListener("click", e => {
     const b = e.target.closest("[data-a]"); if(!b) return;
     const box = b.closest(".q"), i = +box.dataset.qi, q = items[i], j = +b.dataset.a;
@@ -712,9 +715,9 @@ sorter($("sNoise"), [
   ["Сирена швидкої допомоги на сусідній вулиці",1,"для перехожого це лише різкий звук"]
 ], ["💡 Інформація","🔇 Шум"], "sn", 5, "noise");
 pairs($("pProc"), ["Отримання","Пошук","Зберігання","Опрацювання","Передавання"],
-  ["Записуєш у нотатки дату контрольної","Пересилаєш другу фото домашнього завдання","Чуєш оголошення по шкільному радіо","Шукаєш в інтернеті розклад матчу","Рахуєш середній бал своїх оцінок"], [2,3,0,4,1], "pp", 6, "sys");
+  ["Чуєш оголошення по шкільному радіо","Шукаєш в інтернеті розклад матчу","Записуєш у нотатки дату контрольної","Рахуєш середній бал своїх оцінок","Пересилаєш другу фото домашнього завдання"], [2,4,0,1,3], "pp", 6, "sys");
 pairs($("pSys"), ["Апаратне забезпечення","Програмне забезпечення","Телекомунікації","Бази даних","Люди та процедури"],
-  ["Вчителі ставлять оцінки за правилами","Інтернет і Wi-Fi","Застосунок щоденника","Смартфон, комп’ютер, сервер","Збережені оцінки й розклад усіх учнів"], [3,2,1,4,0], "ps", 6, "sys");
+  ["Смартфон, комп’ютер, сервер","Застосунок щоденника","Інтернет і Wi-Fi","Збережені оцінки й розклад усіх учнів","Вчителі ставлять оцінки за правилами"], [4,2,1,0,3], "ps", 6, "sys");
 quiz($("qSys"), [
   {q:"Що забезпечує інформаційна система?", a:["Збирання, пошук, опрацювання та пересилання інформації","Лише друк документів","Лише зберігання фото"], r:0, x:"Вона поєднує пристрої, програми, зв’язок, бази даних і людей."}
 ], "qs", 10, "sys");

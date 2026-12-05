@@ -536,14 +536,17 @@ function sorter(el, items, cats, key, pts, group){
 
 /* ---------- Квізи ---------- */
 const QZ = [];
+// порядок варіантів перемішується (стабільно для кожного запитання), щоб правильна відповідь не стояла завжди першою
+function qOrd(seed, n){ let h = 7; for(const c of String(seed) + (typeof LESSON_TITLE === "string" ? LESSON_TITLE : location.pathname)) h = (h * 31 + c.charCodeAt(0)) >>> 0; const o = [...Array(n).keys()];
+  for(let i = n - 1; i > 0; i--){ h = (h * 1103515245 + 12345) >>> 0; const j = (h >>> 16) % (i + 1); [o[i], o[j]] = [o[j], o[i]]; } return o; }
 function quizMark(box, q, j){
   box.dataset.done = 1;
-  box.querySelectorAll(".opt").forEach((o,k) => { o.disabled = true; if(k===q.r) o.classList.add("ok"); else if(k===j) o.classList.add("bad"); });
+  box.querySelectorAll(".opt").forEach(o => { const k = +o.dataset.a; o.disabled = true; if(k===q.r) o.classList.add("ok"); else if(k===j) o.classList.add("bad"); });
   box.querySelector(".qx").textContent = (j===q.r ? "✓ " : "✗ ") + q.x;
 }
 function quiz(el, items, key, pts, group){
   QZ.push({el, items, key, group}); TOT += items.length*pts;
-  el.innerHTML = items.map((q,i) => `<div class="q" data-qi="${i}">${q.img ? `<div class="qimg">${q.img}</div>` : ""}<div class="qt">${q.q}</div>${q.a.map((a,j)=>`<button type="button" class="opt" data-a="${j}">${a}</button>`).join("")}<div class="qx"></div></div>`).join("");
+  el.innerHTML = items.map((q,i) => `<div class="q" data-qi="${i}">${q.img ? `<div class="qimg">${q.img}</div>` : ""}<div class="qt">${q.q}</div>${qOrd(key+i, q.a.length).map(j=>`<button type="button" class="opt" data-a="${j}">${q.a[j]}</button>`).join("")}<div class="qx"></div></div>`).join("");
   el.addEventListener("click", e => {
     const b = e.target.closest("[data-a]"); if(!b) return;
     const box = b.closest(".q"), i = +box.dataset.qi, q = items[i], j = +b.dataset.a;
@@ -692,7 +695,7 @@ quiz($("qTg"), [
   {q:"Що таке <b>таргетинг</b>?", qs:"Що таке таргетинг?", a:["«Прицільне» показування реклами людям зі схожими інтересами","Реклама, яку бачать усі однаково","Заборона реклами в соцмережах"], r:0, x:"Від англ. target — ціль, мішень."}
 ], "qt", 10, "tg");
 pairs($("pSit"), ["Лист директору школи з проханням","Привітати друга з перемогою на змаганнях","Офіційне оголошення від школи в Instagram","Відповідь однокласнику, який тебе образив"],
-  ["Доброзичливий: тепло й щиро","Формальний: шанобливо й чітко","Спокійно й конструктивно, без агресії у відповідь","Формальний, але привітний"], [1,0,3,2], "pt", 6, "sty");
+  ["Формальний: шанобливо й чітко","Доброзичливий: тепло й щиро","Формальний, але привітний","Спокійно й конструктивно, без агресії у відповідь"], [1,0,3,2], "pt", 6, "sty");
 word($("wReb"), "ТАРГЕТОВАНА", "reb", 20, "Підказка: від англ. target — ціль");
 quiz($("qFin"), [
   {q:"Який стиль спілкування формує відчуття близькості й довіри?", a:["Доброзичливий","Формальний","Агресивний"], r:0, x:"Доброзичливий тон підвищує довіру до автора."},
