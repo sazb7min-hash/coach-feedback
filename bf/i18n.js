@@ -111,7 +111,7 @@ ru: {
   save_copy: 'Сохранить копию', load_copy: 'Загрузить копию', bad_file: 'Не удалось прочитать файл',
   language: 'Язык', per_side: 'на сторону:', empty_bar: 'пустой гриф', plus30: '+30 с', stop: 'Стоп',
   menu: 'Меню', about: 'О программе', howto: 'Как пользоваться', close: 'Закрыть', version: 'Bench Force · пробная версия 0.8',
-  about_html: `<p><b>Bench Force</b> — 10-недельная программа развития силы в жиме лёжа, по которой тренер Сергей ведёт своих клиентов.</p>
+  about_html: `<p><b>Bench Force</b> — 10-недельная программа развития силы в жиме лёжа.</p>
 <p><b>2 тренировки жима в неделю.</b> Первая — тяжёлая: малые повторы (3, 2, 1) с весом 80–93% от 1ПМ. Вторая — объёмная: 5–10 повторов с весом 54–78%.</p>
 <p><b>Тесты на 3-й, 6-й и 9-й неделе.</b> В первой тренировке — выход на 3ПМ, 2ПМ и 1ПМ. Во второй — «вес × максимум повторений»: число повторов показывает, насколько вы стали сильнее, и программа пересчитывает веса на следующие недели.</p>
 <p><b>10-я неделя — разгрузка</b>, после неё — новый цикл с новым 1ПМ.</p>
@@ -235,7 +235,7 @@ uk: {
   save_copy: 'Зберегти копію', load_copy: 'Завантажити копію', bad_file: 'Не вдалося прочитати файл',
   language: 'Мова', per_side: 'на бік:', empty_bar: 'порожній гриф', plus30: '+30 с', stop: 'Стоп',
   menu: 'Меню', about: 'Про програму', howto: 'Як користуватися', close: 'Закрити', version: 'Bench Force · пробна версія 0.8',
-  about_html: `<p><b>Bench Force</b> — 10-тижнева програма розвитку сили в жимі лежачи, за якою тренер Сергій веде своїх клієнтів.</p>
+  about_html: `<p><b>Bench Force</b> — 10-тижнева програма розвитку сили в жимі лежачи.</p>
 <p><b>2 тренування жиму на тиждень.</b> Перше — важке: малі повтори (3, 2, 1) з вагою 80–93% від 1ПМ. Друге — об'ємне: 5–10 повторів з вагою 54–78%.</p>
 <p><b>Тести на 3-му, 6-му і 9-му тижні.</b> У першому тренуванні — вихід на 3ПМ, 2ПМ і 1ПМ. У другому — «вага × максимум повторень»: кількість повторів показує, наскільки ви стали сильнішими, і програма перераховує ваги на наступні тижні.</p>
 <p><b>10-й тиждень — розвантаження</b>, після нього — новий цикл з новим 1ПМ.</p>
@@ -358,7 +358,7 @@ en: {
   save_copy: 'Save a copy', load_copy: 'Load a copy', bad_file: 'Could not read the file',
   language: 'Language', per_side: 'per side:', empty_bar: 'empty bar', plus30: '+30 s', stop: 'Stop',
   menu: 'Menu', about: 'About the program', howto: 'How to use', close: 'Close', version: 'Bench Force · trial version 0.8',
-  about_html: `<p><b>Bench Force</b> is a 10-week bench press strength program that coach Serhii uses with his clients.</p>
+  about_html: `<p><b>Bench Force</b> is a 10-week bench press strength program.</p>
 <p><b>2 bench sessions a week.</b> The first is heavy: low reps (3, 2, 1) at 80–93% of 1RM. The second is volume: 5–10 reps at 54–78%.</p>
 <p><b>Tests in weeks 3, 6 and 9.</b> In the first session you work up to a 3RM, 2RM and 1RM. In the second — "weight × max reps": the number of reps shows how much stronger you have become, and the program recalculates the following weeks.</p>
 <p><b>Week 10 is a deload</b>, followed by a new cycle with a new 1RM.</p>
@@ -399,7 +399,7 @@ fr: {
   save_copy: 'Enregistrer une copie', load_copy: 'Charger une copie', bad_file: 'Impossible de lire le fichier',
   language: 'Langue', per_side: 'par côté :', empty_bar: 'barre à vide', plus30: '+30 s', stop: 'Stop',
   menu: 'Menu', about: 'À propos du programme', howto: 'Mode d’emploi', close: 'Fermer', version: 'Bench Force · version d’essai 0.8',
-  about_html: `<p><b>Bench Force</b> est un programme de 10 semaines pour développer la force au développé couché, utilisé par le coach Serhii avec ses clients.</p>
+  about_html: `<p><b>Bench Force</b> est un programme de 10 semaines pour développer la force au développé couché.</p>
 <p><b>2 séances de développé par semaine.</b> La première est lourde : peu de répétitions (3, 2, 1) à 80–93 % du 1RM. La seconde est en volume : 5–10 répétitions à 54–78 %.</p>
 <p><b>Tests aux semaines 3, 6 et 9.</b> Dans la première séance, montée au 3RM, 2RM et 1RM. Dans la seconde, « charge × max de répétitions » : le nombre de répétitions montre vos progrès, et le programme recalcule les semaines suivantes.</p>
 <p><b>La semaine 10 est une décharge</b>, puis vient un nouveau cycle avec un nouveau 1RM.</p>
@@ -440,7 +440,7 @@ de: {
   save_copy: 'Kopie speichern', load_copy: 'Kopie laden', bad_file: 'Datei konnte nicht gelesen werden',
   language: 'Sprache', per_side: 'pro Seite:', empty_bar: 'leere Stange', plus30: '+30 s', stop: 'Stopp',
   menu: 'Menü', about: 'Über das Programm', howto: 'Anleitung', close: 'Schließen', version: 'Bench Force · Testversion 0.8',
-  about_html: `<p><b>Bench Force</b> ist ein 10-wöchiges Programm für mehr Kraft im Bankdrücken, mit dem Coach Serhii seine Kunden trainiert.</p>
+  about_html: `<p><b>Bench Force</b> ist ein 10-wöchiges Programm für mehr Kraft im Bankdrücken.</p>
 <p><b>2 Bankdrück-Einheiten pro Woche.</b> Die erste ist schwer: wenige Wiederholungen (3, 2, 1) mit 80–93 % des 1RM. Die zweite ist Volumen: 5–10 Wiederholungen mit 54–78 %.</p>
 <p><b>Tests in Woche 3, 6 und 9.</b> In der ersten Einheit steigerst du bis zum 3RM, 2RM und 1RM. In der zweiten — „Gewicht × maximale Wiederholungen“: die Zahl zeigt, wie viel stärker du geworden bist, und das Programm berechnet die folgenden Wochen neu.</p>
 <p><b>Woche 10 ist ein Deload</b>, danach folgt ein neuer Zyklus mit neuem 1RM.</p>
@@ -481,7 +481,7 @@ es: {
   save_copy: 'Guardar copia', load_copy: 'Cargar copia', bad_file: 'No se pudo leer el archivo',
   language: 'Idioma', per_side: 'por lado:', empty_bar: 'barra vacía', plus30: '+30 s', stop: 'Parar',
   menu: 'Menú', about: 'Sobre el programa', howto: 'Cómo usarlo', close: 'Cerrar', version: 'Bench Force · versión de prueba 0.8',
-  about_html: `<p><b>Bench Force</b> es un programa de 10 semanas para ganar fuerza en press de banca, con el que el entrenador Serhii trabaja con sus clientes.</p>
+  about_html: `<p><b>Bench Force</b> es un programa de 10 semanas para ganar fuerza en press de banca.</p>
 <p><b>2 sesiones de press por semana.</b> La primera es pesada: pocas repeticiones (3, 2, 1) con el 80–93 % del 1RM. La segunda es de volumen: 5–10 repeticiones con el 54–78 %.</p>
 <p><b>Tests en las semanas 3, 6 y 9.</b> En la primera sesión subes al 3RM, 2RM y 1RM. En la segunda, «peso × máximo de repeticiones»: el número muestra cuánto has mejorado y el programa recalcula las semanas siguientes.</p>
 <p><b>La semana 10 es de descarga</b> y después empieza un nuevo ciclo con un nuevo 1RM.</p>
@@ -522,7 +522,7 @@ pt: {
   save_copy: 'Guardar cópia', load_copy: 'Carregar cópia', bad_file: 'Não foi possível ler o ficheiro',
   language: 'Idioma', per_side: 'por lado:', empty_bar: 'barra vazia', plus30: '+30 s', stop: 'Parar',
   menu: 'Menu', about: 'Sobre o programa', howto: 'Como usar', close: 'Fechar', version: 'Bench Force · versão de teste 0.8',
-  about_html: `<p><b>Bench Force</b> é um programa de 10 semanas para ganhar força no supino, usado pelo treinador Serhii com os seus clientes.</p>
+  about_html: `<p><b>Bench Force</b> é um programa de 10 semanas para ganhar força no supino.</p>
 <p><b>2 treinos de supino por semana.</b> O primeiro é pesado: poucas repetições (3, 2, 1) com 80–93 % do 1RM. O segundo é de volume: 5–10 repetições com 54–78 %.</p>
 <p><b>Testes nas semanas 3, 6 e 9.</b> No primeiro treino sobe até ao 3RM, 2RM e 1RM. No segundo — «carga × máximo de repetições»: o número mostra quanto ficou mais forte e o programa recalcula as semanas seguintes.</p>
 <p><b>A semana 10 é de descarga</b>, seguida de um novo ciclo com novo 1RM.</p>
@@ -563,7 +563,7 @@ zh: {
   save_copy: '保存备份', load_copy: '导入备份', bad_file: '无法读取文件',
   language: '语言', per_side: '每侧：', empty_bar: '空杆', plus30: '+30 秒', stop: '停止',
   menu: '菜单', about: '关于本计划', howto: '使用说明', close: '关闭', version: 'Bench Force · 试用版 0.8',
-  about_html: `<p><b>Bench Force</b> 是一个为期 10 周的卧推力量计划，教练 Serhii 用它来训练自己的学员。</p>
+  about_html: `<p><b>Bench Force</b> 是一个为期 10 周的卧推力量计划。</p>
 <p><b>每周 2 次卧推训练。</b>第一次是大重量：80–93% 1RM 做少量次数（3、2、1）。第二次是容量训练：54–78% 做 5–10 次。</p>
 <p><b>第 3、6、9 周进行测试。</b>第一次训练冲击 3RM、2RM 和 1RM；第二次是“重量 × 最多次数”：次数反映你的进步，程序据此重新计算之后几周的重量。</p>
 <p><b>第 10 周为减量周</b>，之后以新的 1RM 开始新周期。</p>
