@@ -1400,6 +1400,9 @@ async function lessonView(id) {
 }
 const LST = { sent: ['Надіслано', 'p-g'], in_progress: ['Виконує', 'p-blue'], not_started: ['Не відкривав', 'p-k'] };
 const fmtDT = ms => ms ? new Date(ms).toLocaleString('uk-UA', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+// бал за 12-бальною шкалою — лише для вчителя: частка набраних монет від максимуму уроку
+const lGrade = (c, m) => c == null || !m ? null : Math.min(12, Math.max(1, Math.round(c / m * 12)));
+const lPct = (c, m) => c == null || !m ? null : Math.min(100, Math.round(c / m * 100));
 const quizTxt = q => (q || []).map(g => `${g.s} ${g.right}/${g.n}`).join(' · ');
 async function lessonResults(lessonId, classId) {
   render(header('Результати уроку', '', true) + spinner());
@@ -1413,23 +1416,24 @@ async function lessonResults(lessonId, classId) {
       <div class="card" style="margin:0;text-align:center"><div class="muted small">Середньо монет</div><div style="font-size:24px;font-weight:800">${avg}</div></div>
       <div class="card" style="margin:0;text-align:center"><div class="muted small">БЖД ✓</div><div style="font-size:24px;font-weight:800">${rows.filter(r => r.bjdAt).length}</div></div>
     </div>
-    <div class="card scroll-x"><table class="res"><thead><tr><th>Учень</th><th>Монети</th><th>Картки</th><th>БЖД</th><th>Квізи</th><th>Час</th></tr></thead><tbody>
+    <div class="card scroll-x"><table class="res"><thead><tr><th>Учень</th><th>Монети</th><th>Бал</th><th>Картки</th><th>БЖД</th><th>Квізи</th><th>Час</th></tr></thead><tbody>
       ${rows.map((r, i) => `<tr data-i="${i}" style="cursor:pointer"><td><b>${esc(r.name)}</b><br><span class="pill ${LST[r.status][1]}">${LST[r.status][0]}</span> <span class="small muted" title="Баланс за всі уроки">💰 ${r.balance}</span></td>
         <td>${r.coins != null ? `<b>${r.coins}</b><span class="muted small">/${r.maxCoins}</span>` : '—'}</td>
+        <td>${r.coins != null ? `<b style="font-size:18px">${lGrade(r.coins, r.maxCoins)}</b><br><span class="muted small">${lPct(r.coins, r.maxCoins)}%</span>` : '—'}</td>
         <td class="small">${r.coins != null ? `${r.cards}/${r.cardsTotal}` : '—'}</td>
         <td class="small">${r.bjdAt ? `<span style="color:var(--green);font-weight:800">✓</span><br>${esc(fmtDT(r.bjdAt))}` : r.coins != null ? '<span style="color:var(--red);font-weight:800">✗</span>' : '—'}</td>
         <td class="small" style="white-space:nowrap">${r.quiz ? r.quiz.map(q => `${esc(q.s)} <b>${q.right}/${q.n}</b>`).join('<br>') : '—'}</td>
         <td class="small">${r.coins != null ? fmtDur(r.activeSec) : '—'}${r.sentAt ? `<br><span class="muted">${esc(fmtDT(r.sentAt))}</span>` : ''}</td></tr>`).join('')}
     </tbody></table></div>
-    <div class="small muted" style="margin:-4px 4px 14px">«Картки» — скільки карток уроку учень переглянув. «Квізи» — правильні відповіді в кожному блоці запитань. «Час» — активний час на уроці. 💰 — монети учня за всі уроки. Натисни на учня, щоб побачити його відповіді.</div>
+    <div class="small muted" style="margin:-4px 4px 14px">«Бал» — оцінка за 12-бальною шкалою: відсоток набраних монет від максимуму уроку (учні її не бачать). «Картки» — скільки карток уроку учень переглянув. «Квізи» — правильні відповіді в кожному блоці запитань. «Час» — активний час на уроці. 💰 — монети учня за всі уроки. Натисни на учня, щоб побачити його відповіді.</div>
     <button class="btn b-ghost full" id="lCode" style="margin-bottom:12px">🔑 Код уроку ${esc(l.code)} і посилання для учнів</button>
-    ${st.length ? `<div class="card"><b>Зберегти результати</b><div class="small muted" style="margin:4px 0 10px">Учень, монети, картки, БЖД із датою й часом, квізи, час. Файл прийде в чат із ботом.</div>
+    ${st.length ? `<div class="card"><b>Зберегти результати</b><div class="small muted" style="margin:4px 0 10px">Учень, монети, бал, картки, БЖД із датою й часом, квізи, час. Файл прийде в чат із ботом.</div>
       <div class="row"><button class="btn b-black" id="xl">Excel</button><button class="btn b-black" id="wd">Word</button></div></div>` : ''}
   </div>`);
   lCode.onclick = () => go(lessonView, l.id);
   $app.querySelectorAll('tbody tr').forEach(tr => tr.onclick = () => { const r = rows[+tr.dataset.i]; if (!r.runId) { toast('Учень ще не відкривав урок'); return; } go(runDetail, r.runId); });
-  const H = ['№', 'Клас', 'Прізвище та ім’я', 'Монети', 'З максимуму', 'Картки', 'БЖД', 'БЖД: дата й час', 'Квізи', 'Активний час', 'Надіслано', 'Баланс монет'];
-  const data = rows.map((r, i) => [i + 1, g.className, r.name, r.coins != null ? r.coins : '', r.maxCoins, r.coins != null ? `${r.cards}/${r.cardsTotal}` : '', r.bjdAt ? '✓' : (r.coins != null ? '✗' : ''), fmtDT(r.bjdAt), r.quiz ? quizTxt(r.quiz) : '', r.coins != null ? fmtDur(r.activeSec) : '', r.sentAt ? fmtDT(r.sentAt) : (r.coins != null ? 'ні' : 'не відкривав'), r.balance]);
+  const H = ['№', 'Клас', 'Прізвище та ім’я', 'Монети', 'З максимуму', '%', 'Бал (1–12)', 'Картки', 'БЖД', 'БЖД: дата й час', 'Квізи', 'Активний час', 'Надіслано', 'Баланс монет'];
+  const data = rows.map((r, i) => [i + 1, g.className, r.name, r.coins != null ? r.coins : '', r.maxCoins, r.coins != null ? lPct(r.coins, r.maxCoins) + '%' : '', r.coins != null ? lGrade(r.coins, r.maxCoins) : '', r.coins != null ? `${r.cards}/${r.cardsTotal}` : '', r.bjdAt ? '✓' : (r.coins != null ? '✗' : ''), fmtDT(r.bjdAt), r.quiz ? quizTxt(r.quiz) : '', r.coins != null ? fmtDur(r.activeSec) : '', r.sentAt ? fmtDT(r.sentAt) : (r.coins != null ? 'ні' : 'не відкривав'), r.balance]);
   const x = document.getElementById('xl'); if (x) { x.onclick = () => exportTable(title, H, data, 'xlsx', 'Урок'); wd.onclick = () => exportTable(title, H, data, 'doc'); }
 }
 async function runDetail(runId) {
@@ -1438,6 +1442,7 @@ async function runDetail(runId) {
   render(header(D.student, `${D.className} · ${D.lesson ? D.lesson.title : ''}`, true) + `<div class="wrap">
     <div class="row" style="margin-bottom:12px">
       <div class="card" style="margin:0;text-align:center"><div class="muted small">Монети</div><div style="font-size:28px;font-weight:800">${D.coins}<span class="muted" style="font-size:15px"> / ${D.maxCoins}</span></div></div>
+      <div class="card" style="margin:0;text-align:center"><div class="muted small">Бал (1–12)</div><div style="font-size:28px;font-weight:800">${lGrade(D.coins, D.maxCoins) ?? '—'}<span class="muted" style="font-size:15px"> · ${lPct(D.coins, D.maxCoins) ?? 0}%</span></div></div>
       <div class="card" style="margin:0;text-align:center"><div class="muted small">Картки</div><div style="font-size:28px;font-weight:800">${D.cards}<span class="muted" style="font-size:15px"> / ${D.cardsTotal}</span></div></div>
     </div>
     <div class="small muted" style="margin:0 4px 12px">Почав: ${esc(fmtDT(D.started))} · активний час: ${fmtDur(D.activeSec)} · ${D.sentAt ? 'надіслано ' + esc(fmtDT(D.sentAt)) : 'ще не надіслано'} · БЖД: ${D.bjdAt ? '✓ ' + esc(fmtDT(D.bjdAt)) : '✗ не підтвердив'} · монет за всі уроки: ${D.balance}</div>
