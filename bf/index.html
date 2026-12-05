@@ -56,6 +56,14 @@
 .gain{font-weight:800;white-space:nowrap}.gain.up{color:var(--ok)}.gain.down{color:var(--bad)}
 .sumgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sumgrid .v{font-size:22px;font-weight:800}
 .timer button+button{margin-left:6px}
+.danger{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:8px}
+.card.danger{border-top:0;margin-top:12px}
+.btn.del{background:transparent;color:var(--bad);border:2px solid var(--bad)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.mbox{background:var(--card);color:var(--text);border-radius:var(--r);padding:20px;max-width:420px;width:100%;font-size:16px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.mbox .btn{flex:1}
+.toast{position:fixed;left:16px;right:16px;bottom:84px;max-width:528px;margin:0 auto;background:var(--text);color:var(--bg);border-radius:var(--rs);padding:12px 14px;display:flex;align-items:center;gap:12px;z-index:40;font-size:14px}
+.toast span{flex:1}.toast button{border:0;background:var(--o);color:var(--on);border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer}
 .thm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
 .thm button{border:2px solid var(--line);border-radius:var(--rs);padding:8px 6px 7px;cursor:pointer;font:600 13px/1.2 var(--font);text-align:center}
 .thm button.on{border-color:var(--o);box-shadow:0 0 0 2px var(--o)}
@@ -501,6 +509,30 @@ function finished(c){
   d.append(onboarding(sug,ad.tier));
   return d;
 }
+// ===== сброс / прерывание / удаление цикла =====
+function ask(text,ok,danger){ return new Promise(res=>{ const ov=el('div','modal'); const bx=el('div','mbox');
+  bx.append(el('div','',text)); const row=el('div','row'); row.style.marginTop='16px';
+  const no=el('button','btn sec',t('cancel')); const yes=el('button','btn'+(danger?' del':''),ok);
+  no.onclick=()=>{ ov.remove(); res(false); }; yes.onclick=()=>{ ov.remove(); res(true); };
+  ov.onclick=e=>{ if(e.target===ov){ ov.remove(); res(false); } };
+  row.append(no,yes); bx.append(row); ov.append(bx); document.body.append(ov); }); }
+function toast(text,undo){ document.querySelectorAll('.toast').forEach(x=>x.remove());
+  const tb=el('div','toast',`<span>${text}</span>`); if(undo){ const u=el('button','',t('undo_del')); u.onclick=()=>{ undo(); tb.remove(); }; tb.append(u); }
+  document.body.append(tb); setTimeout(()=>tb.remove(),8000); }
+function snapshot(){ return JSON.stringify({cycles:S.cycles,cur:S.cur}); }
+function restore(sn){ const v=JSON.parse(sn); S.cycles=v.cycles; S.cur=v.cur; save(); render(); }
+async function resetCycle(i){ const c=S.cycles[i]; if(!c) return;
+  if(!await ask(t('reset_q',{n:i+1,rm:fmt(c.rm)}),t('reset_btn'))) return;
+  const sn=snapshot(); Object.assign(c,{start:Date.now(),res:{},done:{},sets:{},notes:{}}); S.cur=i; save(); go('today'); toast(t('reset_ok'),()=>restore(sn)); }
+async function abortCycle(i){ const c=S.cycles[i]; if(!c) return;
+  if(!await ask(t('abort_q',{n:i+1}),t('abort_btn'),true)) return;
+  const sn=snapshot(), rm=c.rm, tier=c.tier; S.cycles.splice(i,1); S.cur=-1; save();
+  view='today'; openS=null; archiveCycle=null; const app=$('#app'); render(); app.innerHTML=''; app.append(onboarding(rm,tier)); window.scrollTo(0,0);
+  toast(t('abort_ok'),()=>restore(sn)); }
+async function deleteCycle(i){ const c=S.cycles[i]; if(!c) return;
+  if(!await ask(t('del_q',{n:i+1}),t('del_btn'),true)) return;
+  const sn=snapshot(); S.cycles.splice(i,1); if(S.cur===i) S.cur=-1; else if(S.cur>i) S.cur--; save();
+  archiveCycle=null; go(view==='archive'?'archive':'today'); toast(t('del_ok'),()=>restore(sn)); }
 // ===== архив циклов =====
 function prevRes(c,key){ const i=S.cycles.indexOf(c); for(let j=i-1;j>=0;j--){ const v=(S.cycles[j].res||{})[key]; if(v!=null) return {v,n:j+1,c:S.cycles[j]}; } return null; }
 const dstr=ts=>{ if(!ts) return '…'; const d=new Date(ts); return isNaN(d)? '…' : d.toLocaleDateString(S.settings.lang==='en'?'en-GB':S.settings.lang,{day:'2-digit',month:'2-digit',year:'numeric'}); };
@@ -548,6 +580,9 @@ function archiveDetail(i){
   p.forEach((wk,w)=>{ h+=`<tr><td><b>${w+1}</b></td>${cell(wk[0],w,0)}${cell(wk[1],w,1)}</tr>`; });
   h+='</tbody></table>'; tb.innerHTML=h; d.append(tb);
   d.append(el('div','muted',t('arch_est',{a:r1(r.R1),b:r1(r.R2),c:r1(r.R3)})));
+  const dz=el('div','card danger'); dz.style.marginTop='12px'; dz.append(el('div','lbl',t('cyc_manage')));
+  if(i===S.cur){ const rb=el('button','btn sec','🔄 '+t('reset_btn')); rb.onclick=()=>resetCycle(i); dz.append(rb); }
+  const xb=el('button','btn del','🗑 '+t('del_btn')); xb.onclick=()=>deleteCycle(i); dz.append(xb); d.append(dz);
   return d;
 }
 function progress(){
@@ -576,7 +611,12 @@ function settings(){
     const i=el('input'); i.type='number'; i.value=c.rm; i.onchange=()=>{ const v=num(i.value); if(v>=20){ c.rm=v; save(); render(); } };
     cc.append(el('div','muted',t('rm_start')), i);
     const nb=el('button','btn sec',t('new_btn')); nb.style.marginTop='12px'; nb.onclick=()=>{ S.cur=-1; save(); view='today'; render(); };
-    cc.append(nb); d.append(cc); }
+    cc.append(nb);
+    const dz=el('div','danger'); dz.append(el('div','lbl',t('cyc_manage')), el('div','muted',t('cyc_manage_hint')));
+    const rb=el('button','btn sec','🔄 '+t('reset_btn')); rb.onclick=()=>resetCycle(S.cur);
+    const ab=el('button','btn sec','⏹ '+t('abort_btn')); ab.onclick=()=>abortCycle(S.cur);
+    const xb=el('button','btn del','🗑 '+t('del_btn')); xb.onclick=()=>deleteCycle(S.cur);
+    dz.append(rb,ab,xb); cc.append(dz); d.append(cc); }
   const bk=el('div','card'); bk.append(el('div','lbl',t('backup')));
   bk.append(el('div','muted',t('backup_hint')));
   const ex=el('button','mini',t('save_copy')); ex.onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})); a.download='bench-force-backup.json'; a.click(); };
