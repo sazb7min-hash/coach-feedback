@@ -23,6 +23,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .hdr h1{font-size:19px;margin:0;font-weight:800;letter-spacing:-.2px}
 .hdr .sub{opacity:.8;font-size:13.5px}
 .back{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:12px;width:40px;height:40px;font-size:20px;cursor:pointer;flex:none}
+.bc{max-width:620px;margin:10px auto 0;padding:0 16px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;font-size:13px;line-height:1.3}.bc button{background:none;border:0;padding:4px 6px;border-radius:8px;color:var(--blue);font:inherit;font-weight:700;cursor:pointer}.bc button:hover{background:#0000000d}.bc .sep{opacity:.45}.bc .cur{padding:4px 6px;font-weight:800;opacity:.75}
 .hdr-t{flex:1;min-width:0}.back.home{font-size:19px;margin-left:auto}
 h2{font-size:20px;margin:18px 0 10px;font-weight:800;letter-spacing:-.2px}
 h3{font-size:16px;margin:16px 0 8px;font-weight:700}
@@ -273,7 +274,20 @@ function updBack() {
   const h = document.getElementById('hm'); if (h) { h.style.display = stack.length > 2 ? '' : 'none'; h.onclick = goHome; }
 }
 try { tg && tg.BackButton.onClick(back); } catch (e) {}
-function render(html) { $app.innerHTML = html; updBack(); }
+function render(html) { $app.innerHTML = html; crumbs(); updBack(); }
+// Хлібні крихти (лише в кабінеті вчителя): шлях від головної панелі до поточного розділу, кожен крок клікабельний
+function crumbs() {
+  const top = stack[stack.length - 1], h = $app.querySelector('.hdr h1');
+  if (top && h) top[2] = h.textContent.trim();
+  if (!stack.length || stack[0][0] !== home || stack.length < 2) return;
+  const cut = t => t && t.length > 26 ? t.slice(0, 25) + '…' : (t || '…');
+  const items = stack.map((e, i) => i === 0 ? `<button type="button" data-bc="0" title="Головна панель">🏠</button>`
+    : i === stack.length - 1 ? `<span class="cur">${esc(cut(e[2]))}</span>` : `<button type="button" data-bc="${i}" title="${esc(e[2] || '')}">${esc(cut(e[2]))}</button>`);
+  const nav = document.createElement('nav'); nav.className = 'bc'; nav.setAttribute('aria-label', 'Шлях');
+  nav.innerHTML = items.join('<span class="sep">›</span>');
+  const hdr = $app.querySelector('.hdr'); hdr ? hdr.after(nav) : $app.prepend(nav);
+  nav.onclick = e => { const b = e.target.closest('[data-bc]'); if (!b) return; const i = +b.dataset.bc; navN++; stack.length = i + 1; const [fn, args] = stack[i]; fn(...args); updBack(); window.scrollTo(0, 0); };
+}
 
 // ================= Старт =================
 (async function boot() {
