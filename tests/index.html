@@ -189,12 +189,36 @@ function teacherLogin() {
   };
   tgo.onclick = go2; tpw.onkeydown = e => { if (e.key === 'Enter') go2(); }; tpw.focus();
 }
-async function api(action, data = {}) {
+async function api0(action, data = {}) {
   const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, initData, ...(teacherKey && !initData ? { adminKey: teacherKey } : {}), ...data }) });
   const j = await r.json();
   if (!j.ok) throw new Error(j.error || 'Помилка');
   return j;
 }
+// Кеш відповідей сервера: розділи, які вже відкривали, показуються миттєво, а свіжі дані довантажуються у фоні.
+// Будь-яка зміна (збереження, видалення, додавання) очищує кеш, тож застарілих даних після змін не буде.
+const READ_ = new Set(['classes.list', 'tests.list', 'lessons.list', 'lesson.results', 'results', 'student.results', 'class.students', 'students.list', 'test.get',
+  'requests.list', 'lessons.classes', 'game.class', 'lesson.run', 'attempt.get', 'coins.log', 'hotel.sessions', 'bjd.journal']);
+const AC = new Map(), inflight = new Map(); let navN = 0;
+const FRESH = 20000, KEEP = 15 * 60000;
+function fetchC(action, data, key) {
+  if (inflight.has(key)) return inflight.get(key);
+  const p = api0(action, data).then(j => { AC.set(key, { t: Date.now(), s: JSON.stringify(j) }); return j; }).finally(() => inflight.delete(key));
+  inflight.set(key, p); return p;
+}
+function rerenderTop() {
+  const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+  if (document.getElementById('modal').classList.contains('on')) return;
+  const top = stack[stack.length - 1]; if (!top) return; const y = window.scrollY; Promise.resolve(top[0](...top[1])).then(() => window.scrollTo(0, y));
+}
+async function api(action, data = {}) {
+  if (!READ_.has(action)) { const j = await api0(action, data); AC.clear(); return j; }
+  const key = action + '|' + JSON.stringify(data), c = AC.get(key), age = c ? Date.now() - c.t : Infinity;
+  if (age < FRESH) return JSON.parse(c.s);
+  if (age < KEEP) { const n = navN, old = c.s; fetchC(action, data, key).then(j => { if (JSON.stringify(j) !== old && n === navN) rerenderTop(); }).catch(() => {}); return JSON.parse(old); }
+  return fetchC(action, data, key);
+}
+function prefetch() { if (!teacherKey && !initData) return; ['classes.list', 'tests.list', 'lessons.list'].forEach(a => api(a).catch(() => {})); }
 let toastT;
 function toast(msg, cls = '', ms = 2600) {
   const t = document.getElementById('toast'); t.textContent = msg; t.className = 'toast on ' + cls;
@@ -240,9 +264,9 @@ window.addEventListener('online', flushPending);
 
 // ================= Навігація =================
 const stack = [];
-function go(fn, ...args) { stack.push([fn, args]); fn(...args); updBack(); window.scrollTo(0, 0); }
-function goHome() { if (stack.length > 1) { stack.length = 1; const [fn, args] = stack[0]; fn(...args); updBack(); window.scrollTo(0, 0); } }
-function back() { if (stack.length > 1) { stack.pop(); const [fn, args] = stack[stack.length - 1]; fn(...args); updBack(); window.scrollTo(0, 0); } }
+function go(fn, ...args) { navN++; stack.push([fn, args]); fn(...args); updBack(); window.scrollTo(0, 0); }
+function goHome() { navN++; if (stack.length > 1) { stack.length = 1; const [fn, args] = stack[0]; fn(...args); updBack(); window.scrollTo(0, 0); } }
+function back() { navN++; if (stack.length > 1) { stack.pop(); const [fn, args] = stack[stack.length - 1]; fn(...args); updBack(); window.scrollTo(0, 0); } }
 function updBack() {
   try { if (tg) { stack.length > 1 ? tg.BackButton.show() : tg.BackButton.hide(); } } catch (e) {}
   const b = document.getElementById('bk'); if (b) b.onclick = back;
@@ -277,6 +301,7 @@ function render(html) { $app.innerHTML = html; updBack(); }
 
 // ================= УЧИТЕЛЬ =================
 function home() {
+  setTimeout(prefetch, 400);
   render(header('TESTER', 'Панель учителя') + `<div class="wrap">
     <h2>Що робимо?</h2>
     <button class="tile" id="tCls"><div class="ic">👥</div><div><b>Додати клас</b><span>Новий клас і список учнів</span></div><div class="chev">›</div></button>
