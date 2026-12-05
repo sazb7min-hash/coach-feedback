@@ -2,6 +2,7 @@
 const LANGS = { ru: 'Русский', uk: 'Українська', en: 'English', fr: 'Français', de: 'Deutsch', es: 'Español', pt: 'Português', zh: '中文' };
 const I18N = {
 ru: {
+  theme: 'Оформление', th_orange: 'Оранжевый', th_neon: 'Неон', th_steel: 'Сталь', th_mint: 'Мята', th_retro: 'Ретро', th_ocean: 'Океан',
   sub: 'Программа на жим лёжа', cyc_sub: 'Цикл {n} · 1ПМ {rm} кг', kg: 'кг', rm: '1ПМ',
   nav_today: 'Сегодня', nav_plan: 'План', nav_progress: 'Прогресс', nav_settings: 'Настройки',
   start: 'Начнём 💪', new_cycle: 'Новый цикл', rm_label: 'Ваш 1ПМ в жиме лёжа, кг',
@@ -27,7 +28,7 @@ ru: {
   backup: 'Резервная копия', backup_hint: 'Данные хранятся только на этом телефоне. Сохраните копию, чтобы перенести их на другое устройство.',
   save_copy: 'Сохранить копию', load_copy: 'Загрузить копию', bad_file: 'Не удалось прочитать файл',
   language: 'Язык', per_side: 'на сторону:', empty_bar: 'пустой гриф', plus30: '+30 с', stop: 'Стоп',
-  menu: 'Меню', about: 'О программе', howto: 'Как пользоваться', close: 'Закрыть', version: 'Bench Force · пробная версия 0.4',
+  menu: 'Меню', about: 'О программе', howto: 'Как пользоваться', close: 'Закрыть', version: 'Bench Force · пробная версия 0.5',
   about_html: `<p><b>Bench Force</b> — 10-недельная программа развития силы в жиме лёжа, по которой тренер Сергей ведёт своих клиентов.</p>
 <p><b>2 тренировки жима в неделю.</b> Первая — тяжёлая: малые повторы (3, 2, 1) с весом 80–93% от 1ПМ. Вторая — объёмная: 5–10 повторов с весом 54–78%.</p>
 <p><b>Тесты на 3-й, 6-й и 9-й неделе.</b> В первой тренировке — выход на 3ПМ, 2ПМ и 1ПМ. Во второй — «вес × максимум повторений»: число повторов показывает, насколько вы стали сильнее, и программа пересчитывает веса на следующие недели.</p>
@@ -42,6 +43,7 @@ ru: {
 <p><b>Важно:</b> данные хранятся на телефоне. Перед сменой телефона сохраните резервную копию в «Настройках».</p>`
 },
 uk: {
+  theme: 'Оформлення', th_orange: 'Помаранчевий', th_neon: 'Неон', th_steel: 'Сталь', th_mint: 'М’ята', th_retro: 'Ретро', th_ocean: 'Океан',
   sub: 'Програма на жим лежачи', cyc_sub: 'Цикл {n} · 1ПМ {rm} кг', kg: 'кг', rm: '1ПМ',
   nav_today: 'Сьогодні', nav_plan: 'План', nav_progress: 'Прогрес', nav_settings: 'Налаштування',
   start: 'Почнімо 💪', new_cycle: 'Новий цикл', rm_label: 'Ваш 1ПМ у жимі лежачи, кг',
@@ -67,7 +69,7 @@ uk: {
   backup: 'Резервна копія', backup_hint: 'Дані зберігаються лише на цьому телефоні. Збережіть копію, щоб перенести їх на інший пристрій.',
   save_copy: 'Зберегти копію', load_copy: 'Завантажити копію', bad_file: 'Не вдалося прочитати файл',
   language: 'Мова', per_side: 'на бік:', empty_bar: 'порожній гриф', plus30: '+30 с', stop: 'Стоп',
-  menu: 'Меню', about: 'Про програму', howto: 'Як користуватися', close: 'Закрити', version: 'Bench Force · пробна версія 0.4',
+  menu: 'Меню', about: 'Про програму', howto: 'Як користуватися', close: 'Закрити', version: 'Bench Force · пробна версія 0.5',
   about_html: `<p><b>Bench Force</b> — 10-тижнева програма розвитку сили в жимі лежачи, за якою тренер Сергій веде своїх клієнтів.</p>
 <p><b>2 тренування жиму на тиждень.</b> Перше — важке: малі повтори (3, 2, 1) з вагою 80–93% від 1ПМ. Друге — об'ємне: 5–10 повторів з вагою 54–78%.</p>
 <p><b>Тести на 3-му, 6-му і 9-му тижні.</b> У першому тренуванні — вихід на 3ПМ, 2ПМ і 1ПМ. У другому — «вага × максимум повторень»: кількість повторів показує, наскільки ви стали сильнішими, і програма перераховує ваги на наступні тижні.</p>
@@ -82,6 +84,7 @@ uk: {
 <p><b>Важливо:</b> дані зберігаються на телефоні. Перед зміною телефона збережіть резервну копію в «Налаштуваннях».</p>`
 },
 en: {
+  theme: 'Theme', th_orange: 'Orange', th_neon: 'Neon', th_steel: 'Steel', th_mint: 'Mint', th_retro: 'Retro', th_ocean: 'Ocean',
   sub: 'Bench press program', cyc_sub: 'Cycle {n} · 1RM {rm} kg', kg: 'kg', rm: '1RM',
   nav_today: 'Today', nav_plan: 'Plan', nav_progress: 'Progress', nav_settings: 'Settings',
   start: "Let's start 💪", new_cycle: 'New cycle', rm_label: 'Your bench press 1RM, kg',
@@ -107,7 +110,7 @@ en: {
   backup: 'Backup', backup_hint: 'Data is stored only on this phone. Save a copy to move it to another device.',
   save_copy: 'Save a copy', load_copy: 'Load a copy', bad_file: 'Could not read the file',
   language: 'Language', per_side: 'per side:', empty_bar: 'empty bar', plus30: '+30 s', stop: 'Stop',
-  menu: 'Menu', about: 'About the program', howto: 'How to use', close: 'Close', version: 'Bench Force · trial version 0.4',
+  menu: 'Menu', about: 'About the program', howto: 'How to use', close: 'Close', version: 'Bench Force · trial version 0.5',
   about_html: `<p><b>Bench Force</b> is a 10-week bench press strength program that coach Serhii uses with his clients.</p>
 <p><b>2 bench sessions a week.</b> The first is heavy: low reps (3, 2, 1) at 80–93% of 1RM. The second is volume: 5–10 reps at 54–78%.</p>
 <p><b>Tests in weeks 3, 6 and 9.</b> In the first session you work up to a 3RM, 2RM and 1RM. In the second — "weight × max reps": the number of reps shows how much stronger you have become, and the program recalculates the following weeks.</p>
@@ -122,6 +125,7 @@ en: {
 <p><b>Important:</b> data is stored on your phone. Before changing phones, save a backup in "Settings".</p>`
 },
 fr: {
+  theme: 'Thème', th_orange: 'Orange', th_neon: 'Néon', th_steel: 'Acier', th_mint: 'Menthe', th_retro: 'Rétro', th_ocean: 'Océan',
   sub: 'Programme de développé couché', cyc_sub: 'Cycle {n} · 1RM {rm} kg', kg: 'kg', rm: '1RM',
   nav_today: "Aujourd'hui", nav_plan: 'Plan', nav_progress: 'Progrès', nav_settings: 'Réglages',
   start: 'C’est parti 💪', new_cycle: 'Nouveau cycle', rm_label: 'Votre 1RM au développé couché, kg',
@@ -147,7 +151,7 @@ fr: {
   backup: 'Sauvegarde', backup_hint: 'Les données sont stockées uniquement sur ce téléphone. Enregistrez une copie pour les transférer sur un autre appareil.',
   save_copy: 'Enregistrer une copie', load_copy: 'Charger une copie', bad_file: 'Impossible de lire le fichier',
   language: 'Langue', per_side: 'par côté :', empty_bar: 'barre à vide', plus30: '+30 s', stop: 'Stop',
-  menu: 'Menu', about: 'À propos du programme', howto: 'Mode d’emploi', close: 'Fermer', version: 'Bench Force · version d’essai 0.4',
+  menu: 'Menu', about: 'À propos du programme', howto: 'Mode d’emploi', close: 'Fermer', version: 'Bench Force · version d’essai 0.5',
   about_html: `<p><b>Bench Force</b> est un programme de 10 semaines pour développer la force au développé couché, utilisé par le coach Serhii avec ses clients.</p>
 <p><b>2 séances de développé par semaine.</b> La première est lourde : peu de répétitions (3, 2, 1) à 80–93 % du 1RM. La seconde est en volume : 5–10 répétitions à 54–78 %.</p>
 <p><b>Tests aux semaines 3, 6 et 9.</b> Dans la première séance, montée au 3RM, 2RM et 1RM. Dans la seconde, « charge × max de répétitions » : le nombre de répétitions montre vos progrès, et le programme recalcule les semaines suivantes.</p>
@@ -162,6 +166,7 @@ fr: {
 <p><b>Important :</b> les données sont stockées sur le téléphone. Avant de changer de téléphone, faites une sauvegarde dans « Réglages ».</p>`
 },
 de: {
+  theme: 'Design', th_orange: 'Orange', th_neon: 'Neon', th_steel: 'Stahl', th_mint: 'Minze', th_retro: 'Retro', th_ocean: 'Ozean',
   sub: 'Bankdrück-Programm', cyc_sub: 'Zyklus {n} · 1RM {rm} kg', kg: 'kg', rm: '1RM',
   nav_today: 'Heute', nav_plan: 'Plan', nav_progress: 'Fortschritt', nav_settings: 'Einstellungen',
   start: 'Los geht’s 💪', new_cycle: 'Neuer Zyklus', rm_label: 'Dein 1RM im Bankdrücken, kg',
@@ -187,7 +192,7 @@ de: {
   backup: 'Sicherung', backup_hint: 'Die Daten werden nur auf diesem Handy gespeichert. Speichere eine Kopie, um sie auf ein anderes Gerät zu übertragen.',
   save_copy: 'Kopie speichern', load_copy: 'Kopie laden', bad_file: 'Datei konnte nicht gelesen werden',
   language: 'Sprache', per_side: 'pro Seite:', empty_bar: 'leere Stange', plus30: '+30 s', stop: 'Stopp',
-  menu: 'Menü', about: 'Über das Programm', howto: 'Anleitung', close: 'Schließen', version: 'Bench Force · Testversion 0.4',
+  menu: 'Menü', about: 'Über das Programm', howto: 'Anleitung', close: 'Schließen', version: 'Bench Force · Testversion 0.5',
   about_html: `<p><b>Bench Force</b> ist ein 10-wöchiges Programm für mehr Kraft im Bankdrücken, mit dem Coach Serhii seine Kunden trainiert.</p>
 <p><b>2 Bankdrück-Einheiten pro Woche.</b> Die erste ist schwer: wenige Wiederholungen (3, 2, 1) mit 80–93 % des 1RM. Die zweite ist Volumen: 5–10 Wiederholungen mit 54–78 %.</p>
 <p><b>Tests in Woche 3, 6 und 9.</b> In der ersten Einheit steigerst du bis zum 3RM, 2RM und 1RM. In der zweiten — „Gewicht × maximale Wiederholungen“: die Zahl zeigt, wie viel stärker du geworden bist, und das Programm berechnet die folgenden Wochen neu.</p>
@@ -202,6 +207,7 @@ de: {
 <p><b>Wichtig:</b> Die Daten liegen auf dem Handy. Vor einem Handywechsel in den „Einstellungen“ eine Sicherung speichern.</p>`
 },
 es: {
+  theme: 'Tema', th_orange: 'Naranja', th_neon: 'Neón', th_steel: 'Acero', th_mint: 'Menta', th_retro: 'Retro', th_ocean: 'Océano',
   sub: 'Programa de press de banca', cyc_sub: 'Ciclo {n} · 1RM {rm} kg', kg: 'kg', rm: '1RM',
   nav_today: 'Hoy', nav_plan: 'Plan', nav_progress: 'Progreso', nav_settings: 'Ajustes',
   start: 'Empecemos 💪', new_cycle: 'Nuevo ciclo', rm_label: 'Tu 1RM en press de banca, kg',
@@ -227,7 +233,7 @@ es: {
   backup: 'Copia de seguridad', backup_hint: 'Los datos se guardan solo en este teléfono. Guarda una copia para pasarlos a otro dispositivo.',
   save_copy: 'Guardar copia', load_copy: 'Cargar copia', bad_file: 'No se pudo leer el archivo',
   language: 'Idioma', per_side: 'por lado:', empty_bar: 'barra vacía', plus30: '+30 s', stop: 'Parar',
-  menu: 'Menú', about: 'Sobre el programa', howto: 'Cómo usarlo', close: 'Cerrar', version: 'Bench Force · versión de prueba 0.4',
+  menu: 'Menú', about: 'Sobre el programa', howto: 'Cómo usarlo', close: 'Cerrar', version: 'Bench Force · versión de prueba 0.5',
   about_html: `<p><b>Bench Force</b> es un programa de 10 semanas para ganar fuerza en press de banca, con el que el entrenador Serhii trabaja con sus clientes.</p>
 <p><b>2 sesiones de press por semana.</b> La primera es pesada: pocas repeticiones (3, 2, 1) con el 80–93 % del 1RM. La segunda es de volumen: 5–10 repeticiones con el 54–78 %.</p>
 <p><b>Tests en las semanas 3, 6 y 9.</b> En la primera sesión subes al 3RM, 2RM y 1RM. En la segunda, «peso × máximo de repeticiones»: el número muestra cuánto has mejorado y el programa recalcula las semanas siguientes.</p>
@@ -242,6 +248,7 @@ es: {
 <p><b>Importante:</b> los datos se guardan en el teléfono. Antes de cambiar de teléfono, guarda una copia en «Ajustes».</p>`
 },
 pt: {
+  theme: 'Tema', th_orange: 'Laranja', th_neon: 'Neon', th_steel: 'Aço', th_mint: 'Menta', th_retro: 'Retrô', th_ocean: 'Oceano',
   sub: 'Programa de supino', cyc_sub: 'Ciclo {n} · 1RM {rm} kg', kg: 'kg', rm: '1RM',
   nav_today: 'Hoje', nav_plan: 'Plano', nav_progress: 'Progresso', nav_settings: 'Definições',
   start: 'Vamos começar 💪', new_cycle: 'Novo ciclo', rm_label: 'O seu 1RM no supino, kg',
@@ -267,7 +274,7 @@ pt: {
   backup: 'Cópia de segurança', backup_hint: 'Os dados ficam apenas neste telemóvel. Guarde uma cópia para os passar para outro aparelho.',
   save_copy: 'Guardar cópia', load_copy: 'Carregar cópia', bad_file: 'Não foi possível ler o ficheiro',
   language: 'Idioma', per_side: 'por lado:', empty_bar: 'barra vazia', plus30: '+30 s', stop: 'Parar',
-  menu: 'Menu', about: 'Sobre o programa', howto: 'Como usar', close: 'Fechar', version: 'Bench Force · versão de teste 0.4',
+  menu: 'Menu', about: 'Sobre o programa', howto: 'Como usar', close: 'Fechar', version: 'Bench Force · versão de teste 0.5',
   about_html: `<p><b>Bench Force</b> é um programa de 10 semanas para ganhar força no supino, usado pelo treinador Serhii com os seus clientes.</p>
 <p><b>2 treinos de supino por semana.</b> O primeiro é pesado: poucas repetições (3, 2, 1) com 80–93 % do 1RM. O segundo é de volume: 5–10 repetições com 54–78 %.</p>
 <p><b>Testes nas semanas 3, 6 e 9.</b> No primeiro treino sobe até ao 3RM, 2RM e 1RM. No segundo — «carga × máximo de repetições»: o número mostra quanto ficou mais forte e o programa recalcula as semanas seguintes.</p>
@@ -282,6 +289,7 @@ pt: {
 <p><b>Importante:</b> os dados ficam no telemóvel. Antes de mudar de telemóvel, guarde uma cópia nas «Definições».</p>`
 },
 zh: {
+  theme: '主题', th_orange: '橙色', th_neon: '霓虹', th_steel: '钢铁', th_mint: '薄荷', th_retro: '复古', th_ocean: '海洋',
   sub: '卧推训练计划', cyc_sub: '第 {n} 周期 · 1RM {rm} 公斤', kg: '公斤', rm: '1RM',
   nav_today: '今天', nav_plan: '计划', nav_progress: '进度', nav_settings: '设置',
   start: '开始吧 💪', new_cycle: '新周期', rm_label: '你的卧推 1RM（公斤）',
@@ -307,7 +315,7 @@ zh: {
   backup: '备份', backup_hint: '数据只保存在这部手机上。保存一份备份，才能转移到其他设备。',
   save_copy: '保存备份', load_copy: '导入备份', bad_file: '无法读取文件',
   language: '语言', per_side: '每侧：', empty_bar: '空杆', plus30: '+30 秒', stop: '停止',
-  menu: '菜单', about: '关于本计划', howto: '使用说明', close: '关闭', version: 'Bench Force · 试用版 0.4',
+  menu: '菜单', about: '关于本计划', howto: '使用说明', close: '关闭', version: 'Bench Force · 试用版 0.5',
   about_html: `<p><b>Bench Force</b> 是一个为期 10 周的卧推力量计划，教练 Serhii 用它来训练自己的学员。</p>
 <p><b>每周 2 次卧推训练。</b>第一次是大重量：80–93% 1RM 做少量次数（3、2、1）。第二次是容量训练：54–78% 做 5–10 次。</p>
 <p><b>第 3、6、9 周进行测试。</b>第一次训练冲击 3RM、2RM 和 1RM；第二次是“重量 × 最多次数”：次数反映你的进步，程序据此重新计算之后几周的重量。</p>
