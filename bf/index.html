@@ -21,6 +21,27 @@
 :root[data-theme="mint"] header img{filter:hue-rotate(140deg) saturate(.8)}
 :root[data-theme="retro"] header img{filter:hue-rotate(-25deg) brightness(.75) saturate(.9)}
 :root[data-theme="ocean"] header img{filter:hue-rotate(175deg) saturate(1.2)}
+:root[data-theme="cyber"]{--bg:#07000f;--card:#140726;--text:#f5f0ff;--muted:#b49ad6;--line:#3a1a5c;--o:#ff2bd6;--os:#3d0a3a;--ok:#00f0ff;--bad:#ff4d6d;--on:#07000f;--wbg:#3d0a1f;--r:4px;--rs:4px;--ht:uppercase;--shadow:0 0 0 1px #ff2bd6,0 0 18px rgba(255,43,214,.25)}
+:root[data-theme="cyber"] .big{color:#00f0ff;text-shadow:0 0 12px rgba(0,240,255,.5)}
+:root[data-theme="sun"]{--bg:#ffd60a;--card:#fffbe6;--text:#111;--muted:#5c5000;--line:#111;--o:#111;--os:#ffe866;--ok:#111;--bad:#d00000;--on:#ffd60a;--wbg:#ffd0c4;--r:14px;--rs:10px;--shadow:4px 4px 0 #111}
+:root[data-theme="sun"] .card{border:2px solid #111}
+:root[data-theme="volt"]{--bg:#ffffff;--card:#f2f5ff;--text:#000;--muted:#3a3f55;--line:#000;--o:#0038ff;--os:#dce4ff;--ok:#00b341;--bad:#ff1f1f;--on:#fff;--wbg:#ffe0e0;--r:0px;--rs:0px;--ht:uppercase;--shadow:0 0 0 2px #000}
+:root[data-theme="volt"] .big{color:#0038ff}
+:root[data-theme="cyber"] header img{filter:hue-rotate(290deg) saturate(1.6)}
+:root[data-theme="sun"] header img{filter:grayscale(1) brightness(.3)}
+:root[data-theme="volt"] header img{filter:hue-rotate(205deg) saturate(1.6)}
+.ob{display:block}
+@media (min-width:900px){body main{max-width:1080px}header{max-width:1080px;margin:0 auto}.ob{display:grid;grid-template-columns:400px 1fr;gap:16px;align-items:start}.obl{position:sticky;top:70px}}
+.quiz .qg{margin-top:12px}
+.quiz .qq{font-weight:700;font-size:14px;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:2px solid var(--line);background:transparent;color:var(--text);border-radius:999px;padding:7px 11px;font:600 13px/1.1 var(--font);cursor:pointer}
+.seg button.on{background:var(--o);border-color:var(--o);color:var(--on)}
+.qres{margin-top:16px;padding:12px;border-radius:var(--rs);background:var(--os)}
+.tiername{font-size:22px;font-weight:800;font-family:var(--hf)}
+.tierbar{display:flex;gap:4px;margin:8px 0}
+.tierbar i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.tierbar i.on{background:var(--o)}
 .thm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
 .thm button{border:2px solid var(--line);border-radius:var(--rs);padding:8px 6px 7px;cursor:pointer;font:600 13px/1.2 var(--font);text-align:center}
 .thm button.on{border-color:var(--o);box-shadow:0 0 0 2px var(--o)}
@@ -111,14 +132,15 @@ const IDB={db:null,
 let PERSIST=null, IDB_READY=false;
 async function askPersist(){ try{ if(navigator.storage&&navigator.storage.persist){ PERSIST=await navigator.storage.persisted(); if(!PERSIST) PERSIST=await navigator.storage.persist(); } }catch(e){} }
 const THEMES={orange:['Оранжевый','#f6f3ef','#ff6f1e','#1d1b19'],neon:['Неон','#0d1117','#c6f432','#161b22'],steel:['Сталь','#e8e9eb','#d62828','#121212'],
-  mint:['Мята','#ecf6f2','#0f9d82','#12312b'],retro:['Ретро','#f2e8d5','#9b2c2c','#2b1d14'],ocean:['Океан','#0a1c30','#38bdf8','#11304e']};
+  mint:['Мята','#ecf6f2','#0f9d82','#12312b'],retro:['Ретро','#f2e8d5','#9b2c2c','#2b1d14'],ocean:['Океан','#0a1c30','#38bdf8','#11304e'],
+  cyber:['Кибер','#07000f','#ff2bd6','#00f0ff'],sun:['Солнце','#ffd60a','#111111','#ffffff'],volt:['Вольт','#ffffff','#0038ff','#000000']};
 function applyTheme(){ const th=S.settings.theme||'orange'; document.documentElement.setAttribute('data-theme',th);
   const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#ff6f1e'; }
 function themeCard(){
   const c=el('div','card'); c.append(el('div','lbl','🎨 '+t('theme')));
   const g=el('div','thm');
   for(const k in THEMES){ const [name,bg,acc,tx]=THEMES[k]; const b=el('button',(S.settings.theme||'orange')===k?'on':'');
-    b.style.background=bg; b.style.color=tx===('#161b22')||tx==='#11304e'?'#fff':tx; if(k==='neon'||k==='ocean') b.style.color='#eaf0f6';
+    b.style.background=bg; b.style.color=tx===('#161b22')||tx==='#11304e'?'#fff':tx; if(k==='neon'||k==='ocean'||k==='cyber') b.style.color='#eaf0f6'; if(k==='sun'||k==='volt') b.style.color='#000';
     b.innerHTML=`<div class="sw"><i style="background:${acc}"></i><i style="background:${tx}"></i><i style="background:${bg}"></i></div>${t('th_'+k)||name}`;
     b.onclick=()=>{ S.settings.theme=k; save(); applyTheme(); render(); };
     g.append(b); }
@@ -173,19 +195,67 @@ function rms(c){
   const R3= e9>5 ? R2+(e9-5)*0.01*R2 : R2;           // H21
   return {R0,R1,R2,R3, est1:r.f3==null, est2:r.f6==null, est3:r.f9==null};
 }
+// ===== опросник: уровень восстановления → объём 1-й, 5-й и 7-й недель =====
+// подходы в пн 1-й (0,8×3), 5-й (0,9×2), 7-й (0,9×1) недель по уровням; 2,4,6,8 и тесты — без изменений
+const VOL=[[3,3,3],[4,3,4],[6,4,5],[7,5,6]];
+const TIERS=['tier0','tier1','tier2','tier3'];
+const Q=[
+  ['sex',   [['m',2],['f',0]]],
+  ['age',   [['u18',1],['18_30',3],['31_40',2],['41_50',1],['50p',0]]],
+  ['exp',   [['e0',0],['e1',1],['e3',2],['e5',3]]],
+  ['bw',    [['w70',3],['w85',2],['w100',1],['w100p',0]]],
+  ['sleep', [['s9',3],['s7',2],['s6',1],['s5',0]]],
+  ['work',  [['l',2],['m',1],['h',0]]],
+  ['stress',[['lo',2],['mid',1],['hi',0]]],
+];
+function profScore(p){ p=p||{}; let sc=0, n=0; for(const [k,opts] of Q){ const o=opts.find(x=>x[0]===p[k]); if(o){ sc+=o[1]; n++; } }
+  let tier= sc>=15?3 : sc>=11?2 : sc>=7?1 : 0;
+  const capped = p.age==='u18' && tier>2; if(capped) tier=2;   // до 18 — не перегружаем
+  return {sc, n, full:n===Q.length, tier, capped}; }
+const tierOf=c=> (c&&c.tier!=null)? c.tier : (S.profile&&profScore(S.profile).full? profScore(S.profile).tier : 2);
+function quizCard(onch){
+  S.profile=S.profile||{};
+  const c=el('div','card quiz'); c.append(el('div','lbl','🧬 '+t('q_title')));
+  c.append(el('div','muted',t('q_hint')));
+  for(const [k,opts] of Q){
+    const g=el('div','qg'); g.append(el('div','qq',t('q_'+k)));
+    const ch=el('div','seg');
+    for(const [v] of opts){ const b=el('button',S.profile[k]===v?'on':'',t('q_'+k+'_'+v));
+      b.onclick=()=>{ S.profile[k]=v; save(); c.replaceWith(quizCard(onch)); onch&&onch(); }; ch.append(b); }
+    g.append(ch); c.append(g); }
+  const r=profScore(S.profile);
+  const res=el('div','qres');
+  if(r.full){ res.innerHTML=`<div class="lbl">${t('q_result')}</div><div class="tiername">${t(TIERS[r.tier])}</div>
+    <div class="tierbar">${[0,1,2,3].map(i=>`<i class="${i<=r.tier?'on':''}"></i>`).join('')}</div>
+    <div class="muted">${t(TIERS[r.tier]+'_d')}</div>${r.capped?`<div class="muted">${t('q_u18')}</div>`:''}`; }
+  else res.innerHTML=`<div class="muted">${t('q_left',{n:Q.length-r.n})}</div>`;
+  c.append(res); return c;
+}
+function tierSelect(c,onch){
+  const w=el('div'); w.append(el('div','muted',t('tier_cur')));
+  const sel=el('select'); TIERS.forEach((k,i)=>{ const o=el('option','',`${t(k)} — ${VOL[i][0]}×3, ${VOL[i][1]}×2, ${VOL[i][2]}×1`); o.value=i; if(i===tierOf(c)) o.selected=true; sel.append(o); });
+  sel.onchange=()=>{ c.tier=+sel.value; save(); onch&&onch(); }; w.append(sel); return w;
+}
+// после цикла: тесты в верхней половине диапазонов → +1 ступень, ниже минимума → −1
+function adaptTier(c){ const r=c.res||{}, t0=tierOf(c);
+  if(r.f3==null||r.f6==null||r.f9==null) return {tier:t0,d:0};
+  let d=0; if(r.f3>=15&&r.f6>=12&&r.f9>=8) d=1; if(r.f3<10||r.f6<8||r.f9<5) d=-1;
+  let tier=Math.max(0,Math.min(3,t0+d)); if(S.profile&&S.profile.age==='u18'&&tier>2) tier=2;
+  return {tier,d:tier-t0}; }
 function plan(c){
   const {R0,R1,R2,R3}=rms(c);
   const W=(k,R,sets,reps)=>({kind:'work',w:rnd(k*R),sets,reps,k});
   const T=(n)=>({kind:'test',n});
   const M=(k,R,wk)=>({kind:'max',w:rnd(k*R),wk,k,...TESTS[wk]});
+  const V=VOL[tierOf(c)];
   return [
-    [W(.8,R0,6,3), W(.54,R0,5,10)],
+    [W(.8,R0,V[0],3), W(.54,R0,5,10)],
     [W(.85,R0,4,3), W(.6075,R0,3,10)],
     [T(3), M(.675,R0,3)],
     [W(.85,R1,6,2), W(.65,R1,5,8)],
-    [W(.9,R1,4,2), W(.725,R1,3,8)],
+    [W(.9,R1,V[1],2), W(.725,R1,3,8)],
     [T(2), M(.8,R1,6)],
-    [W(.9,R2,5,1), W(.7,R2,6,5)],
+    [W(.9,R2,V[2],1), W(.7,R2,6,5)],
     [W(.925,R2,4,1), W(.775,R2,4,5)],
     [T(1), M(.85,R2,9)],
     [{kind:'rest'}, W(.6,R3,5,5)],
@@ -259,25 +329,30 @@ function about(){
   d.append(el('div','muted',`<br>${t('version')}`));
   return d;
 }
-function onboarding(suggest){
+function onboarding(suggest,nextTier){
   const d=el('div');
   d.append(el('h2','', suggest?t('new_cycle'):t('start')));
+  const grid=el('div','ob'); const left=el('div','obl'), right=el('div','obr'); grid.append(left,right); d.append(grid);
   const cd=el('div','card');
   cd.append(el('div','lbl',t('rm_label')));
   const i=el('input'); i.type='number'; i.inputMode='decimal'; i.value=suggest||100;
   cd.append(i, el('div','muted', '<br>'+t('rm_hint')));
   const b=el('button','btn',t('calc')); b.style.marginTop='14px';
+  const draft={rm:0,res:{},done:{}}; if(nextTier!=null) draft.tier=nextTier;
   b.onclick=()=>{ const v=num(i.value); if(!(v>=20&&v<=400)){ i.focus(); return; }
-    S.cycles.push({rm:v,start:Date.now(),res:{},done:{}}); S.cur=S.cycles.length-1; save(); go('today'); };
-  cd.append(b); d.append(cd);
-  d.append(platesCard(()=>pv()));
-  const prev=el('div','card'); d.append(prev);
-  const pv=()=>{ const v=num(i.value); prev.innerHTML='';
+    S.cycles.push({rm:v,start:Date.now(),res:{},done:{},tier:tierOf(draft)}); S.cur=S.cycles.length-1; save(); go('today'); };
+  cd.append(b); right.append(cd);
+  const tc=el('div','card'); right.append(tc);
+  const prev=el('div','card');
+  const pv=()=>{ const v=num(i.value); prev.innerHTML=''; tc.innerHTML='';
+    tc.append(el('div','lbl','📊 '+t('volume'))); tc.append(tierSelect(draft,pv));
     prev.append(el('div','lbl',t('preview')));
     if(!(v>=20&&v<=400)){ prev.append(el('div','muted',t('preview_bad'))); return; }
-    prev.append(previewTable({rm:v,res:{},done:{}})); };
+    draft.rm=v; prev.append(previewTable(draft)); };
+  left.append(quizCard(()=>{ if(nextTier==null) delete draft.tier; pv(); }));
+  right.append(platesCard(()=>pv()), prev);
   i.oninput=pv; pv();
-  if(!suggest) d.append(langCard());
+  if(!suggest){ left.append(langCard()); left.append(themeCard()); }
   return d;
 }
 function previewTable(c){
@@ -400,7 +475,9 @@ function finished(c){
   const sug=Math.round(r.R3*2)/2;   // следующий цикл — от расчётного 1ПМ 9-й недели (H21)
   const d=el('div'); d.append(el('h2','',t('fin')));
   d.append(el('div','card',`<div class="lbl">${t('summary')}</div><div class="big">${fmt(sug)}<small>${t('next_rm')}</small></div><div class="muted">${t('fin_line',{a:fmt(c.rm),t:t1?t('t1',{v:fmt(t1)}):'',c:r1(r.R3)})}</div>`));
-  d.append(onboarding(sug));
+  const ad=adaptTier(c);
+  if(ad.d) d.append(el('div','card',`<div class="lbl">📊 ${t('volume')}</div><div class="muted">${t(ad.d>0?'adapt_up':'adapt_down',{v:t(TIERS[ad.tier])})}</div>`));
+  d.append(onboarding(sug,ad.tier));
   return d;
 }
 function progress(){
@@ -420,6 +497,8 @@ function progress(){
 function settings(){
   const d=el('div'); d.append(el('h2','',t('settings')));
   d.append(themeCard());
+  d.append(quizCard(()=>{}));
+  if(S.cycles[S.cur]){ const vc=el('div','card'); vc.append(el('div','lbl','📊 '+t('volume'))); vc.append(tierSelect(S.cycles[S.cur],()=>render())); d.append(vc); }
   d.append(langCard());
   d.append(platesCard(()=>{}));
   const c=S.cycles[S.cur];
