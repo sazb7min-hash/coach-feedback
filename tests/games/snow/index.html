@@ -237,6 +237,20 @@ const announced = new Set(); let playersReady = false;
 const fbLog = []; let restProbe = "…", selfTest = "—";
 const seen = {}; let rawN = 0, lastAck = 0, ackErr = "";
 // «живий» гравець — дані від нього змінювалися за останні 8 с (за годинником цього комп’ютера, а не відправника)
+// плавний рух суперників: дані приходять ~8 разів на секунду, а малюємо 60 кадрів —
+// тому прогнозуємо рух за швидкістю й м'яко «підтягуємо» фігурку до цілі
+const SM = {}; window.__SM = SM;
+function smIn(id, p, nowL){ let s = SM[id];
+  if(!s){ SM[id] = {x:p.x, y:p.y, a:p.a || 0, tx:p.x, ty:p.y, vx:0, vy:0, lt:nowL}; return; }
+  const dtA = Math.max(.04, Math.min(.5, (nowL - s.lt) / 1000)), jump = Math.hypot(p.x - s.tx, p.y - s.ty);
+  if(jump > 260 || p.dead){ s.vx = s.vy = 0; if(jump > 260){ s.x = p.x; s.y = p.y; } }
+  else { const nvx = (p.x - s.tx) / dtA, nvy = (p.y - s.ty) / dtA; s.vx = s.vx * .3 + nvx * .7; s.vy = s.vy * .3 + nvy * .7; const v = Math.hypot(s.vx, s.vy); if(v > 600){ s.vx *= 600 / v; s.vy *= 600 / v; } }
+  s.tx = p.x; s.ty = p.y; s.ta = p.a || 0; s.lt = nowL; }
+function smPos(id, p, dt, nowL){ const s = SM[id]; if(!s) return p;
+  const age = Math.min(.22, (nowL - s.lt) / 1000), px = s.tx + s.vx * age, py = s.ty + s.vy * age, k = 1 - Math.exp(-dt * 16);
+  if(Math.hypot(px - s.x, py - s.y) > 260){ s.x = px; s.y = py; } else { s.x += (px - s.x) * k; s.y += (py - s.y) * k; }
+  let da = (s.ta == null ? s.a : s.ta) - s.a; da = Math.atan2(Math.sin(da), Math.cos(da)); s.a += da * k;
+  return Object.assign({}, p, {x:s.x, y:s.y, a:s.a}); }
 const fresh = id => id === myId || performance.now() - (seen[id] || 0) < 8000;
 
 /* ================= ВХІД ================= */
@@ -263,7 +277,7 @@ async function enter(solo){
     const nn = LOCAL ? netLocal(room) : netFirebase(room);
     myId = await nn.init(); net = nn; if(LOCAL) netStatus(SOLO ? "solo" : "local");
     net.onPlayers(p => { const nowL = performance.now();
-      if(playersReady){ for(const id in p){ if(id !== myId && p[id] && !players[id] && !p[id].teacher && !p[id].bot && !announced.has(id)){ announced.add(id); joinMsg(p[id].fn || p[id].n || "Гравець"); } } } else { Object.keys(p).forEach(id => announced.add(id)); playersReady = true; } for(const id in p){ const o = players[id]; if(!o || !p[id] || o.t !== p[id].t || o.x !== p[id].x || o.y !== p[id].y) seen[id] = nowL; } players = p; rawN = Object.keys(p).length; });
+      if(playersReady){ for(const id in p){ if(id !== myId && p[id] && !players[id] && !p[id].teacher && !p[id].bot && !announced.has(id)){ announced.add(id); joinMsg(p[id].fn || p[id].n || "Гравець"); } } } else { Object.keys(p).forEach(id => announced.add(id)); playersReady = true; } for(const id in p){ const o = players[id]; if(!o || !p[id] || o.t !== p[id].t || o.x !== p[id].x || o.y !== p[id].y){ seen[id] = nowL; if(p[id]) smIn(id, p[id], nowL); } } players = p; rawN = Object.keys(p).length; });
     net.onShot((id, sh) => { if(!shots[id] && net.now() - sh.t < 2500) shots[id] = Object.assign({}, sh); });
     net.onMeta(m => onMeta(m));
     if(FAMILY && !SOLO) setupHost();
@@ -455,9 +469,9 @@ function frameBody(now){
     me.shield = Math.max(0, me.shield - dt); cd = Math.max(0, cd - dt);
     const [mx, my] = toWorld(mouse.x, mouse.y); me.a = Math.atan2(my - me.y, mx - me.x);
     if(keys.Space && cd <= 0) throwBall(me.x + Math.cos(me.a) * 100, me.y + Math.sin(me.a) * 100);
-    if(now - lastSend > 110){ lastSend = now; net.setMe({n:myName, fn:fullName, x:Math.round(me.x), y:Math.round(me.y), a:+me.a.toFixed(2), hp:me.hp, dead: me.dead > 0 ? 1 : 0, sh: me.shield > 0 ? 1 : 0, t:net.now()}); }
+    if(now - lastSend > 90){ lastSend = now; net.setMe({n:myName, fn:fullName, x:Math.round(me.x), y:Math.round(me.y), a:+me.a.toFixed(2), hp:me.hp, dead: me.dead > 0 ? 1 : 0, sh: me.shield > 0 ? 1 : 0, t:net.now()}); }
     bots.forEach(b => botTick(b, dt));
-    if(FAMILY && !LOCAL && bots.length && now - lastBotSend > 120){ lastBotSend = now; bots.forEach(b => net.setP(b.id, {n:b.n, fn:b.n, bot:1, x:Math.round(b.x), y:Math.round(b.y), a:+(b.a || 0).toFixed(2), hp:b.hp, dead: b.dead > 0 ? 1 : 0, sh: b.shield > 0 ? 1 : 0, t:net.now()})); }
+    if(FAMILY && !LOCAL && bots.length && now - lastBotSend > 100){ lastBotSend = now; bots.forEach(b => net.setP(b.id, {n:b.n, fn:b.n, bot:1, x:Math.round(b.x), y:Math.round(b.y), a:+(b.a || 0).toFixed(2), hp:b.hp, dead: b.dead > 0 ? 1 : 0, sh: b.shield > 0 ? 1 : 0, t:net.now()})); }
   }
   // сніжки
   if(net){ const nw = net.now();
@@ -473,7 +487,7 @@ function frameBody(now){
   drawWorld(t);
   // гравці
   const list = [];
-  for(const id in players){ const p = players[id]; if(!p || id === myId || p.teacher || bots.some(b => b.id === id)) continue; if(!fresh(id)) continue; nameCache[id] = p.n; list.push(Object.assign({id, shield: p.sh ? 1 : 0}, p)); }
+  for(const id in players){ const p = players[id]; if(!p || id === myId || p.teacher || bots.some(b => b.id === id)) continue; if(!fresh(id)) continue; nameCache[id] = p.n; list.push(Object.assign({id, shield: p.sh ? 1 : 0}, smPos(id, p, dt, now))); }
   bots.forEach(b => { nameCache[b.id] = b.n; list.push({id:b.id, n:b.n, x:b.x, y:b.y, a:b.a, hp:b.hp, dead:b.dead > 0, shield:b.shield}); });
   list.forEach(p => drawPlayer(p, false, t));
   if(net && !TEACHER){ nameCache[myId] = myName; drawPlayer({id:myId, n:myName, x:me.x, y:me.y, a:me.a, hp:me.hp, dead:me.dead > 0, shield:me.shield}, true, t); }
