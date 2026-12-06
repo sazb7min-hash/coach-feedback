@@ -77,6 +77,12 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 <div id="fade"></div>
 <div id="joy"><div id="knob"></div></div>
 <div id="btns"><button id="bGrab">Взяти</button><button id="bJump">Стрибок</button><button id="bPunch">Удар</button></div>
+<div id="topOv" style="display:none;position:fixed;inset:0;z-index:60;background:#0b1220e6;overflow:auto;padding:16px"><div style="max-width:560px;margin:0 auto;background:#fffdf6;color:#1d2433;border-radius:18px;padding:16px">
+  <button class="obtn" id="topX" style="float:right">✕</button><h2 style="margin:4px 0 6px">🏆 Рейтинг готелів</h2>
+  <p style="font-size:14px;margin:0 0 10px;opacity:.8">У кожного свій готель. Хто наробив найбільше збитків? Натисни «👀 У гості» — і подивишся на чужий готель (безкоштовно, нічого не можна ламати).</p>
+  <div id="topTabs" style="display:flex;gap:6px;margin-bottom:8px"><button class="obtn" data-t="cls">Мій клас</button><button class="obtn" data-t="all">Уся школа</button></div>
+  <div id="topList">⏳ Завантажую…</div></div></div>
+<div id="visitBar" style="display:none;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;background:#1d2433;color:#fff;border-radius:14px;padding:8px 12px;font:700 15px sans-serif;box-shadow:0 6px 16px #0007"><span id="visitName"></span> <button class="obtn" id="visitBack" style="margin-left:8px;padding:6px 12px">⬅ Повернутися (B)</button></div>
 <div id="start"><div class="card">
   <div class="st">★★★★★</div>
   <h1>Готель «П'ять зірок»</h1>
@@ -101,6 +107,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
   </div>
   <p style="font-size:14px;margin-top:-6px">Ліфт і сходи — в кінці коридору, а ще одні сходи — в протилежному кінці: так легше втекти від адміністратора. Двері номерів зачинені: їх можна відчинити або вибити. Людей бити не можна: мешканці лише лякаються й тікають, а адміністратора можна тільки заморозити.</p>
   <button id="play" disabled>Заселитися</button><br>
+  <button class="obtn" id="topBtn" style="margin:6px 0">🏆 Рейтинг готелів · 👀 у гості</button><br>
   <button class="obtn g" id="startExit">← Вийти</button>
 </div></div>
 <div id="over"><div class="card">
@@ -565,7 +572,7 @@ function pen(a,ah,b,bh){
 }
 const wake=o=>{o.sl=false;o.rest=0;};
 function impact(o,imp){if(o.dead||o.cd>0||imp<o.thr)return;o.cd=.25;hit(o,imp>20?2:1);}
-function hit(o,d){if(o.dead)return;wake(o);o.hp-=d;o.flash=.15;if(o.drop){o.drop=false;o.st=false;o.thr=4;}if(o.hp<=0)breakObj(o);else sfx('punch');}
+function hit(o,d){if(o.dead||VISIT)return;wake(o);o.hp-=d;o.flash=.15;if(o.drop){o.drop=false;o.st=false;o.thr=4;}if(o.hp<=0)breakObj(o);else sfx('punch');}
 function removeObj(o){o.dead=true;root.remove(o.g);const i=objs.indexOf(o);if(i>=0)objs.splice(i,1);brokenIds.add(o.id);if(held===o){held=null;$('bGrab').textContent='Взяти';}
   for(const q of objs)if(q.sl&&Math.abs(q.p.x-o.p.x)<4&&Math.abs(q.p.z-o.p.z)<4)wake(q);}
 function breakObj(o){
@@ -580,7 +587,7 @@ function breakObj(o){
   while(debris.length>260){const d=debris.shift();root.remove(d.m);}
   addDamage(o,o.p.clone().add(new V(0,o.h.y+.3,0)));sfx(o.glass?'glass':'crash');
 }
-function addDamage(o,pos){damage+=o.val;broken++;lastBreak.p.copy(o.p);lastBreak.t=performance.now();TT.dirty=true;
+function addDamage(o,pos){if(VISIT)return;damage+=o.val;broken++;lastBreak.p.copy(o.p);lastBreak.t=performance.now();TT.dirty=true;
   if(pos)ft('+$'+o.val.toLocaleString('uk-UA'),pos,o.val>=3000?'big':'');
   if(o.val>=3000)msg('Розбито: '+o.n+'! −$'+o.val.toLocaleString('uk-UA'),2);hud();
   if(A.state==='idle'&&damage>=1200){A.state='chase';$('adm').textContent='Адміністратор лютує!';if(A.present)ft('Гей! Що ви робите?!',A.p.clone().add(new V(0,2.4,0)),'say');else{A.arrive=8;msg('Адміністратор уже їде ліфтом!',2.5);}}}
@@ -629,6 +636,7 @@ function nearest(pt,o){return Math.hypot(Math.max(0,Math.abs(pt.x-o.p.x)-o.h.x),
 const RES_PH=['Рятуйте!','Хто ви такий?!','Поліція!','Мій телевізор!','Мамо!','Це мій номер!','Охорона!'];
 function scare(p,r){for(const n of npcs)if(n.p.distanceTo(p)<r&&n.panic<=0){n.panic=6;n.say=0;}}
 function punch(){
+  if(VISIT){msg('У гостях нічого не ламаємо 🙂',1.4);return;}
   if(!running||P.pcd>0||held||switching)return;P.pcd=.32;P.punch=.28;
   const f=fwd(),pt=P.p.clone().addScaledVector(f,.75);let any=false;
   for(const o of objs.slice()){
@@ -646,6 +654,7 @@ function toggleDoor(o){if(o.ot===0){const sg=o.ax==='z'?Math.sign(o.p0.x-P.p.x)|
   else{o.ot=0;}scare(P.p,0);sfx('punch');}
 function grab(){
   if(!running||switching)return;
+  if(VISIT){const d=nearDoor();if(d)toggleDoor(d);return;}
   if(!held){const d=nearDoor();if(d){toggleDoor(d);return;}}
   if(held){const f=fwd();held.v.copy(f).multiplyScalar(16);held.v.y=5;held.spin.set(R(-10,10),R(-10,10),R(-10,10));held.thrown=1.5;held.sl=false;held.p.addScaledVector(f,.5);held=null;$('bGrab').textContent='Взяти';return;}
   let best=null,bd=1.6;const pt=P.p.clone().addScaledVector(fwd(),.4);
@@ -729,6 +738,7 @@ function updatePlayer(dt){
 }
 const ADM_PH=['Негайно припиніть!','Я викликаю охорону!','Це антикваріат!','Ви за все заплатите!','Стійте, хулігане!','Моя люстра!!!'];
 function updateAdmin(dt){
+  if(VISIT){A.present=false;A.g.visible=false;return;}
   A.hsay-=dt;
   if(!A.present){if(A.state==='chase'&&A.arrive>0){A.arrive-=dt;if(A.arrive<=0){A.present=true;A.p.set(-2.2,0,WZ-1.2);A.g.visible=true;A.stun=.5;msg('Адміністратор приїхав ліфтом!',2.5);}}return;}
   // заморожений адміністратор стоїть на місці
@@ -831,7 +841,7 @@ async function call(action,data,keep){const r=await fetch(API,{method:'POST',kee
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const lessonsUrl=()=>'../../index.html'+(SID?'?ls='+encodeURIComponent(SID)+apiQ:(apiQ?'?'+apiQ.slice(1):''));
 function stateOut(){return{damage,broken,caught,stars:5-STARS.filter(v=>damage>=v).length,ids:[...brokenIds]};}
-async function saveNow(keep){if(DEMO||!TT.token||!TT.dirty)return;TT.dirty=false;try{await call('hotel.save',{state:stateOut()},keep);}catch(e){TT.dirty=true;}}
+async function saveNow(keep){if(VISIT||DEMO||!TT.token||!TT.dirty)return;TT.dirty=false;try{await call('hotel.save',{state:stateOut()},keep);}catch(e){TT.dirty=true;}}
 setInterval(()=>{if(running)saveNow();},10000);
 addEventListener('pagehide',()=>saveNow(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow(true);});
@@ -850,7 +860,7 @@ async function buyMinute(){
   catch(e){/* мережа: спробуємо ще раз за секунду */}
   TT.pending=false;tmHud();
 }
-setInterval(()=>{if(!running||DEMO||TT.over)return;TT.left-=1;
+setInterval(()=>{if(!running||DEMO||TT.over||VISIT)return;TT.left-=1;
   if(TT.left<=4&&!TT.noMoney)buyMinute();
   if(TT.left<=0){if(TT.noMoney)timeOver(TT.closed?'closed':'time');else TT.left=0;}
   tmHud();},1000);
@@ -860,7 +870,7 @@ function timeOver(kind){TT.over=true;running=false;unlockMouse();saveNow();$('li
 function leave(){unlockMouse();saveNow(true);setTimeout(()=>{location.href=lessonsUrl();},150);}
 $('reset').addEventListener('click',leave);$('startExit').addEventListener('click',leave);$('overExit').addEventListener('click',leave);$('overLessons').addEventListener('click',leave);
 async function freezeAdmin(){
-  if(!running||switching)return;
+  if(!running||switching||VISIT)return;
   if(!A.present){msg('Адміністратора поруч немає',1.6);return;}
   if(A.frz>0){msg('Адміністратор уже заморожений ❄',1.4);return;}
   if(!DEMO){if(TT.wallet<TT.price){msg('Не вистачає монет — пройди урок 📚',2);return;}
@@ -869,13 +879,38 @@ async function freezeAdmin(){
 }
 $('frz').addEventListener('click',freezeAdmin);
 async function boostMe(){
-  if(!running||switching)return;
+  if(!running||switching||VISIT)return;
   if(P.boost>0){msg('Прискорення вже діє ⚡',1.4);return;}
   if(!DEMO){if(TT.wallet<TT.boostPrice){msg('Не вистачає монет — пройди урок 📚',2);return;}
     try{const r=await call('hotel.boost',{sess:TT.sess,tid:Date.now().toString(36)});TT.wallet=r.wallet.balance;}catch(e){msg(e.message,2.5);return;}}
   P.boost=10;ft('⚡ Прискорення 10 с!',P.p.clone().add(new V(0,2.6,0)),'big');msg(DEMO?'Бігаєш удвічі швидше 10 с':'−'+TT.boostPrice+' 🪙 · бігаєш удвічі швидше 10 с',2);tmHud();
 }
 $('bst').addEventListener('click',boostMe);
+
+/* ============ Рейтинг готелів і гостьові візити ============ */
+let VISIT=null,topData=null,topTab='cls';
+function fmtD(d){return '$'+(+d||0).toLocaleString('uk-UA');}
+function topDraw(){const L=topData?topData[topTab]:null;$('topTabs').querySelectorAll('[data-t]').forEach(b=>b.style.opacity=b.dataset.t===topTab?1:.55);
+  if(!L){$('topList').textContent='⏳ Завантажую…';return;}
+  if(!L.length){$('topList').innerHTML='<p>Поки що ніхто нічого не розбив 🙂</p>';return;}
+  $('topList').innerHTML=L.map(r=>`<div style="display:flex;align-items:center;gap:8px;padding:7px 6px;border-bottom:1px solid #0001;${r.me?'background:#fff3c4;border-radius:8px':''}">
+    <b style="width:26px">${r.r<=3?['🥇','🥈','🥉'][r.r-1]:r.r}</b><span style="flex:1;text-align:left">${esc(r.n)}${topTab==='all'?` <small style="opacity:.6">${esc(r.c)}</small>`:''}${r.me?' <small>(ти)</small>':''}<br><small style="opacity:.7">${'★'.repeat(r.st)}${'☆'.repeat(5-r.st)} · розбито ${r.b}</small></span>
+    <b>${fmtD(r.d)}</b>${r.me?'':`<button class="obtn" data-v="${esc(r.id)}" style="padding:6px 10px">👀 У гості</button>`}</div>`).join('')+
+    `<p style="font-size:13px;opacity:.7">Твоє місце: ${topTab==='cls'?(topData.myCls||'—')+' з '+topData.totalCls:(topData.myAll||'—')+' з '+topData.total}</p>`;}
+async function openTop(){unlockMouse();$('topOv').style.display='block';topData=null;topDraw();
+  if(DEMO&&!SID){$('topList').innerHTML='<p>Рейтинг доступний, коли входиш через TESTER.</p>';return;}
+  try{topData=await call('hotel.top');topDraw();}catch(e){$('topList').innerHTML='<p class="bad">Не вдалося завантажити: '+esc(e.message)+'</p>';}}
+$('topBtn').addEventListener('click',openTop);$('topX').addEventListener('click',()=>$('topOv').style.display='none');
+$('topTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){topTab=b.dataset.t;topDraw();}});
+$('topList').addEventListener('click',async e=>{const b=e.target.closest('[data-v]');if(!b)return;b.disabled=true;b.textContent='⏳';
+  try{const r=await call('hotel.peek',{target:b.dataset.v});startVisit(r);}catch(err){b.textContent='Помилка';}});
+let myState=null;
+function startVisit(r){if(!VISIT)myState=stateOut();VISIT={name:r.name};A.present=false;A.g.visible=false;
+  applyState(r.state||{});$('topOv').style.display='none';$('start').style.display='none';$('visitName').textContent='👀 У гостях: готель «'+r.name+'» ('+r.className+') · збитки '+fmtD(r.state&&r.state.damage)+' · '+'★'.repeat((r.state&&r.state.stars!=null)?r.state.stars:5);$('visitBar').style.display='block';
+  running=true;lockMouse();msg('Ти в гостях: можна ходити й дивитися, але нічого не ламається 🙂',3.5);}
+function endVisit(){if(!VISIT)return;VISIT=null;running=false;unlockMouse();$('visitBar').style.display='none';applyState(myState||{});$('start').style.display='';}
+$('visitBack').addEventListener('click',endVisit);
+addEventListener('keydown',e=>{if(VISIT&&e.code==='KeyB')endVisit();});
 function applyState(st){
   brokenIds.clear();(st.ids||[]).forEach(id=>brokenIds.add(String(id)));
   damage=+st.damage||0;broken=+st.broken||0;caught=+st.caught||0;starsLeft=5-STARS.filter(v=>damage>=v).length;
