@@ -69,6 +69,18 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 .share{background:#eef3fb;border-radius:12px;padding:8px 10px;font:700 13px Nunito;word-break:break-all;margin-top:6px}
 .emo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .emo button{border:0;border-radius:14px;padding:12px;font:800 15px Nunito;background:#eef3fb;cursor:pointer}
+#mapOv{position:fixed;inset:0;z-index:9;background:#1d2433;display:flex;flex-direction:column}
+#mapOv.hide{display:none}
+#mapOv .mtop,#mapOv .mbot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;color:#fff;font:700 15px Nunito,sans-serif}
+#mapOv .mwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 8px;overflow:hidden}
+#mapOv .mtop,#mapOv .mbot{position:relative;z-index:2;flex:none}
+#mapOv canvas{display:block;position:static;inset:auto;border-radius:12px;cursor:crosshair}
+#mapOv .zm{font:900 18px Nunito,sans-serif;border:0;border-radius:10px;width:42px;height:40px;background:#fff;color:#1d2433;cursor:pointer}
+#mapOv .mx{font:900 18px Nunito,sans-serif;border:0;border-radius:14px;padding:12px 18px;background:#ffcf33;color:#1d2433;cursor:pointer;box-shadow:0 4px 0 #b8901a}
+#mapOv .lg{display:inline-flex;align-items:center;gap:5px}#mapOv .lg i{width:12px;height:12px;border-radius:50%;border:2px solid #fff}
+#mapOv #mapGo{font:800 15px Nunito,sans-serif;border:0;border-radius:12px;padding:9px 14px;background:#3fbf6a;color:#fff;cursor:pointer}
+#mapOv select{font:700 14px Nunito,sans-serif;border-radius:10px;padding:8px;margin-left:auto}
+#mapOv .hide{display:none}
 </style></head><body>
 <div id="top" class="hide">
   <div class="pill" id="pOn">👥 1</div>
@@ -1795,22 +1807,47 @@ function callSvc(){const k={police:'police',fire:'fire',doctor:'amb'}[ME.role];i
 $('aSvc').onclick=callSvc;
 $('aUse').onclick=use;$('aDoor').onclick=()=>toggleDoor();$('aCar').onclick=enterCar;$('aChat').onclick=openChat;$('aEmo').onclick=openEmo;$('aHome').onclick=goHome;$('aFurn').onclick=openFurn;
 const PLACES=[['⛲ Площа (Мінімісто)',-40,18],['✈ Аеропорт',0,198],['🏕 Табір у горах',282,22],['🏨 Готель «П’ять зірок»',40,-30]].concat(VPLACES);
-function openMap(){ov(`<button class="x" data-x>✕</button><h2>🗺 Карта</h2><p class="muted">Натисни на карту або на місце в списку — і перенесешся туди.</p><canvas id="mapC" width="900" height="520"></canvas><div class="plc">${PLACES.map((p,i)=>`<button data-p="${i}">${p[0]}</button>`).join('')}</div><button class="big" data-x2 style="margin-top:12px">⬅ Вийти з карти</button>`);$('pan').querySelector('[data-x2]').onclick=closeOv;
-  const cvs=$('mapC'),g=cvs.getContext('2d'),X0=-2640,X1=440,Z0=-1000,Z1=420,W=cvs.width,H=cvs.height,sx=W/(X1-X0),sz=H/(Z1-Z0),S=Math.min(sx,sz),ox=(W-(X1-X0)*S)/2,oz=(H-(Z1-Z0)*S)/2;
-  const T=(x,z)=>[ox+(x-X0)*S,oz+(z-Z0)*S];
-  g.fillStyle='#a7b464';g.fillRect(0,0,W,H);g.fillStyle='#7fcf6a';{const [a,b]=T(-450,-460),[c,d]=T(650,420);g.fillRect(a,b,c-a,d-b);}
-  g.lineCap='round';V.roads.forEach(([t,n,p])=>{g.strokeStyle=t==='T'||t==='M'?'#f0a040':t==='D'?'#9c8463':'#fff';g.lineWidth=t==='M'?4:t==='T'?3:1.5;g.beginPath();for(let i=0;i<p.length;i+=2){const [a,b]=T(p[i],p[i+1]);i?g.lineTo(a,b):g.moveTo(a,b);}g.stroke();});
-  g.strokeStyle='#fff';g.lineWidth=2;ROADX.forEach(x=>{g.beginPath();g.moveTo(...T(x,RZ0));g.lineTo(...T(x,RZ1));g.stroke();});ROADZ.forEach(z=>{g.beginPath();g.moveTo(...T(RX0,z));g.lineTo(...T(RX1,z));g.stroke();});
+// Карта — окремий повноекранний режим: де я, де інші гравці; перенесення — лише за підтвердженням
+let mapOn=false,mapTimer=0,mapSel=null;const mapV={z:1,c:null};
+function mePos(){return P.y<-100&&P.inE?[P.inE.outX,P.inE.outZ]:[P.x,P.z];}
+addEventListener('resize',()=>{if(mapOn)drawMap();});
+function closeMap(){mapOn=false;clearInterval(mapTimer);$('mapOv').classList.add('hide');}
+function openMap(){
+  let el=$('mapOv');if(!el){el=document.createElement('div');el.id='mapOv';document.body.appendChild(el);
+    el.innerHTML=`<div class="mtop"><button class="mx" id="mapX">⬅ Вийти з карти</button><b>🗺 Карта</b><button class="zm" id="mapZi">＋</button><button class="zm" id="mapZo">－</button><button class="zm" id="mapMe" style="width:auto;padding:0 10px">🎯 Де я</button><span class="muted" id="mapInfo"></span></div>
+      <div class="mwrap"><canvas id="mapC" width="1200" height="700"></canvas></div>
+      <div class="mbot"><span class="lg"><i style="background:#ff2a5a"></i>Ти</span><span class="lg"><i style="background:#2a7bff"></i>Інші гравці</span><span class="lg"><i style="background:#1d2433"></i>Місця</span>
+        <button id="mapGo" class="hide">📍 Перенестися сюди</button><select id="mapPl"><option value="">Перенестися до місця…</option>${PLACES.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('')}</select></div>`;
+    $('mapX').onclick=closeMap;$('mapZi').onclick=()=>{mapV.z=Math.min(12,mapV.z*1.6);if(mapV.z>1.01&&!mapV.c)mapV.c=mePos();drawMap();};$('mapZo').onclick=()=>{mapV.z=Math.max(1,mapV.z/1.6);if(mapV.z<=1.01)mapV.c=null;drawMap();};$('mapMe').onclick=()=>{mapV.z=Math.max(mapV.z,4);mapV.c=mePos();drawMap();};
+    $('mapPl').onchange=e=>{const i=e.target.value;if(i==='')return;const p=PLACES[+i];mapTo(p[1],p[2],p[0]);e.target.value='';};
+    $('mapGo').onclick=()=>{if(mapSel)mapTo(mapSel[0],mapSel[1]);};
+    $('mapC').onclick=e=>{const c=$('mapC'),r=c.getBoundingClientRect(),M=mapM();const x=e.clientX-r.left,z=e.clientY-r.top;mapSel=[M.X0+(x-M.ox)/M.S,M.Z0+(z-M.oz)/M.S];$('mapGo').classList.remove('hide');drawMap();};}
+  unlock();mapOn=true;mapSel=null;$('mapGo').classList.add('hide');el.classList.remove('hide');drawMap();clearInterval(mapTimer);mapTimer=setInterval(()=>{if(mapOn)drawMap();},500);}
+function mapM(){const c=$('mapC'),W=c._w||c.width,H=c._h||c.height;let X0=-2640,X1=440,Z0=-1000,Z1=420;const S0=Math.min(W/(X1-X0),H/(Z1-Z0)),S=S0*mapV.z;
+  if(mapV.c){return {X0:mapV.c[0]-W/2/S,Z0:mapV.c[1]-H/2/S,S,ox:0,oz:0,W,H};}return {X0,Z0,S,ox:(W-(X1-X0)*S)/2,oz:(H-(Z1-Z0)*S)/2,W,H};}
+function mapTo(x,z,n){if(P.car){msg('Спершу вийди з авто 🚗');return;}if(P.y<-100&&P.inE)P.inE=null;const [cx,cz]=collide(x,z,0,.5);P.x=cx;P.z=cz;P.y=groundAt(cx,cz,1.4);P.vy=0;closeMap();msg('📍 '+(n||'Перенесено'));}
+function drawMap(){
+  {const c=$('mapC'),w=c.parentNode,d=Math.min(2,devicePixelRatio||1),cw=Math.max(60,w.clientWidth-16),ch=Math.max(60,w.clientHeight-8);if(c._w!==cw||c._h!==ch){c._w=cw;c._h=ch;c.width=cw*d;c.height=ch*d;c.style.width=cw+'px';c.style.height=ch+'px';}c.getContext('2d').setTransform(d,0,0,d,0,0);}
+  const cvs=$('mapC'),g=cvs.getContext('2d'),M=mapM(),T=(x,z)=>[M.ox+(x-M.X0)*M.S,M.oz+(z-M.Z0)*M.S];
+  g.fillStyle='#a7b464';g.fillRect(0,0,M.W,M.H);g.fillStyle='#7fcf6a';{const [a,b]=T(-450,-460),[c,d]=T(650,420);g.fillRect(a,b,c-a,d-b);}
+  g.lineCap='round';V.roads.forEach(([t,n,p])=>{g.strokeStyle=t==='T'||t==='M'?'#f0a040':t==='D'?'#9c8463':'#fff';g.lineWidth=t==='M'?5:t==='T'?3.5:2;g.beginPath();for(let i=0;i<p.length;i+=2){const [a,b]=T(p[i],p[i+1]);i?g.lineTo(a,b):g.moveTo(a,b);}g.stroke();});
+  g.strokeStyle='#fff';g.lineWidth=2.5;ROADX.forEach(x=>{g.beginPath();g.moveTo(...T(x,RZ0));g.lineTo(...T(x,RZ1));g.stroke();});ROADZ.forEach(z=>{g.beginPath();g.moveTo(...T(RX0,z));g.lineTo(...T(RX1,z));g.stroke();});
   g.beginPath();g.moveTo(...T(-302,40));g.lineTo(...T(RX0,40));g.stroke();g.beginPath();g.moveTo(...T(RX1,40));g.lineTo(...T(250,40));g.stroke();
   g.fillStyle='#b9826e';BLD.forEach(b=>{const [a,c]=T(b.x0,b.z0),[e,f]=T(b.x1,b.z1);g.fillRect(a,c,Math.max(1.5,e-a),Math.max(1.5,f-c));});
-  g.font='700 13px Nunito,sans-serif';g.fillStyle='#1d2433';g.fillText('МІНІМІСТО',...T(-120,-150));g.fillText('ХЛІБОДАРСЬКЕ',...T(-1600,-300));
-  PLACES.forEach(p=>{const [a,b]=T(p[1],p[2]);g.beginPath();g.arc(a,b,3,0,7);g.fill();});
-  const [px,pz]=T(P.x,P.z);g.fillStyle='#ff2a5a';g.beginPath();g.arc(px,pz,6,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
-  const go=(x,z,n)=>{if(P.car){msg('Спершу вийди з авто 🚗');return;}const [cx,cz]=collide(x,z,0,.5);P.x=cx;P.z=cz;P.y=0;P.vy=0;closeOv();msg('📍 '+(n||'Перенесено'));};
-  cvs.onclick=e=>{const r=cvs.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,z=(e.clientY-r.top)*H/r.height;go(X0+(x-ox)/S,Z0+(z-oz)/S);};
-  $('pan').querySelector('[data-x]').onclick=closeOv;$('pan').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=PLACES[+b.dataset.p];go(p[1],p[2],p[0]);});}
+  g.font='800 16px Nunito,sans-serif';g.fillStyle='#1d2433';g.fillText('МІНІМІСТО',...T(-120,-150));g.fillText('ХЛІБОДАРСЬКЕ',...T(-1600,-300));
+  g.font='700 11px Nunito,sans-serif';PLACES.forEach(p=>{const [a,b]=T(p[1],p[2]);g.fillStyle='#1d2433';g.beginPath();g.arc(a,b,3,0,7);g.fill();});
+  const dot=(x,z,col,name,r)=>{const [a,b]=T(x,z);g.fillStyle=col;g.beginPath();g.arc(a,b,r,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke();if(name){g.font='800 13px Nunito,sans-serif';g.lineWidth=4;g.strokeStyle='#fff';g.strokeText(name,a+r+3,b+4);g.fillStyle='#1d2433';g.fillText(name,a+r+3,b+4);}};
+  let n=0,inside=0;
+  for(const id in players){if(id===myId)continue;const p=players[id];if(!p||!fresh(id))continue;n++;if(p.y<-100){inside++;continue;}dot(p.x,p.z,'#2a7bff',p.n||'Гравець',6);}
+  let mx=P.x,mz=P.z;if(P.y<-100&&P.inE){mx=P.inE.outX;mz=P.inE.outZ;}
+  const t=performance.now()/1000,[pa,pb]=T(mx,mz);g.strokeStyle='#ff2a5a';g.lineWidth=2;g.beginPath();g.arc(pa,pb,9+6*((t*1.5)%1),0,7);g.stroke();
+  dot(mx,mz,'#ff2a5a',(ME&&ME.n||'Я')+' (ти)',8);
+  if(!(P.y<-100)){g.strokeStyle='#ff2a5a';g.lineWidth=3;g.beginPath();g.moveTo(pa,pb);g.lineTo(pa-Math.sin(P.ry||0)*18,pb-Math.cos(P.ry||0)*18);g.stroke();}
+  if(mapSel){const [a,b]=T(mapSel[0],mapSel[1]);g.strokeStyle='#ffcf33';g.lineWidth=3;g.beginPath();g.arc(a,b,8,0,7);g.moveTo(a-12,b);g.lineTo(a+12,b);g.moveTo(a,b-12);g.lineTo(a,b+12);g.stroke();}
+  $('mapInfo').textContent=' · гравців поруч: '+n+(inside?' (у будівлях: '+inside+')':'')+(P.y<-100?' · ти в будівлі':'');}
 $('bMap').onclick=openMap;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').classList.contains('hide')){closeOv();}});
+document.addEventListener('keydown',e=>{if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(mapOn&&(e.key==='Escape'||e.code==='KeyM')){closeMap();e.stopPropagation();return;}if(!mapOn&&e.code==='KeyM'&&$('ov').classList.contains('hide')&&!$('intro').classList.contains('hide')===false)openMap();},true);
 $('bInv').onclick=()=>{ov(`<button class="x" data-x>✕</button><h2>🔗 Запросити</h2><p>Надішли це посилання родині чи друзям — вони потраплять у твоє місто:</p><div class="share" style="font-size:15px">${esc(link)}</div><button class="big" data-c>📋 Скопіювати</button>`);
   $('pan').querySelector('[data-x]').onclick=closeOv;$('pan').querySelector('[data-c]').onclick=()=>{try{navigator.clipboard.writeText(link);msg('Скопійовано ✓');}catch(e){}};};
 $('bExit').onclick=()=>{try{if(P.car)exitCar();net&&net.leave();}catch(e){}location.href=QP.get('back')||'../index.html';};
