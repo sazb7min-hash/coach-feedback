@@ -104,6 +104,8 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 .rep{font-size:14px;line-height:1.5}
 .rep .rv{animation:none;margin-bottom:6px}
 #ldr{position:fixed;inset:0;display:grid;place-items:center;color:var(--chalk);z-index:9;background:#1f2326;font:800 18px Manrope}
+#hint{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;max-width:min(560px,92vw);background:#ffd23f;color:#1f2326;border-radius:14px;padding:10px 14px;font:700 15px Manrope,sans-serif;box-shadow:0 8px 20px #0006;display:none;line-height:1.35}
+#hint.on{display:block}#hint b{font-weight:900}#hint small{display:block;font-size:12px;opacity:.75;margin-top:3px}
 </style></head><body>
 <div id="ldr">⏳ Розігріваю плиту…</div>
 <div id="cross"></div>
@@ -117,7 +119,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 <div id="msg"></div>
 <div id="feed"></div>
 <div id="sbar"></div><div id="joy"><div id="knob"></div></div>
-<div id="btnsT" class="hide"><button id="bBook">📖 Рецепти <small>(R)</small></button><button id="bPause">⏸ Меню</button></div>
+<div id="btnsT" class="hide"><button id="bBook">📖 Рецепти <small>(R)</small></button><button id="bHint">💡 Підказки</button><button id="bPause">⏸ Меню</button></div>
 
 <div class="ov" id="menu"><div class="menu">
   <p class="title">Кухар</p>
@@ -462,6 +464,69 @@ function handsText(){
   return 'В руках: <b>'+hands.items.map(iname).map(esc).join(', ')+'</b>';}
 function setHands(h){hands=h;$('hands').innerHTML=handsText();}
 
+
+/* ============================ ПІДКАЗКИ-НАВЧАННЯ ============================
+   Для перших страв: стрілка над потрібною станцією + текст «що зробити зараз». Вмикається/вимикається кнопкою 💡 або клавішею H. */
+const hintsOn=()=>S.hints!=null?S.hints:(S.served||0)<2;
+function toggleHints(){S.hints=!hintsOn();save();updHintBtn();msg(hintsOn()?'💡 Підказки увімкнено':'Підказки вимкнено',1.8);}
+function updHintBtn(){const b=$('bHint');if(b)b.innerHTML=(hintsOn()?'💡 Підказки: увімк.':'💡 Підказки: вимк.')+' <small>(H)</small>';}
+const ARROW=(()=>{const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:0xffd23f});const c=new THREE.Mesh(new THREE.ConeGeometry(.17,.38,16),m);c.rotation.x=Math.PI;const sh=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.25,10),m);sh.position.y=.27;g.add(c,sh);g.visible=false;scene.add(g);return g;})();
+const plateNow=()=>{if(hands&&hands.cont&&hands.cont.kind==='plate')return {c:hands.cont,inH:1};for(const id of ['spotA','spotB']){const c=ST[id].cont;if(c&&c.kind==='plate')return {c,st:id};}return null;};
+const cnt=(arr,k,f)=>arr.filter(i=>i.k===k&&(!f||f(i))).length;
+const hasH=(k,f)=>hands&&hands.items&&hands.items.some(i=>i.k===k&&(!f||f(i)));
+const SRC=k=>ING[k].src==='f'?['fridge','Холодильник']:['pantry','Комору'];
+// крок «додай інгредієнт k на тарілку» (з нарізанням, якщо треба)
+function addStep(pl,k,cut){const nm=ING[k].n.toLowerCase();
+  if(cut){const B=ST.board;
+    if(hasH(k,i=>i.cut===cut))return {st:pl.st,t:`Поклади на тарілку («${ST[pl.st].name}»): ${ING[k].n}, нарізано`};
+    if(B.items.length&&B.items[0].k===k){if(B.items[0].cut===cut)return {st:'board',t:`Візьми з дошки нарізане: ${ING[k].n}`};return {st:'board',t:`Наріж на дошці: дія «${cut[0].toUpperCase()+cut.slice(1)}» — клавіша 1 (або кнопка внизу)`};}
+    if(hasH(k))return {st:'board',t:`Поклади на обробну дошку: ${ING[k].n}`};
+    return {st:SRC(k)[0],t:`Відкрий ${SRC(k)[1]} і візьми: ${ING[k].n}`};}
+  if(hasH(k))return {st:pl.st,t:`Поклади на тарілку («${ST[pl.st].name}»): ${ING[k].n}`};
+  return {st:SRC(k)[0],t:`Відкрий ${SRC(k)[1]} і візьми: ${ING[k].n}`};}
+function plateStep(pl){if(pl&&pl.inH)return {st:'spotA',t:'Постав тарілку на «Подача 1»'};return {st:'stPlate',t:'Візьми тарілку зі стосу (праворуч)'};}
+const GUIDE={
+ sand(o){let pl=plateNow();
+   if(!pl||pl.inH){if(pl&&pl.c.items.length>=5)return null;return plateStep(pl);}
+   const it=pl.c.items,nb=cnt(it,'bread');
+   if(nb<1)return addStep(pl,'bread');
+   if(!cnt(it,'butter'))return addStep(pl,'butter');
+   if(!cnt(it,'ham'))return addStep(pl,'ham');
+   if(!cnt(it,'cheese',i=>i.cut==='скибки'))return addStep(pl,'cheese','скибки');
+   if(!cnt(it,'tomato',i=>i.cut==='скибки'))return addStep(pl,'tomato','скибки');
+   if(nb<2)return Object.assign(addStep(pl,'bread'),{n:'Накрий другою скибкою хліба: '});
+   return null;},
+ eggs(o){const pan=ST.pan1,pe=pan.items.filter(i=>i.k==='egg'),pl=plateNow(),onPl=pl?cnt(pl.c.items,'egg'):0;
+   if(onPl<2){
+     const fried=pe.length&&Math.min(...pe.map(i=>i.cook.fry||0));
+     const raw=i=>!(i.cook.fry>0);if(hasH('egg',i=>!raw(i)))return pl&&!pl.inH?{st:pl.st,t:'Переклади яйця на тарілку'}:{st:'pan1',t:'Спершу постав тарілку: поклади яйця назад на сковорідку, візьми тарілку зі стосу'};
+     if(pe.length<2&&!hasH('egg'))return {st:'fridge',t:`Відкрий Холодильник і візьми яйце (${pe.length+1} з 2)`};
+     if(hasH('egg',raw))return {st:'pan1',t:'Розбий яйце на сковорідку'};
+     if(fried<25){const al=(!pl||pl.inH)?plateStep(pl):null;return al?{st:al.st,t:`Яйця смажаться (ще ${Math.ceil(25-fried)} с). А поки: ${al.t}`}:{st:'pan1',t:`Смажимо… ще ${Math.ceil(25-fried)} с (не довше 45 с!)`};}
+     if(!pl||pl.inH)return Object.assign(plateStep(pl),{t:plateStep(pl).t+' — швидше, яйця готові!'});
+     return {st:'pan1',t:'Яйця готові! Клацни по сковорідці, щоб узяти їх (порожніми руками)',hot:1};}
+   if(hasH('egg'))return {st:pl.st,t:'Переклади яйця на тарілку'};
+   if(!cnt(pl.c.items,'salt'))return addStep(pl,'salt');
+   return null;}};
+function serveStep(o){if(hands&&hands.cont&&hands.cont.items.length)return {o,t:`Подай страву: клацни на клієнта (${o.who}) або на його тікет угорі`};
+  const pl=plateNow();return {st:pl&&pl.st||'spotA',t:'Страва готова! Візьми тарілку в руки'};}
+let hintEl=null,hintKey='';
+function hintTick(dt){
+  if(!hintEl){hintEl=document.createElement('div');hintEl.id='hint';document.body.appendChild(hintEl);}
+  let h=null,o=null;
+  if(G0.on&&hintsOn()){o=G0.orders.find(x=>x.state==='wait'&&GUIDE[x.r.id])||G0.orders.find(x=>x.state==='wait')||G0.orders.find(x=>x.state==='walk');
+    if(o){if(o.state==='walk')h={o,t:`До стійки йде клієнт. Він замовить: ${o.r.e} ${o.r.n}`};
+      else if(GUIDE[o.r.id]){h=GUIDE[o.r.id](o);if(!h)h=serveStep(o);}
+      else h={t:`${o.r.e} ${o.r.n}: ${o.r.steps.join(' → ')}`,book:1};}}
+  if(h&&(h.st==='fridge'||h.st==='pantry'||h.st==='stPlate')&&hands)h={st:'trash',t:hands.cont?'У руках посуд — спершу постав його на «Подача 1» або «Подача 2»':'Руки зайняті тим, що зараз не потрібно. Поверни продукт у холодильник/комору або викинь у сміття',n:''};
+  if(h&&h.st==='trash'&&hands&&hands.cont)h.st='spotA';
+  if(!h){ARROW.visible=false;hintEl.classList.remove('on');return;}
+  const tgt=h.o?h.o.g.position.clone().add(new THREE.Vector3(0,2.25,0)):h.st&&ST[h.st]?ST[h.st].pos.clone().add(new THREE.Vector3(0,h.st==='fridge'||h.st==='pantry'?1.25:.55,0)):null;
+  ARROW.visible=!!tgt;if(tgt){ARROW.position.copy(tgt);ARROW.position.y+=Math.abs(Math.sin(performance.now()/260))*.12;ARROW.rotation.y+=dt*2;}
+  const nm=h.st&&ST[h.st]?ST[h.st].name:h.o?'клієнт':'';const k=(h.n||'')+h.t+nm;
+  if(k!==hintKey){hintKey=k;hintEl.innerHTML=`<b>💡 Підказка</b> ${esc((h.n||'')+h.t)}${nm&&!h.book?`<small>Жовта стрілка показує: <b>${esc(nm)}</b></small>`:''}<small>Вимкнути підказки — кнопка «💡» або клавіша H</small>`;}
+  hintEl.classList.add('on');}
+
 /* ============================ ГРА: СТАН ЗМІНИ ============================ */
 let G0={on:false,mode:'',lvl:1,t:0,end:360,orders:[],spawnT:3,earn:0,spent:0,log:[],train:null};
 let msgT=0;function msg(t,s){$('msg').textContent=t;$('msg').classList.add('on');msgT=s||2.2;}
@@ -705,6 +770,7 @@ function unlock(){try{if(locked())document.exitPointerLock();}catch(e){}}
 let target=null,tapTarget=null;
 addEventListener('keydown',e=>{keys[e.code]=true;if(!G0.on)return;
   if(/^Digit[1-4]$/.test(e.code)){const s=curStation(),a=actions(s)[+e.code.slice(5)-1];if(a){a.f();}}
+  if(e.code==='KeyH')toggleHints();
   if(e.code==='KeyR'){if($('ovPanel').classList.contains('hide'))openBook();else closeOv();}
   if(e.code==='KeyE'){const s=curStation(),a=actions(s)[0];if(a)a.f();}});
 addEventListener('keyup',e=>{keys[e.code]=false;});
@@ -743,7 +809,7 @@ function nearestOnScreen(cx,cy){let best=null,bd=70;Object.values(ST).forEach(s=
  const end=e=>{if(e.pointerId!==jid)return;jid=null;JX=JY=0;knob.style.transform='';};joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);}
 let JX=0,JY=0;
 $('tip').addEventListener('click',e=>{if(e.target.closest('[data-p]')){const s=curStation();if(s){primary(s);tipKey='';}return;}const b=e.target.closest('[data-a]');if(!b)return;const s=curStation(),a=actions(s)[+b.dataset.a];if(a)a.f();});
-$('bBook').onclick=()=>openBook();$('bPause').onclick=()=>endShift(true);
+$('bBook').onclick=()=>openBook();$('bHint').onclick=toggleHints;updHintBtn();$('bPause').onclick=()=>endShift(true);
 
 /* ============================ ПІДКАЗКА ============================ */
 function primLabel(s){if(!usable(s))return '';const h=hands;
@@ -782,7 +848,7 @@ function drawTip(){
 const clock=new THREE.Clock();let tipT=0,railT=0;
 function update(dt){
   if(!G0.on)return;
-  G0.t+=dt;if(ST.board.chop)chopTick(ST.board,dt);
+  G0.t+=dt;if(ST.board.chop)chopTick(ST.board,dt);hintTick(dt);
   // рух
   let fx=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),sx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
   if(isTouch){fx+=JY;sx+=JX;}
@@ -810,7 +876,8 @@ function update(dt){
     G0.spawnT-=dt;
     if(G0.t<G0.end&&G0.spawnT<=0&&G0.orders.filter(o=>o.state!=='leave').length<3){
       const pool=R.filter(r=>r.lvl<=G0.lvl&&recOK(r));const w=pool.map(r=>r.lvl===G0.lvl?3:1);let x=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(x>w[i]){x-=w[i];i++;}
-      newOrder(pool[i].id);G0.spawnT=rnd(22,40)+G0.lvl*6;}
+      if(hintsOn()&&(G0.gd||0)<2&&(S.served||0)<2+(G0.gd||0)&&G0.lvl===1){const rid=['sand','eggs'][G0.gd||0];G0.gd=(G0.gd||0)+1;newOrder(rid);G0.spawnT=90;}
+      else {newOrder(pool[i].id);G0.spawnT=rnd(22,40)+G0.lvl*6;}}
     const left=Math.max(0,G0.end-G0.t);$('cTime').innerHTML=(left>0?'⏱ '+Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0'):'⏱ останні клієнти')+'<small>зміна · рівень '+G0.lvl+'</small>';
     if(G0.t>=G0.end&&!G0.orders.length)endShift();}
   railT-=dt;if(railT<=0){railT=.5;drawRail();}
@@ -837,7 +904,7 @@ function resetKitchen(){Object.values(ST).forEach(s=>{s.items=[];s.cont=null;s.d
 function begin(mode){$('sbar').classList.add('on');$('joy').classList.add('on');tapTarget=null;drawSbar();$('menu').classList.add('hide');$('top').classList.remove('hide');$('hands').classList.remove('hide');$('btnsT').classList.remove('hide');
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();}catch(e){}
   G0.on=true;G0.mode=mode;G0.t=0;G0.log=[];G0.earn=0;G0.spent=0;resetKitchen();updTop();lock();P.x=0;P.z=.4;P.yaw=0;P.pitch=-.3;}
-function startShift(){G0.lvl=selLv;G0.end=QP.has('short')?40:360;G0.spawnT=2;G0.train=null;begin('shift');msg('Зміна почалася! Перший клієнт уже йде 🔔',3);}
+function startShift(){G0.gd=0;G0.lvl=selLv;G0.end=QP.has('short')?40:360;G0.spawnT=2;G0.train=null;begin('shift');msg('Зміна почалася! Перший клієнт уже йде 🔔',3);}
 function startTrain(rid){G0.train=rid;G0.lvl=RID[rid].lvl;begin('train');$('cTime').innerHTML='🧪 '+esc(RID[rid].n)+'<small>тренування без грошей і таймера</small>';newOrder(rid,true);msg('Тренування: дегустатор чекає «'+RID[rid].n+'». R — рецепт',3);}
 function endShift(pause){
   if(G0.mode==='shift'&&!pause){S.shifts++;if(G0.log.length&&G0.log.every(x=>x.s>=3))ach('noburn');save();}
