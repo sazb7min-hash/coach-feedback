@@ -137,7 +137,10 @@ h2{font-size:22px;margin:6px 0 12px;font-family:var(--hf);text-transform:var(--h
 .dayb b{display:block;font-size:19px;font-family:var(--hf);text-transform:var(--ht)}
 .dayb.next{border-color:var(--o)}
 .dayb .tag{margin-left:auto;font-size:12px;font-weight:800;color:var(--o);text-transform:uppercase}
-.ex h3{margin:0 0 4px;font-size:17px;font-family:var(--hf)}
+.ex h3{margin:0 0 4px;font-size:17px;font-family:var(--hf);flex:1}
+.exh{display:flex;align-items:flex-start;gap:10px}
+.swap{flex:none;border:2px solid var(--o);background:var(--os);color:var(--o);border-radius:var(--rs);width:44px;height:38px;font:800 20px/1 var(--font);cursor:pointer}
+.swap:active{transform:scale(.94)}
 .ex .rm{font-size:13px;color:var(--muted)}
 .zseg{display:flex;gap:6px;margin:10px 0 6px}
 .zseg button{flex:1;border:2px solid var(--line);background:transparent;color:var(--text);border-radius:var(--rs);padding:8px 4px;font:700 13px/1.15 var(--font);cursor:pointer}
@@ -193,15 +196,15 @@ const ICONS={
 const DAYS=[{id:'pull',name:'Тяга',ic:'🧗',d:'спина, задняя дельта, бицепс'},{id:'push',name:'Толчок',ic:'💪',d:'грудь, плечи, трицепс'},{id:'legs',name:'Ноги',ic:'🦵',d:'квадрицепсы, бицепс бедра, ягодицы, икры'}];
 // step — шаг округления (кг); z — доступные зоны; n — число рабочих подходов на каждый вес; free — без 1ПМ
 const EX=[
- {id:'p1',day:'pull',name:'Подтягивания / вертикальная тяга, широким хватом',step:5,z:'gyr',n:3},
- {id:'p2',day:'pull',name:'Горизонтальная тяга узким хватом / тяга одной рукой',step:5,z:'gyr',n:3},
+ {id:'p1',day:'pull',name:'Вертикальная тяга широким хватом',step:5,z:'gyr',n:3,alt:[{id:'p1b',name:'Подтягивания широким хватом',step:5,bw:true}]},
+ {id:'p2',day:'pull',name:'Горизонтальная тяга узким хватом',step:5,z:'gyr',n:3,alt:[{id:'p2b',name:'Тяга гантели одной рукой',step:2}]},
  {id:'p3',day:'pull',name:'Горизонтальная тяга широким хватом',step:5,z:'gyr',n:3},
  {id:'p4',day:'pull',name:'Пуловер',step:5,z:'gyr',n:3},
  {id:'p5',day:'pull',name:'Задняя дельта',free:4},
  {id:'p6',day:'pull',name:'Бицепс на наклонной скамье с гантелями',step:2,z:'yr',n:3},
  {id:'p7',day:'pull',name:'Бицепс в скотте',step:5,z:'yr',n:3},
  {id:'p8',day:'pull',name:'Молотки',step:2,z:'yr',n:3},
- {id:'s1',day:'push',name:'Жим гантелей на наклонной скамье',step:2,z:'yr',n:3},
+ {id:'s1',day:'push',name:'Жим гантелей на наклонной скамье',step:2,z:'yr',n:3,alt:[{id:'s1b',name:'Жим штанги на наклонной скамье',step:5},{id:'s1c',name:'Жим на наклонной скамье в Смите',step:5}]},
  {id:'s2',day:'push',name:'Бабочка',step:5,z:'yr',n:3},
  {id:'s3',day:'push',name:'Жим гантелей сидя',step:2,z:'yr',n:3},
  {id:'s4',day:'push',name:'Махи в стороны',free:4},
@@ -211,16 +214,23 @@ const EX=[
  {id:'l1',day:'legs',name:'Приседания со штангой',step:5,z:'gyr',n:5},
  {id:'l2',day:'legs',name:'Мёртвая тяга',step:5,z:'gyr',n:5},
  {id:'l3',day:'legs',name:'Разгибание голени сидя',step:5,z:'gyr',n:5},
- {id:'l4',day:'legs',name:'Сгибание голени лёжа / сидя',step:5,z:'gyr',n:5},
- {id:'l5',day:'legs',name:'Ягодичный мостик / болгарские выпады',step:5,z:'gyr',n:3},
+ {id:'l4',day:'legs',name:'Сгибание голени лёжа',step:5,z:'gyr',n:5,alt:[{id:'l4b',name:'Сгибание голени сидя',step:5}]},
+ {id:'l5',day:'legs',name:'Ягодичный мостик',step:5,z:'gyr',n:3,alt:[{id:'l5b',name:'Болгарские выпады',step:2}]},
  {id:'l6',day:'legs',name:'Подъём на носки стоя',step:5,z:'gyr',n:3},
  {id:'l7',day:'legs',name:'Подъём на носки сидя',step:5,z:'gyr',n:3},
 ];
-const exById=id=>EX.find(e=>e.id===id);
+// варианты: главное упражнение + альтернативы (кнопка ⇄). У каждого варианта свой 1ПМ, зоны и подходы как у главного
+for(const e of EX){ e.v=[{id:e.id,name:e.name,step:e.step,bw:e.bw}].concat(e.alt||[]); e.v.forEach(v=>{ v.slot=e; v.z=e.z; v.n=e.n; v.day=e.day; v.free=e.free; }); }
+const VAR=EX.flatMap(e=>e.v);
+const exById=id=>VAR.find(e=>e.id===id);
+const varOf=(e,ent)=>{ const id=(ent&&ent.vid)||(S.settings.choice&&S.settings.choice[e.id])||e.id; return e.v.find(v=>v.id===id)||e.v[0]; };
 const stepOf=e=>(S.settings.steps&&S.settings.steps[e.id])||e.step;
 const rnd=(v,st)=>Math.round(v/st)*st;                       // как ROUND(x/шаг)*шаг в Excel
 const epley=(w,r)=>Math.round((0.033*r+1)*w*10)/10;          // 1ПМ = (0,033 × повторы + 1) × вес
-const zw=(e,zone,i,rm)=>{ rm=rm??curRM(e.id); return rm? rnd(ZONES[zone].pct[i]*rm, stepOf(e)) : null; };
+const zw=(e,zone,i,rm)=>{ rm=rm??curRM(e.id); if(!rm) return null; const t=ZONES[zone].pct[i]*rm;
+  if(e.bw&&S.settings.bw>0) return S.settings.bw+rnd(t-S.settings.bw,2.5); return rnd(t, stepOf(e)); };
+const bwNote=(e,w)=>{ if(!e.bw) return ''; const b=S.settings.bw; if(!(b>0)) return 'вес тела + отягощение';
+  const x=Math.round((w-b)*10)/10; return x>0? `доп. вес +${fmt(x)} кг` : x<0? `помощь ${fmt(-x)} кг (резина / гравитрон)` : 'без веса'; };
 const fmt=v=>v==null?'—':(Math.round(v*10)/10).toString().replace('.',',');
 
 // ======================= ХРАНЕНИЕ (как в Bench Force) =======================
@@ -268,7 +278,7 @@ function cycDay(c){ return Math.floor((Date.now()-c.start)/DAYMS)+1; }
 function nextDay(c){ const s=(c.sessions||[]).filter(x=>x.done); if(!s.length) return 'pull';
   const last=s[s.length-1].day; return DAYS[(DAYS.findIndex(d=>d.id===last)+1)%3].id; }
 function lastEntry(exId,beforeSess){ for(let j=S.cycles.length-1;j>=0;j--){ const ss=S.cycles[j].sessions||[];
-    for(let k=ss.length-1;k>=0;k--){ const s=ss[k]; if(s===beforeSess) continue; const e=s.ex&&s.ex[exId]; if(e&&(e.cells||[]).some(v=>v!=null&&v!=='')) return {e,s,cycle:j}; } } return null; }
+    for(let k=ss.length-1;k>=0;k--){ const s=ss[k]; if(s===beforeSess) continue; const v=exById(exId), slot=v?v.slot.id:exId, e=s.ex&&s.ex[slot]; if(e&&((e.vid||slot)===exId)&&(e.cells||[]).some(v=>v!=null&&v!=='')) return {e,s,cycle:j}; } } return null; }
 function newCycle(rm){ S.cycles.push({start:Date.now(),rm:{...rm},sessions:[],test:{}}); S.cur=S.cycles.length-1; save(); }
 
 // ======================= ЭКРАНЫ =======================
@@ -292,7 +302,7 @@ function start(){
    <div class="muted" style="color:var(--text)">1. Впиши 1ПМ у каждого упражнения — рабочие веса по зонам посчитаются и округлятся сами.<br>
    2. Весь месяц тренируйся по кругу: <b>Тяга → Толчок → Ноги</b>, удобно через день (пн / ср / пт).<br>
    3. В конце месяца — контрольный заход с весом жёлтой зоны на максимум, и приложение посчитает новый 1ПМ.</div>`));
-  d.append(calcCard());
+  d.append(calcCard()); d.append(bwCard());
   d.append(rmEditor(S.draftRM||(S.draftRM={})));
   const b=el('button','btn','Начать месяц');
   b.onclick=()=>{ const rm=S.draftRM||{}; if(!Object.keys(rm).length){ toast('Впиши 1ПМ хотя бы для одного упражнения'); return; }
@@ -309,16 +319,20 @@ function calcCard(onApply){
   const up=()=>{ const a=parseFloat(w.value.replace(',','.')), b=parseInt(n.value); out.innerHTML= a>0&&b>0? `${fmt(epley(a,b))}<small>кг — твой 1ПМ</small>` : '—'; };
   w.oninput=n.oninput=up; return c;
 }
+function bwCard(){ const c=el('div','card'); c.append(el('div','lbl','⚖️ Собственный вес'));
+  c.append(el('div','muted','Нужен для подтягиваний: их 1ПМ = вес тела + отягощение, а в тренировке приложение покажет, сколько довесить (или сколько помощи резиной).'));
+  const i=el('input'); i.inputMode='decimal'; i.placeholder='вес тела, кг'; i.value=S.settings.bw||''; i.style.marginTop='8px';
+  i.onchange=()=>{ const v=parseFloat(i.value.replace(',','.')); S.settings.bw= v>0? v : null; save(); render(); }; c.append(i); return c; }
 // ---------- редактор 1ПМ по дням ----------
 function rmEditor(rm,onch){
   const w=el('div');
   for(const dd of DAYS){ const c=el('div','card'); c.append(el('div','lbl',`<span class="dic" style="width:20px;height:20px;vertical-align:-4px">${ICONS[dd.id]}</span>${dd.name}`));
-    for(const e of EX.filter(x=>x.day===dd.id)){
-      const g=el('div','rmgrid'); const L=el('div'); L.append(el('div','nm',esc(e.name)));
+    for(const e of VAR.filter(x=>x.day===dd.id)){
+      const isAlt=e.slot.id!==e.id; const g=el('div','rmgrid'); if(isAlt){ g.style.paddingLeft='14px'; g.style.borderLeft='3px solid var(--os)'; } const L=el('div'); L.append(el('div','nm',(isAlt?'<span style="color:var(--o)">⇄</span> ':'')+esc(e.name)));
       const zz=el('div','zz'); L.append(zz);
       if(e.free){ zz.textContent=`${e.free} подхода, без 1ПМ — вес подбираешь сам`; g.append(L,el('div')); c.append(g); continue; }
-      const inp=el('input'); inp.inputMode='decimal'; inp.placeholder='1ПМ, кг'; inp.value=rm[e.id]??'';
-      const showZ=()=>{ const v=rm[e.id]; zz.innerHTML= v? [...e.z].map(z=>`<i class="${z}">${ZONES[z].pct.map((p,i)=>zw(e,z,i,v)).join(' / ')}</i>`).join(' · ')+` кг · шаг ${stepOf(e)} кг` : `зоны: ${[...e.z].map(z=>ZONES[z].short).join(', ')} · шаг ${stepOf(e)} кг`; };
+      const inp=el('input'); inp.inputMode='decimal'; inp.placeholder= e.bw?'тело+доп.':'1ПМ, кг'; inp.value=rm[e.id]??'';
+      const showZ=()=>{ const v=rm[e.id]; zz.innerHTML= v? [...e.z].map(z=>`<i class="${z}">${ZONES[z].pct.map((p,i)=>fmt(zw(e,z,i,v))).join(' / ')}</i>`).join(' · ')+` кг · шаг ${stepOf(e)} кг`+(e.bw?`<br>1ПМ = вес тела + отягощение${S.settings.bw>0?'':' · впиши свой вес выше'}`:'') : `${isAlt?'альтернатива · ':''}зоны: ${[...e.z].map(z=>ZONES[z].short).join(', ')} · шаг ${stepOf(e)} кг`; };
       inp.oninput=()=>{ const v=parseFloat(inp.value.replace(',','.')); if(v>0) rm[e.id]=v; else delete rm[e.id]; save(); showZ(); onch&&onch(); };
       showZ(); g.append(L,inp); c.append(g); }
     w.append(c); }
@@ -327,7 +341,7 @@ function rmEditor(rm,onch){
 function rmView(){
   const c=cyc(), d=el('div'); d.append(el('h2','',`1ПМ · месяц ${S.cur+1}`));
   d.append(el('div','muted','Зелёный / жёлтый / красный — рабочие веса по зонам. Изменения сразу применяются к тренировкам этого месяца.<br><br>'));
-  d.append(calcCard()); d.append(rmEditor(c.rm)); return d;
+  d.append(calcCard()); d.append(bwCard()); d.append(rmEditor(c.rm)); return d;
 }
 
 // ---------- сегодня ----------
@@ -372,9 +386,18 @@ function cellInput(val,last,onset,range){
   const mark=()=>{ i.classList.remove('hit','miss'); const v=parseInt(i.value); if(range&&v>0){ if(v>=range[0]) i.classList.add('hit'); else i.classList.add('miss'); } };
   i.onchange=()=>{ const v=parseInt(i.value); onset(v>0?v:null); mark(); if(v>0) startTimer(restSec()); }; mark(); return i;
 }
-function exCard(e,s){
-  const c=el('div','card ex'); c.append(el('h3','',esc(e.name)));
-  const ent=s.ex[e.id]||(s.ex[e.id]={}); const last=lastEntry(e.id,s);
+function confirmSwap(c){ return window.confirm('В этом упражнении уже записаны подходы. Сменить упражнение? Записи этого упражнения очистятся.'); }
+function exCard(slot,s){
+  const ent=s.ex[slot.id]||(s.ex[slot.id]={}); const e=varOf(slot,ent); ent.vid=e.id;
+  const c=el('div','card ex'); const hd=el('div','exh'); hd.append(el('h3','',esc(e.name)));
+  if(slot.v.length>1){ const sw=el('button','swap','⇄'); sw.title='Сменить упражнение'; sw.setAttribute('aria-label','Сменить упражнение');
+    const nx=slot.v[(slot.v.indexOf(e)+1)%slot.v.length];
+    sw.onclick=()=>{ const has=(ent.cells||[]).flat().some(v=>v!=null); if(has && !confirmSwap(c)) return;
+      ent.vid=nx.id; ent.cells=[]; delete ent.zone; S.settings.choice=S.settings.choice||{}; S.settings.choice[slot.id]=nx.id; save(); c.replaceWith(exCard(slot,s)); toast(`Заменено: ${nx.name}`); };
+    hd.append(sw); }
+  c.append(hd);
+  if(slot.v.length>1) c.append(el('div','rm',`⇄ ${slot.v.filter(v=>v!==e).map(v=>esc(v.name)).join(' · ')}`));
+  const last=lastEntry(e.id,s);
   if(e.free){
     c.append(el('div','rm',`${e.free} подхода · вес подбираешь сам`));
     const f=el('div','free'); const w=el('input'); w.placeholder= last&&last.e.w? `вес (было ${last.e.w})` : 'вес, кг'; w.inputMode='decimal'; w.value=ent.w??'';
@@ -384,16 +407,17 @@ function exCard(e,s){
     c.append(cells); return c; }
   const rm=curRM(e.id);
   if(!rm){ c.append(el('div','warn','Нет 1ПМ — впиши его, чтобы посчитать веса')); const inp=el('input'); inp.placeholder='1ПМ, кг'; inp.inputMode='decimal'; inp.style.marginTop='8px';
+    if(e.bw) inp.placeholder='1ПМ: вес тела + отягощение';
     inp.onchange=()=>{ const v=parseFloat(inp.value.replace(',','.')); if(v>0){ cyc().rm[e.id]=v; save(); render(); } }; c.append(inp); return c; }
-  c.append(el('div','rm',`1ПМ ${fmt(rm)} кг · шаг ${stepOf(e)} кг`));
+  c.append(el('div','rm',`1ПМ ${fmt(rm)} кг · шаг ${stepOf(e)} кг${e.bw&&!(S.settings.bw>0)?' · впиши вес тела на вкладке 1ПМ':''}`));
   const zones=[...e.z];
   ent.zone= ent.zone || (last&&zones.includes(last.e.zone)? last.e.zone : 'y');
   const seg=el('div','zseg');
-  for(const z of zones){ const b=el('button',z+(ent.zone===z?' on':''),`${ZONES[z].name}<small>${ZONES[z].reps.join('–')}</small>`); b.onclick=()=>{ ent.zone=z; save(); c.replaceWith(exCard(e,s)); }; seg.append(b); }
+  for(const z of zones){ const b=el('button',z+(ent.zone===z?' on':''),`${ZONES[z].name}<small>${ZONES[z].reps.join('–')}</small>`); b.onclick=()=>{ ent.zone=z; save(); c.replaceWith(exCard(slot,s)); }; seg.append(b); }
   c.append(seg);
   const Z=ZONES[ent.zone]; ent.cells=ent.cells||[];
   Z.pct.forEach((p,i)=>{ const row=el('div','zrow '+ent.zone); const w=zw(e,ent.zone,i);
-    row.append(el('div','w',`${fmt(w)}<small>кг · ${Math.round(p*100)}%</small>`));
+    row.append(el('div','w',`${fmt(w)}<small>кг · ${Math.round(p*100)}%${e.bw?'<br>'+bwNote(e,w):''}</small>`));
     const cells=el('div','cells'); ent.cells[i]=ent.cells[i]||[];
     const lastCells= last&&last.e.zone===ent.zone&&last.e.cells? last.e.cells[i] : null;
     for(let k=0;k<e.n;k++) cells.append(cellInput(ent.cells[i][k], lastCells?lastCells[k]:null, v=>{ ent.cells[i][k]=v; save(); }, Z.reps));
@@ -410,14 +434,14 @@ function testView(){
   d.append(el('h2','','🏁 Контрольный заход'));
   d.append(el('div','card',`<div class="muted" style="color:var(--text)">Возьми вес жёлтой зоны и выполни его на максимум повторов — с идеальной, технически чистой амплитудой, близко к техническому отказу. Впиши повторы — новый 1ПМ посчитается по формуле. Упражнения без теста сохранят старый 1ПМ.</div>`));
   for(const dd of DAYS){ const card=el('div','card'); card.append(el('div','lbl',`<span class="dic" style="width:20px;height:20px;vertical-align:-4px">${ICONS[dd.id]}</span>${dd.name}`));
-    for(const e of EX.filter(x=>x.day===dd.id&&!x.free&&x.z.includes('y'))){
-      const rm=c.rm[e.id]; const g=el('div','rmgrid'); const L=el('div'); L.append(el('div','nm',esc(e.name)));
+    for(const e of VAR.filter(x=>x.day===dd.id&&!x.free&&x.z.includes('y'))){
+      const rm=c.rm[e.id]; if(!rm&&e.slot.id!==e.id) continue; const g=el('div','rmgrid'); const L=el('div'); L.append(el('div','nm',(e.slot.id!==e.id?'<span style="color:var(--o)">⇄</span> ':'')+esc(e.name)));
       const info=el('div','zz'); L.append(info);
       if(!rm){ info.textContent='нет 1ПМ'; g.append(L,el('div')); card.append(g); continue; }
       const w=zw(e,'y',0);
       const inp=el('input'); inp.inputMode='numeric'; inp.placeholder='повторы'; inp.value=c.test[e.id]??'';
       const show=()=>{ const r=c.test[e.id]; if(r){ const n=epley(w,r), gn=n-rm; info.innerHTML=`<i class="y">${fmt(w)} кг × ${r}</i> → новый 1ПМ <b>${fmt(n)}</b> <span class="gain ${gn>0?'up':gn<0?'down':''}">${gn>0?'+':''}${fmt(gn)}</span>`; }
-        else info.innerHTML=`<i class="y">${fmt(w)} кг</i> на максимум · сейчас 1ПМ ${fmt(rm)}`; };
+        else info.innerHTML=`<i class="y">${fmt(w)} кг</i> на максимум${e.bw?' ('+bwNote(e,w)+')':''} · сейчас 1ПМ ${fmt(rm)}`; };
       inp.oninput=()=>{ const v=parseInt(inp.value); if(v>0) c.test[e.id]=v; else delete c.test[e.id]; save(); show(); };
       show(); g.append(L,inp); card.append(g); }
     d.append(card); }
@@ -448,7 +472,7 @@ function histDetail(i){
   d.append(el('h2','',`Месяц ${i+1} · ${dstr(c.start)} – ${c.end?dstr(c.end):'идёт'}`));
   const t=el('div','card tblwrap');
   let h=`<table class="atbl"><thead><tr><th>Упражнение</th><th>1ПМ</th><th>Тест</th><th>Новый</th><th>Прибавка</th></tr></thead><tbody>`;
-  for(const e of EX.filter(x=>!x.free)){ const o=c.rm[e.id]; if(!o) continue; const r=(c.test||{})[e.id], n=c.newRM&&r? c.newRM[e.id] : null;
+  for(const e of VAR.filter(x=>!x.free)){ const o=c.rm[e.id]; if(!o) continue; const r=(c.test||{})[e.id], n=c.newRM&&r? c.newRM[e.id] : null;
     h+=`<tr><td>${esc(e.name)}</td><td>${fmt(o)}</td><td>${r?`${fmt(zw(e,'y',0,o))}×${r}`:'—'}</td><td>${n?'<b>'+fmt(n)+'</b>':'—'}</td><td>${n?`<span class="gain ${n>o?'up':n<o?'down':''}">${n>o?'+':''}${fmt(n-o)} кг</span>`:'—'}</td></tr>`; }
   h+='</tbody></table>'; t.innerHTML=h; d.append(t);
   const ss=(c.sessions||[]).filter(s=>s.done); const sc=el('div','card'); sc.append(el('div','lbl',`Тренировки (${ss.length})`));
@@ -475,7 +499,7 @@ function settings(){
   const sc=el('div','card'); sc.append(el('div','lbl','⚖️ Шаг весов в твоём зале'));
   sc.append(el('div','muted','Как в таблице: штанга, блоки и тренажёры — 5 кг, гантели — 2 кг. Поменяй под свой зал.'));
   S.settings.steps=S.settings.steps||{};
-  for(const e of EX.filter(x=>!x.free)){ const gg=el('div','rmgrid'); gg.append(el('div','nm',esc(e.name))); const sel=el('select'); [1,1.25,2,2.5,5].forEach(v=>{ const o=el('option','',v+' кг'); o.value=v; if(v===stepOf(e)) o.selected=true; sel.append(o); });
+  for(const e of VAR.filter(x=>!x.free&&!x.bw)){ const gg=el('div','rmgrid'); gg.append(el('div','nm',esc(e.name))); const sel=el('select'); [1,1.25,2,2.5,5].forEach(v=>{ const o=el('option','',v+' кг'); o.value=v; if(v===stepOf(e)) o.selected=true; sel.append(o); });
     sel.onchange=()=>{ S.settings.steps[e.id]=parseFloat(sel.value); save(); }; gg.append(sel); sc.append(gg); }
   d.append(sc);
   const bk=el('div','card'); bk.append(el('div','lbl','💾 Резервная копия'));
