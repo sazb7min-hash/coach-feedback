@@ -131,7 +131,9 @@ h2{font-size:22px;margin:6px 0 12px;font-family:var(--hf);text-transform:var(--h
 /* ===== PPL ===== */
 .days{display:grid;grid-template-columns:1fr;gap:10px}
 .dayb{display:flex;align-items:center;gap:14px;text-align:left;border:2px solid transparent;background:var(--card);color:var(--text);border-radius:var(--r);padding:16px;cursor:pointer;box-shadow:var(--shadow);font:inherit}
-.dayb .ic{font-size:30px}
+.dayb .ic{width:58px;height:58px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:14px;background:var(--os);color:var(--o)}
+.dayb .ic svg{width:46px;height:46px}
+.dic{display:inline-flex;width:30px;height:30px;vertical-align:-6px;color:var(--o);margin-right:4px}.dic svg{width:100%;height:100%}
 .dayb b{display:block;font-size:19px;font-family:var(--hf);text-transform:var(--ht)}
 .dayb.next{border-color:var(--o)}
 .dayb .tag{margin-left:auto;font-size:12px;font-weight:800;color:var(--o);text-transform:uppercase}
@@ -182,6 +184,11 @@ const ZONES={
   g:{name:'Лёгкая',  short:'зелёная', pct:[.65,.70], reps:[12,15]},
   y:{name:'Средняя', short:'жёлтая',  pct:[.75],     reps:[8,10]},
   r:{name:'Тяжёлая', short:'красная', pct:[.80,.85], reps:[6,8]},
+};
+const ICONS={
+ pull:`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h40" stroke-width="3.5"/><path d="M15 6l4 11M33 6l-4 11"/><circle cx="24" cy="13" r="4" fill="currentColor" stroke="none"/><path d="M19 17h10M24 18v13"/><path d="M22 31l-2 6 3 6M26 31l2 6-3 6"/></svg>`,
+ push:`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10h36" stroke-width="3"/><rect x="5" y="5" width="4" height="10" rx="1.5" fill="currentColor" stroke="none"/><rect x="39" y="5" width="4" height="10" rx="1.5" fill="currentColor" stroke="none"/><path d="M18 10v8l4 6M30 10v8l-4 6"/><circle cx="12" cy="27" r="3.6" fill="currentColor" stroke="none"/><path d="M16 28h18l4 7v6"/><path d="M8 33h32M12 33v8M36 33v0"/></svg>`,
+ legs:`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h40"/><rect x="3" y="6" width="4" height="12" rx="1.5" fill="currentColor" stroke="none"/><rect x="41" y="6" width="4" height="12" rx="1.5" fill="currentColor" stroke="none"/><circle cx="22" cy="7" r="3.6" fill="currentColor" stroke="none"/><path d="M17 12l3 2M28 12l-3 2"/><path d="M22 12l3 13"/><path d="M25 25l-9 3 2 13M18 41h-4"/><path d="M25 25l9 3-2 13M32 41h4"/></svg>`
 };
 const DAYS=[{id:'pull',name:'Тяга',ic:'🧗',d:'спина, задняя дельта, бицепс'},{id:'push',name:'Толчок',ic:'💪',d:'грудь, плечи, трицепс'},{id:'legs',name:'Ноги',ic:'🦵',d:'квадрицепсы, бицепс бедра, ягодицы, икры'}];
 // step — шаг округления (кг); z — доступные зоны; n — число рабочих подходов на каждый вес; free — без 1ПМ
@@ -305,7 +312,7 @@ function calcCard(onApply){
 // ---------- редактор 1ПМ по дням ----------
 function rmEditor(rm,onch){
   const w=el('div');
-  for(const dd of DAYS){ const c=el('div','card'); c.append(el('div','lbl',`${dd.ic} ${dd.name}`));
+  for(const dd of DAYS){ const c=el('div','card'); c.append(el('div','lbl',`<span class="dic" style="width:20px;height:20px;vertical-align:-4px">${ICONS[dd.id]}</span>${dd.name}`));
     for(const e of EX.filter(x=>x.day===dd.id)){
       const g=el('div','rmgrid'); const L=el('div'); L.append(el('div','nm',esc(e.name)));
       const zz=el('div','zz'); L.append(zz);
@@ -332,7 +339,7 @@ function today(){
   if(inprog){ const b=el('div','banner',`<b>▶ Продолжить: ${dayOf(inprog.day).name}</b>начата ${dstr(inprog.date)}`); b.onclick=()=>{ openSess=inprog; render(); }; d.append(b); }
   d.append(el('h2','','Тренировка'));
   const nd=nextDay(c), g=el('div','days');
-  for(const dd of DAYS){ const b=el('button','dayb'+(dd.id===nd&&!inprog?' next':''),`<span class="ic">${dd.ic}</span><span><b>${dd.name}</b><span class="muted">${dd.d}</span></span>${dd.id===nd&&!inprog?'<span class="tag">следующая</span>':''}`);
+  for(const dd of DAYS){ const b=el('button','dayb'+(dd.id===nd&&!inprog?' next':''),`<span class="ic">${ICONS[dd.id]}</span><span><b>${dd.name}</b><span class="muted">${dd.d}</span></span>${dd.id===nd&&!inprog?'<span class="tag">следующая</span>':''}`);
     b.onclick=()=>{ const s={day:dd.id,date:Date.now(),ex:{}}; c.sessions.push(s); save(); openSess=s; render(); window.scrollTo(0,0); }; g.append(b); }
   d.append(g);
   const card=el('div','card'); card.style.marginTop='12px';
@@ -350,7 +357,7 @@ function today(){
 function workout(s){
   const c=cyc(), dd=dayOf(s.day), d=el('div');
   const back=el('button','mini','← Назад'); back.onclick=()=>{ openSess=null; render(); }; d.append(back);
-  d.append(el('h2','',`${dd.ic} ${dd.name} · ${dstr(s.date)}`));
+  d.append(el('h2','',`<span class="dic">${ICONS[dd.id]}</span>${dd.name} · ${dstr(s.date)}`));
   for(const e of EX.filter(x=>x.day===s.day)) d.append(exCard(e,s));
   const fin=el('button','btn',s.done?'Тренировка завершена ✓':'Завершить тренировку'); if(s.done) fin.classList.add('sec');
   fin.onclick=()=>{ s.done=true; s.end=Date.now(); save(); openSess=null; render(); window.scrollTo(0,0); toast(`${dd.name}: тренировка сохранена`); };
@@ -402,7 +409,7 @@ function testView(){
   const back=el('button','mini','← Назад'); back.onclick=()=>go('today'); d.append(back);
   d.append(el('h2','','🏁 Контрольный заход'));
   d.append(el('div','card',`<div class="muted" style="color:var(--text)">Возьми вес жёлтой зоны и выполни его на максимум повторов — с идеальной, технически чистой амплитудой, близко к техническому отказу. Впиши повторы — новый 1ПМ посчитается по формуле. Упражнения без теста сохранят старый 1ПМ.</div>`));
-  for(const dd of DAYS){ const card=el('div','card'); card.append(el('div','lbl',`${dd.ic} ${dd.name}`));
+  for(const dd of DAYS){ const card=el('div','card'); card.append(el('div','lbl',`<span class="dic" style="width:20px;height:20px;vertical-align:-4px">${ICONS[dd.id]}</span>${dd.name}`));
     for(const e of EX.filter(x=>x.day===dd.id&&!x.free&&x.z.includes('y'))){
       const rm=c.rm[e.id]; const g=el('div','rmgrid'); const L=el('div'); L.append(el('div','nm',esc(e.name)));
       const info=el('div','zz'); L.append(info);
@@ -445,7 +452,7 @@ function histDetail(i){
     h+=`<tr><td>${esc(e.name)}</td><td>${fmt(o)}</td><td>${r?`${fmt(zw(e,'y',0,o))}×${r}`:'—'}</td><td>${n?'<b>'+fmt(n)+'</b>':'—'}</td><td>${n?`<span class="gain ${n>o?'up':n<o?'down':''}">${n>o?'+':''}${fmt(n-o)} кг</span>`:'—'}</td></tr>`; }
   h+='</tbody></table>'; t.innerHTML=h; d.append(t);
   const ss=(c.sessions||[]).filter(s=>s.done); const sc=el('div','card'); sc.append(el('div','lbl',`Тренировки (${ss.length})`));
-  ss.slice().reverse().forEach(s=>{ const it=el('div','hist',`<span>${dayOf(s.day).ic} <b>${dayOf(s.day).name}</b></span><span class="muted">${dstr(s.date)}</span>`);
+  ss.slice().reverse().forEach(s=>{ const it=el('div','hist',`<span><span class="dic" style="width:20px;height:20px;vertical-align:-4px">${ICONS[s.day]}</span><b>${dayOf(s.day).name}</b></span><span class="muted">${dstr(s.date)}</span>`);
     it.onclick=()=>{ if(i===S.cur){ view='today'; openSess=s; render(); } else toast('Это тренировка прошлого месяца — открывается только просмотр в таблице выше'); }; sc.append(it); });
   if(!ss.length) sc.append(el('div','muted','Нет завершённых тренировок'));
   d.append(sc);
