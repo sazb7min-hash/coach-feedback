@@ -16,6 +16,7 @@ button{font-family:inherit}
 .hide{display:none!important}
 #hud{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:10px 12px;z-index:5;pointer-events:none;flex-wrap:wrap}
 #hud>*{pointer-events:auto}
+#hud{padding-right:130px}#bSkin{position:fixed;right:12px;top:10px;z-index:6}
 .pill{background:#ffffffe8;border-radius:999px;padding:6px 14px;font-weight:900;font-size:17px;box-shadow:0 3px 0 #13233f22;display:flex;gap:6px;align-items:center}
 .pill.red{background:#ff3b5c;color:#fff}
 .sp{flex:1}
@@ -62,6 +63,7 @@ button{font-family:inherit}
   <div class="sp"></div>
   <button class="hb y hide" id="bMode">🤖 Грати з ботами</button>
   <button class="hb r hide" id="bExit">🚪 Вийти з гри</button>
+  <button class="hb b" id="bSkin" title="Скіни курсора">🎯 Курсор</button>
 </div>
 <div id="board"><h4>🏆 Влучання</h4><div id="boardL"></div></div>
 <div class="banner hide" id="banner"></div>
@@ -89,10 +91,16 @@ button{font-family:inherit}
     <div id="nameBox" class="hide" style="margin:6px 0 4px"><input id="nameIn" maxlength="20" placeholder="Твоє ім’я" style="width:100%;font:inherit;font-weight:800;font-size:18px;padding:12px 14px;border-radius:14px;border:2px solid #c9d8f5;text-align:center"></div>
     <div id="introMsg"></div>
     <button class="btn g" id="bPlay">🌐 Грати з гравцями <small style="display:block;font-size:13px;opacity:.85">спільна арена всієї школи</small></button>
+    <button class="btn" id="bSkin2" style="margin-top:4px">🎯 Скіни курсора · 5 🪙</button>
     <button class="btn y" id="bSolo">🤖 Грати самому з ботами <small style="display:block;font-size:13px;opacity:.85">4 боти, раунд 3 хв</small></button>
     <div class="rules">🏃 Рух — <b>WASD</b> або <b>стрілки</b>.<br>🎯 Цілься <b>мишкою</b>, клацай, щоб кинути сніжку.<br>❤ У тебе 3 життя. Влучили 3 рази — ти «замерз» ❄ і через 2 с повертаєшся.<br>🏆 Очки — за кожне влучання в суперника. Ховайся за сніговиками й ялинками!<br>🌐 Онлайн: раунд запускає вчитель, до старту можна розминатися.<br>🤖 З ботами: раунд 3 хв починається одразу.</div>
   </div>
 </div>
+<div class="layer hide" id="skinL" style="z-index:20"><div class="box" style="max-width:560px">
+  <p class="title" style="font-size:24px">🎯 Скіни курсора</p>
+  <p class="lead" id="skinInfo">Кожен скін — 5 🪙. Купуєш один раз — і можеш перемикати будь-коли.</p>
+  <div id="skinGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin:10px 0"></div>
+  <button class="btn" id="skinX">Закрити</button></div></div>
 <div class="layer hide" id="final">
   <div class="box">
     <p class="title" style="font-size:40px">🏁 Раунд завершено!</p>
@@ -442,7 +450,7 @@ function drawPlayer(p, isMe, t){
   // шапка з помпоном
   cx.fillStyle = "#ffffff"; cx.beginPath(); cx.arc(p.x, p.y - PR * .55, PR * .55, Math.PI, 0); cx.fill(); cx.beginPath(); cx.arc(p.x, p.y - PR * 1.05, 6, 0, 6.28); cx.fill();
   // рука зі сніжкою в напрямку прицілу
-  const a = p.a || 0; cx.fillStyle = "#fff"; cx.strokeStyle = "#9cc4e4"; cx.lineWidth = 2; cx.beginPath(); cx.arc(p.x + Math.cos(a) * (PR + 4), p.y + Math.sin(a) * (PR + 4), 7, 0, 6.28); cx.fill(); cx.stroke();
+  const a = p.a || 0; cx.fillStyle = "#c3d4e6"; cx.strokeStyle = "#3f6f9e"; cx.lineWidth = 2.5; cx.beginPath(); cx.arc(p.x + Math.cos(a) * (PR + 4), p.y + Math.sin(a) * (PR + 4), 7, 0, 6.28); cx.fill(); cx.stroke();
   cx.fillStyle = "#13233f"; cx.beginPath(); cx.arc(p.x + Math.cos(a) * 8 - 5, p.y + Math.sin(a) * 6 - 2, 3, 0, 6.28); cx.arc(p.x + Math.cos(a) * 8 + 5, p.y + Math.sin(a) * 6 - 2, 3, 0, 6.28); cx.fill();
   // ім’я та життя
   cx.font = "800 14px Segoe UI, Arial"; cx.textAlign = "center"; cx.lineWidth = 4; cx.strokeStyle = "#fff"; cx.strokeText(p.n || "", p.x, p.y + PR + 20); cx.fillStyle = "#13233f"; cx.fillText(p.n || "", p.x, p.y + PR + 20);
@@ -491,8 +499,8 @@ function frameBody(now){
   bots.forEach(b => { nameCache[b.id] = b.n; list.push({id:b.id, n:b.n, x:b.x, y:b.y, a:b.a, hp:b.hp, dead:b.dead > 0, shield:b.shield}); });
   list.forEach(p => drawPlayer(p, false, t));
   if(net && !TEACHER){ nameCache[myId] = myName; drawPlayer({id:myId, n:myName, x:me.x, y:me.y, a:me.a, hp:me.hp, dead:me.dead > 0, shield:me.shield}, true, t); }
-  for(const id in shots){ const s = shots[id]; cx.fillStyle = "#13233f22"; cx.beginPath(); cx.arc(s.cx + 3, s.cy + 6, BR, 0, 6.28); cx.fill(); cx.fillStyle = "#ffffff"; cx.strokeStyle = "#7fb8e8"; cx.lineWidth = 2; cx.beginPath(); cx.arc(s.cx, s.cy, BR, 0, 6.28); cx.fill(); cx.stroke(); }
-  splashes.forEach(sp => { sp.t += dt; const k = sp.t / .45; cx.globalAlpha = Math.max(0, 1 - k); cx.fillStyle = "#ffffff"; for(let i = 0; i < 8; i++){ const a = i * .785; cx.beginPath(); cx.arc(sp.x + Math.cos(a) * k * (sp.small ? 18 : 34), sp.y + Math.sin(a) * k * (sp.small ? 18 : 34), sp.small ? 3 : 5, 0, 6.28); cx.fill(); } cx.globalAlpha = 1; });
+  for(const id in shots){ const s = shots[id]; cx.fillStyle = "#13233f22"; cx.beginPath(); cx.arc(s.cx + 3, s.cy + 6, BR, 0, 6.28); cx.fill(); cx.fillStyle = "#c3d4e6"; cx.strokeStyle = "#3f6f9e"; cx.lineWidth = 2.5; cx.beginPath(); cx.arc(s.cx, s.cy, BR, 0, 6.28); cx.fill(); cx.stroke(); }
+  splashes.forEach(sp => { sp.t += dt; const k = sp.t / .45; cx.globalAlpha = Math.max(0, 1 - k); cx.fillStyle = "#b5c9df"; for(let i = 0; i < 8; i++){ const a = i * .785; cx.beginPath(); cx.arc(sp.x + Math.cos(a) * k * (sp.small ? 18 : 34), sp.y + Math.sin(a) * k * (sp.small ? 18 : 34), sp.small ? 3 : 5, 0, 6.28); cx.fill(); } cx.globalAlpha = 1; });
   splashes = splashes.filter(s => s.t < .45);
   // приціл
   if(net && !TEACHER && me.dead <= 0){ const [mx, my] = toWorld(mouse.x, mouse.y); cx.strokeStyle = "#ff3b5caa"; cx.lineWidth = 2; cx.beginPath(); cx.arc(mx, my, 12, 0, 6.28); cx.moveTo(mx - 18, my); cx.lineTo(mx + 18, my); cx.moveTo(mx, my - 18); cx.lineTo(mx, my + 18); cx.stroke(); }
@@ -538,6 +546,44 @@ function nextJoin(){ const n = joinQ.shift(); if(!n){ joinBusy = false; return; 
   setTimeout(() => d.classList.add("out"), 3200); setTimeout(() => { d.remove(); nextJoin(); }, 3700); }
 
 /* ================= НАВІГАЦІЯ ================= */
+
+/* ---------- скіни курсора ---------- */
+const SVGC = b => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">${b}</svg>`);
+const SKINS = [
+  ["target","Мішень",`<circle cx="16" cy="16" r="13" fill="#fff" stroke="#e11d48" stroke-width="3"/><circle cx="16" cy="16" r="8" fill="#fff" stroke="#e11d48" stroke-width="3"/><circle cx="16" cy="16" r="3" fill="#e11d48"/>`],
+  ["flake","Сніжинка",`<g stroke="#1e63c9" stroke-width="2.6" stroke-linecap="round"><path d="M16 2v28M4 9l24 14M4 23l24-14"/><path d="M12 5l4 4 4-4M12 27l4-4 4 4"/></g><circle cx="16" cy="16" r="2.5" fill="#1e63c9"/>`],
+  ["star","Зірка",`<path d="M16 2l4.2 9 9.8 1.1-7.3 6.6 2.1 9.7L16 23.5 7.2 28.4l2.1-9.7L2 12.1l9.8-1.1z" fill="#ffd60a" stroke="#a16207" stroke-width="1.6"/><circle cx="16" cy="16" r="1.6" fill="#a16207"/>`],
+  ["heart","Сердечко",`<path d="M16 28S3 19.5 3 11a6.5 6.5 0 0 1 13-1 6.5 6.5 0 0 1 13 1c0 8.5-13 17-13 17z" fill="#ff4d6d" stroke="#9f1239" stroke-width="1.6"/><circle cx="16" cy="15" r="1.6" fill="#fff"/>`],
+  ["gem","Кристал",`<path d="M8 4h16l6 8-14 17L2 12z" fill="#67e8f9" stroke="#0e7490" stroke-width="1.8"/><path d="M2 12h28M11 4l-3 8 8 17 8-17-3-8" fill="none" stroke="#0e7490" stroke-width="1.2"/>`],
+  ["neon","Неон",`<g stroke="#22ff88" stroke-width="2.6" stroke-linecap="round"><path d="M16 2v9M16 21v9M2 16h9M21 16h9"/></g><circle cx="16" cy="16" r="6" fill="none" stroke="#0a7a3c" stroke-width="2"/><circle cx="16" cy="16" r="1.8" fill="#22ff88"/>`],
+  ["fire","Вогонь",`<path d="M16 2c2 6 9 9 9 17a9 9 0 0 1-18 0c0-5 3-7 4-11 1 3 2 4 3 4 0-4 0-7 2-10z" fill="#ff7a1a" stroke="#9a3412" stroke-width="1.6"/><path d="M16 15c1 3 4 4 4 8a4 4 0 0 1-8 0c0-2 2-3 2-5 1 1 1.5 1 2-3z" fill="#ffd60a"/>`],
+  ["moon","Місяць",`<path d="M21 3a13 13 0 1 0 8 19A11 11 0 0 1 21 3z" fill="#fde68a" stroke="#854d0e" stroke-width="1.6"/><circle cx="16" cy="16" r="1.6" fill="#854d0e"/>`],
+  ["bolt","Блискавка",`<path d="M19 2L5 18h9l-2 12 15-17h-9z" fill="#facc15" stroke="#1f2937" stroke-width="1.8" stroke-linejoin="round"/>`],
+  ["tree","Ялинка",`<path d="M16 2l7 9h-4l6 8h-5l6 8H6l6-8H7l6-8H9z" fill="#16a34a" stroke="#14532d" stroke-width="1.6"/><rect x="14" y="27" width="4" height="4" fill="#7c2d12"/><circle cx="16" cy="3" r="2" fill="#ffd60a"/>`]
+];
+let skinOwned = [], skinPrice = 5, skinBal = null, skinBusy = false;
+const SKEY = "snow_skin_" + (SID || "guest");
+function applySkin(){ let k = ""; try { k = localStorage.getItem(SKEY) || ""; } catch(e){} const sk = SKINS.find(x => x[0] === k);
+  cv.style.cursor = sk ? `url("${SVGC(sk[2])}") 16 16, crosshair` : "crosshair"; }
+function skinDraw(){ let cur = ""; try { cur = localStorage.getItem(SKEY) || ""; } catch(e){}
+  $("skinInfo").innerHTML = SID ? `Кожен скін — ${skinPrice} 🪙. Купуєш один раз — і перемикаєш будь-коли.<br><b>У тебе: ${skinBal == null ? "…" : skinBal} 🪙</b>` : "Скіни купуються за монети з уроків — зайди в гру через TESTER (сторінку уроків).";
+  $("skinGrid").innerHTML = `<button class="btn" data-sk="" style="margin:0;padding:10px;${cur ? "" : "outline:3px solid #2454ff"}"><span style="font-size:26px">✛</span><br>Звичайний<br><small>${cur ? "Обрати" : "✓ Обрано"}</small></button>` +
+    SKINS.map(([k, n, b]) => { const own = skinOwned.includes(k); return `<button class="btn" data-sk="${k}" style="margin:0;padding:10px;${cur === k ? "outline:3px solid #2454ff" : ""}" ${skinBusy ? "disabled" : ""}>
+      <img src="${SVGC(b)}" width="40" height="40" alt=""><br>${n}<br><small>${cur === k ? "✓ Обрано" : own ? "Обрати" : skinPrice + " 🪙"}</small></button>`; }).join(""); }
+async function openSkins(){ $("skinL").classList.remove("hide"); skinDraw();
+  if(SID){ try { const j = await call("skin.state"); skinOwned = j.owned || []; skinPrice = j.price || 5; skinBal = j.wallet ? j.wallet.balance : null; } catch(e){ $("skinInfo").textContent = "Не вдалося з’єднатися з TESTER: " + e.message; return; } }
+  skinDraw(); }
+$("bSkin").onclick = openSkins; $("bSkin2").onclick = openSkins; $("skinX").onclick = () => $("skinL").classList.add("hide");
+$("skinGrid").addEventListener("click", async e => { const b = e.target.closest("[data-sk]"); if(!b || skinBusy) return; const k = b.dataset.sk;
+  const pick = () => { try { localStorage.setItem(SKEY, k); } catch(er){} applySkin(); skinDraw(); };
+  if(!k || skinOwned.includes(k)) return pick();
+  if(!SID){ $("skinInfo").textContent = "Щоб купити скін, зайди в гру через TESTER."; return; }
+  if(skinBal != null && skinBal < skinPrice){ $("skinInfo").innerHTML = `Не вистачає монет: у тебе ${skinBal} 🪙, треба ${skinPrice}. Пройди урок 📚`; return; }
+  skinBusy = true; skinDraw();
+  try { const j = await call("skin.buy", {skin:k}); skinOwned = j.owned || []; skinBal = j.wallet ? j.wallet.balance : skinBal; skinBusy = false; pick(); }
+  catch(er){ skinBusy = false; skinDraw(); $("skinInfo").textContent = "Не вдалося купити: " + er.message; } });
+applySkin();
+
 $("bBack").textContent = SID ? "← До уроків" : "← Вийти";
 // «Вийти з гри» → список ігор; перемикач режиму онлайн ↔ боти (сторінка перезапускається одразу в іншому режимі)
 const leaveNet = () => { try { net && net.leave(); } catch(e){} };
