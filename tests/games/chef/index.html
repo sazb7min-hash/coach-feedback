@@ -298,6 +298,15 @@ const R=[
    steps:['Цибулю кубиками обсмаж 15–30 с, додай рис і смаж ще 8–20 с','Печериці скибками обсмаж 20–45 с','Усе в каструлю з бульйоном: рис вариться 50–70 с','Наприкінці — масло; на тарілці — натертий пармезан і сіль']},
 ];
 const RID={};R.forEach(r=>RID[r.id]=r);
+/* Час приготування залежить від складності: чим більше інгредієнтів і вищий рівень — тим довше готується.
+   Яєчня (4 інгредієнти, рівень 1) — ×1; піца — ×1.7 (запікання ~1.3–2 хв); найскладніші — до ×2. */
+const cxF=r=>{const ps=typeof r.parts==='function'?r.parts({}):r.parts;let n=0;ps.forEach(p=>n+=p.mix?Object.keys(p.mix).length:1);
+  return Math.min(2,Math.max(1,1+.17*Math.max(0,n-4)+.2*(r.lvl-1)));};
+const scaleCook=(p,f)=>{if(!p.cook||f<=1.01)return p;const q=Object.assign({},p);q.cook={};
+  Object.keys(p.cook).forEach(m=>{const [a,b]=p.cook[m];q.cook[m]=(a===0&&b>=150)?[a,b]:[Math.round(a*f),Math.round(b*f)];});return q;};
+R.forEach(r=>{r.f=cxF(r);if(r.f>1.01)r.steps=r.steps.map(t=>t.replace(/(\d+)(–(\d+))?(\s*с)(?![а-яіїєґ])/g,(m0,a,_,b,u)=>Math.round(a*r.f)+(b?'–'+Math.round(b*r.f):'')+u));});
+// вікно готовності для підказки: за рецептом активного замовлення з цим інгредієнтом
+function winFor(k,m){if(typeof G0==='undefined')return null;for(const o of G0.orders){if(o.state==='leave')continue;const p=parts(o.r,o.opts).find(p=>p.k===k&&p.cook&&p.cook[m]);if(p&&!(p.cook[m][0]===0&&p.cook[m][1]>=150))return p.cook[m];}return null;}
 const EASY=['salt','pepper','sugar','oil','butter'];
 // полегшений режим: вікна готовності ширші, приправи — за бажанням
 const easyP=p=>{const q=Object.assign({},p);
@@ -305,7 +314,7 @@ const easyP=p=>{const q=Object.assign({},p);
   if(q.knead)q.knead=[2,14];
   if(EASY.includes(q.k)){const n=Array.isArray(q.n)?q.n:[q.n||1,q.n||1];q.n=[0,Math.max(n[1],2)];}
   return q;};
-const parts=(r,o)=>(typeof r.parts==='function'?r.parts(o||{}):r.parts).map(easyP);
+const parts=(r,o)=>(typeof r.parts==='function'?r.parts(o||{}):r.parts).map(p=>scaleCook(p,r.f||1)).map(easyP);
 const LVN=['','Легкі','Прості','Середні','Складні','Шеф-рівень'];
 const NEED={coffee:['americano','cappuccino'],grill:['burger','caesar','avotoast'],fryer:['fries']};
 
@@ -418,7 +427,7 @@ function iemoji(it){return it.k==='dough'?'🫓':it.k==='mix'?'🥣':ING[it.k].e
 const showWords=lvl=>true; // підказка «готове ✓» на всіх рівнях
 // стан готовності для підказки (за «загальним» вікном інгредієнта)
 function cookState(it,m){
-  const t=it.cook[m]||0;let w=(it.k==='dough'||it.k==='mix')?{fry:[25,50],bake:[45,70],boil:[20,60]}[m]:(ING[it.k].cook||{})[m];
+  const t=it.cook[m]||0;let w=winFor(it.k,m)||((it.k==='dough'||it.k==='mix')?{fry:[25,50],bake:[45,70],boil:[20,60]}[m]:(ING[it.k].cook||{})[m]);
   if(!w)w=[20,40];const [a,b]=w;
   const word=t<a*.5?'сире':t<a?'майже':t<=b?'готове ✓':t<=b*1.6?OVER[m]:BURNT[m];
   return {t,a,b,word,col:t<a?'#c8834a':t<=b?'#3f8f4e':'#e2553b'};
@@ -427,7 +436,7 @@ function cookState(it,m){
 const BROWN=new THREE.Color(0x8a4b1e),BLACK=new THREE.Color(0x1a1208);
 function itemColor(it){
   let c=new THREE.Color(it.k==='dough'?0xf1dfb6:it.k==='mix'?mixColor(it):ING[it.k].c);
-  let f=0;for(const m in it.cook){if(m==='boil')continue;const w=(ING[it.k]&&ING[it.k].cook&&ING[it.k].cook[m])||[25,50];f=Math.max(f,it.cook[m]/w[1]);}
+  let f=0;for(const m in it.cook){if(m==='boil')continue;const w=winFor(it.k,m)||(ING[it.k]&&ING[it.k].cook&&ING[it.k].cook[m])||[25,50];f=Math.max(f,it.cook[m]/w[1]);}
   if(f>0)c=c.clone().lerp(BROWN,Math.min(1,f*.55));if(f>1.6)c.lerp(BLACK,Math.min(1,(f-1.6)));
   return c;}
 function mixColor(it){const c=new THREE.Color(0,0,0);it.parts.forEach(p=>c.add(new THREE.Color(ING[p.k].c)));return c.multiplyScalar(1/it.parts.length);}
@@ -660,7 +669,8 @@ function person(){const g=new THREE.Group(),sh=pick([0x1e88e5,0x43a047,0xfdd835,
 function newOrder(rid,train){
   const free=SLOTS.findIndex((x,i)=>!G0.orders.some(o=>o.slot===i));if(free<0)return;
   const r=RID[rid],o0=r.vars?r.vars():{};
-  const pat=train?1e9:(120+r.lvl*45+parts(r,o0).length*8)*(S.upg.sign?1.25:1);
+  const ps0=parts(r,o0),cookMax=Math.max(0,...ps0.map(p=>p.cook?Math.max(...Object.values(p.cook).filter(w=>!(w[0]===0&&w[1]>=150)).map(w=>w[0]),0):0));
+  const pat=train?1e9:(120+r.lvl*45+ps0.length*8+cookMax*((r.f||1)-1)*1.2)*(S.upg.sign?1.25:1);
   const g=person();g.position.set(-6,0,-6);const hit=new THREE.Mesh(G,M(0,{transparent:true,opacity:0}));hit.scale.set(.8,1.9,.6);hit.position.y=.95;g.add(hit);
   const o={id:uidc++,r,opts:o0,slot:free,t0:G0.t,pat,left:pat,who:train?'Дегустатор':pick(NAMES),g,hit,state:'walk',eat:0,train:!!train};
   hit.userData.ord=o.id;picks.push(hit);G0.orders.push(o);drawRail();sfx('bell');
@@ -921,7 +931,7 @@ document.addEventListener('pointerlockchange',()=>{if(!locked()&&G0.on&&$('ovPan
 
 drawMenu();Object.values(ST).forEach(drawStation);resetKitchen();setHands(null);
 camera.position.set(0,1.62,.4);loop();$('ldr').remove();
-window.__chef={selectSt,ST,S,G0,P,R,RID,primary,actions,setHands,get hands(){return hands;},inst,newCont,evaluate,startShift,startTrain,endShift,serve,openBook,newOrder,money,update,drawTip};
+window.__chef={RID,parts,selectSt,ST,S,G0,P,R,RID,primary,actions,setHands,get hands(){return hands;},inst,newCont,evaluate,startShift,startTrain,endShift,serve,openBook,newOrder,money,update,drawTip};
 }
 </script>
 <script src="../../ctl.js"></script>
