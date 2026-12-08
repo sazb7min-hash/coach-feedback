@@ -32,6 +32,7 @@ button{font-family:inherit}
 .box{width:min(560px,100%);background:#fff;border-radius:24px;padding:20px;box-shadow:0 20px 50px #0005}
 .title{font-size:clamp(34px,8vw,56px);font-weight:1000;text-align:center;margin:0;color:#2454ff;line-height:1.05}
 .lead{text-align:center;font-weight:700;opacity:.8;margin:8px 0 14px}
+.btn.blv.on{outline:3px solid #2454ff;background:#fff}
 .btn{width:100%;border:0;border-radius:16px;padding:14px;font-weight:900;font-size:17px;cursor:pointer;background:#f1f4ff;color:#13233f;box-shadow:0 4px 0 #13233f22;margin-top:8px}
 .btn.g{background:#1f9d55;color:#fff}.btn.y{background:#ffd60a}.btn.r{background:#ff3b5c;color:#fff}
 .rules{font-size:14px;background:#eef6ff;border-radius:14px;padding:10px 12px;line-height:1.55;margin-top:10px}
@@ -80,7 +81,7 @@ button{font-family:inherit}
   <select id="hDur" style="font:inherit;font-weight:800;border-radius:10px;padding:8px"><option value="60">1 хв</option><option value="120">2 хв</option><option value="180" selected>3 хв</option><option value="300">5 хв</option><option value="600">10 хв</option></select>
   <button class="hb g" id="hStart">▶ Почати раунд</button>
   <button class="hb r" id="hStop">⏹ Завершити</button>
-  <span style="display:inline-flex;align-items:center;gap:4px;background:#eef3ff;border-radius:12px;padding:3px 6px"><b>🤖</b><button class="hb" id="hBotM">−</button><b id="hBotN">0</b><button class="hb" id="hBotP">+</button></span>
+  <span style="display:inline-flex;align-items:center;gap:4px;background:#eef3ff;border-radius:12px;padding:3px 6px"><b>🤖</b><button class="hb" id="hBotLv" title="Складність ботів">🟡 Середні</button><button class="hb" id="hBotM">−</button><b id="hBotN">0</b><button class="hb" id="hBotP">+</button></span>
 </div>
 <div id="joy" class="hide"><i></i></div>
 
@@ -92,6 +93,7 @@ button{font-family:inherit}
     <div id="introMsg"></div>
     <button class="btn g" id="bPlay">🌐 Грати з гравцями <small style="display:block;font-size:13px;opacity:.85">спільна арена всієї школи</small></button>
     <button class="btn" id="bSkin2" style="margin-top:4px">🎯 Скіни курсора · 5 🪙</button>
+    <div id="blvBox" style="display:flex;gap:6px;margin-top:8px"><span style="align-self:center;font-weight:800;font-size:14px">Боти:</span><button class="btn blv" data-blv="1" style="margin:0;padding:8px">🟢 Легкі</button><button class="btn blv" data-blv="2" style="margin:0;padding:8px">🟡 Середні</button><button class="btn blv" data-blv="3" style="margin:0;padding:8px">🔴 Складні</button></div>
     <button class="btn y" id="bSolo">🤖 Грати самому з ботами <small style="display:block;font-size:13px;opacity:.85">4 боти, раунд 3 хв</small></button>
     <div class="rules">🏃 Рух — <b>WASD</b> або <b>стрілки</b>.<br>🎯 Цілься <b>мишкою</b>, клацай, щоб кинути сніжку.<br>❤ У тебе 3 життя. Влучили 3 рази — ти «замерз» ❄ і через 2 с повертаєшся.<br>🏆 Очки — за кожне влучання в суперника. Ховайся за сніговиками й ялинками!<br>🌐 Онлайн: раунд запускає вчитель, до старту можна розминатися.<br>🤖 З ботами: раунд 3 хв починається одразу.</div>
   </div>
@@ -327,6 +329,8 @@ function addBot(){ if(bots.length >= 8) return; const b = makeBot(botSeq % BOTN.
 function delBot(){ const b = bots.pop(); if(b) net.removeP(b.id); updHostUI(); }
 function clearBots(){ while(bots.length) delBot(); }
 $("hBotP").onclick = addBot; $("hBotM").onclick = delBot;
+$("hBotLv").onclick = () => setBotLv(botLv % 3 + 1);
+document.querySelectorAll("[data-blv]").forEach(b => b.onclick = () => setBotLv(+b.dataset.blv));
 $("hStart").onclick = () => { net.clear(); net.setMeta({state:"play", round:"r" + net.now().toString(36), ends: net.now() + (+$("hDur").value) * 1000}); $("final").classList.add("hide"); };
 $("hStop").onclick = () => { if(meta.state === "play") net.setMeta(Object.assign({}, meta, {state:"end"})); };
 
@@ -385,16 +389,27 @@ function makeBot(i){
   const b = {id, n:["Бот Сніжок","Бот Бурулька","Бот Хурделиця","Бот Морозко"][i], x:sp[0], y:sp[1], a:0, hp:HP, dead:0, shield:1, cd:1 + i * .4, tx:sp[0], ty:sp[1], wait:0};
   return b;
 }
+// рівні складності ботів: 1 — легкий, 2 — як було, 3 — удвічі складніший
+const BOTLV = {1:{n:"🟢 Легкі", mv:.6, sp:.5, cd0:1.8, cdr:1.2, bs:.75, rng:520},
+               2:{n:"🟡 Середні", mv:.7, sp:.35, cd0:1.3, cdr:1, bs:.85, rng:600},
+               3:{n:"🔴 Складні", mv:.85, sp:.16, cd0:.65, cdr:.5, bs:1, rng:760, lead:1}};
+let botLv = 2; try { botLv = +localStorage.getItem("snow_botlv") || 2; } catch(e){} if(!BOTLV[botLv]) botLv = 2;
+function setBotLv(v){ botLv = v; try { localStorage.setItem("snow_botlv", v); } catch(e){} document.querySelectorAll("[data-blv]").forEach(b => b.classList.toggle("on", +b.dataset.blv === v)); if($("hBotLv")) $("hBotLv").textContent = BOTLV[v].n; }
+setBotLv(botLv);
 function botTick(b, dt){
+  const L = BOTLV[botLv];
   if(b.dead > 0){ b.dead -= dt; if(b.dead <= 0){ const sp = SPAWNS[Math.floor(Math.random() * SPAWNS.length)]; b.x = sp[0]; b.y = sp[1]; b.hp = HP; b.shield = SHIELD; } return; }
   b.shield = Math.max(0, b.shield - dt); b.cd -= dt; b.wait -= dt;
   if(b.wait <= 0 || Math.hypot(b.tx - b.x, b.ty - b.y) < 20){ b.tx = 80 + Math.random() * (WW - 160); b.ty = 80 + Math.random() * (WH - 160); b.wait = 2 + Math.random() * 3; }
-  const a = Math.atan2(b.ty - b.y, b.tx - b.x); [b.x, b.y] = collideCircle(b.x + Math.cos(a) * SPEED * .7 * dt, b.y + Math.sin(a) * SPEED * .7 * dt, PR);
+  const a = Math.atan2(b.ty - b.y, b.tx - b.x); [b.x, b.y] = collideCircle(b.x + Math.cos(a) * SPEED * L.mv * dt, b.y + Math.sin(a) * SPEED * L.mv * dt, PR);
   const remote = []; for(const id in players){ const p = players[id]; if(!p || id === myId || p.teacher || p.dead || bots.some(x => x.id === id) || !fresh(id)) continue; remote.push(p); }
-  let tgt = null, bd = 600; for(const o of [me, ...bots, ...remote]){ if(o === b || o.dead > 0) continue; const d = Math.hypot(o.x - b.x, o.y - b.y) * (o === me ? .8 : 1); if(d < bd){ bd = d; tgt = o; } }
+  let tgt = null, bd = L.rng; for(const o of [me, ...bots, ...remote]){ if(o === b || o.dead > 0) continue; const d = Math.hypot(o.x - b.x, o.y - b.y) * (o === me ? .8 : 1); if(d < bd){ bd = d; tgt = o; } }
   if(tgt && b.cd <= 0){
-    const aa = Math.atan2(tgt.y - b.y, tgt.x - b.x) + (Math.random() - .5) * .35; b.a = aa; b.cd = 1.3 + Math.random();
-    net.shoot({o:b.id, x:b.x + Math.cos(aa) * (PR + 6), y:b.y + Math.sin(aa) * (PR + 6), vx:Math.cos(aa) * BSPEED * .85, vy:Math.sin(aa) * BSPEED * .85, t:net.now()}); }
+    let ax = tgt.x, ay = tgt.y;
+    if(L.lead){ const pv = b.pv && b.pv.o === tgt ? b.pv : null; if(pv){ const dd = Math.hypot(tgt.x - b.x, tgt.y - b.y) / (BSPEED * L.bs), k = Math.min(.6, dd); ax += (tgt.x - pv.x) / Math.max(.016, pv.dt) * k * .8; ay += (tgt.y - pv.y) / Math.max(.016, pv.dt) * k * .8; } }
+    const aa = Math.atan2(ay - b.y, ax - b.x) + (Math.random() - .5) * L.sp; b.a = aa; b.cd = L.cd0 + Math.random() * L.cdr;
+    net.shoot({o:b.id, x:b.x + Math.cos(aa) * (PR + 6), y:b.y + Math.sin(aa) * (PR + 6), vx:Math.cos(aa) * BSPEED * L.bs, vy:Math.sin(aa) * BSPEED * L.bs, t:net.now()}); }
+  if(tgt) b.pv = {o:tgt, x:tgt.x, y:tgt.y, dt}; 
   // влучання моїх сніжок у бота
   for(const id in shots){ const s = shots[id]; if(s.dead || s.o === b.id) continue; if(Math.hypot(s.cx - b.x, s.cy - b.y) < PR + BR && b.shield <= 0){
     s.dead = 1; b.hp--; const h = {id: b.id + "_" + id, by: s.o, to: b.id, shot: id, x: b.x, y: b.y, round: meta.round, t: net.now()}; if(meta.state === "play") net.hit(h); addHit(h); if(b.hp <= 0) b.dead = RESP; } }
