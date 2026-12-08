@@ -170,17 +170,22 @@ async function unlockTeacher(pw) {
   const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u8(TK_BLOB.i) }, key, b64u8(TK_BLOB.c));
   return new TextDecoder().decode(pt);
 }
-function teacherLogout() { try { localStorage.removeItem('tester_teacher'); } catch (e) {} teacherKey = ''; try { localStorage.removeItem('tester_tk'); sessionStorage.removeItem('tester_tk'); } catch (e) {} }
+function teacherLogout() { try { localStorage.removeItem('tester_teacher'); } catch (e) {} teacherKey = ''; try { localStorage.removeItem('tester_tk'); localStorage.removeItem('tester_tk_exp'); sessionStorage.removeItem('tester_tk'); } catch (e) {} }
 function teacherLogin() {
-  stack.length = 0; stack.push([codeEntry, ['']]);
-  render(header('TESTER', 'Вхід для вчителя') + `<div class="wrap">
+  if (teacherKey) { stack.length = 0; go(home); return; }
+  document.getElementById('tPop')?.remove();
+  const pop = document.createElement('div'); pop.id = 'tPop';
+  pop.style.cssText = 'position:fixed;inset:0;z-index:200;background:#0b1430cc;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
+  pop.innerHTML = `<div style="width:min(440px,100%);position:relative"><button class="btn" id="tPx" style="position:absolute;right:8px;top:8px;width:auto;padding:6px 12px;z-index:2">✕</button>
     <div class="hero" style="text-align:center"><h2>🔐 Кабінет <span class="y">учителя</span></h2><div style="opacity:.85">Введи пароль — і відкриється панель учителя, як у Telegram</div></div>
     <div class="card" style="margin-top:14px">
       <input type="password" id="tpw" autocomplete="current-password" placeholder="Пароль" style="font-size:20px;padding:14px">
-      <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" id="trem"> Запам’ятати на цьому комп’ютері</label>
-      <div class="muted" style="font-size:13px;margin-top:6px">Не став галочку на шкільних комп’ютерах, якими користуються учні.</div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" id="trem" checked> Запам’ятати на цьому комп’ютері</label>
+      <div class="muted" style="font-size:13px;margin-top:6px">На своєму комп’ютері залиш галочку — пароль більше не питатиме. На комп’ютерах учнів зніми її. Вийти можна кнопкою «🚪 Вийти з кабінету».</div>
       <button class="btn b-yellow full" id="tgo" style="margin-top:14px">Увійти</button>
-    </div></div>`);
+    </div></div>`;
+  document.body.appendChild(pop);
+  const closeP = () => pop.remove(); tPx.onclick = closeP; pop.onclick = e => { if (e.target === pop) closeP(); };
   const go2 = async () => {
     const pw = tpw.value.trim(); if (!pw) { tpw.focus(); return; }
     tgo.disabled = true; tgo.textContent = 'Перевіряю…';
@@ -189,7 +194,7 @@ function teacherLogin() {
       teacherKey = k;
       try { (trem.checked ? localStorage : sessionStorage).setItem('tester_tk', k); } catch (e) {}
       await api('dump');
-      toast('Вітаю! Ти в кабінеті вчителя', 'y'); stack.length = 0; go(home);
+      pop.remove(); toast('Вітаю! Ти в кабінеті вчителя', 'y'); stack.length = 0; go(home);
     } catch (e) { teacherLogout(); toast('Неправильний пароль', 'red'); tgo.disabled = false; tgo.textContent = 'Увійти'; tpw.select(); }
   };
   tgo.onclick = go2; tpw.onkeydown = e => { if (e.key === 'Enter') go2(); }; tpw.focus();
@@ -315,7 +320,7 @@ function crumbs() {
   if (p.get('ls')) { stack.length = 0; stack.push([codeEntry, ['']]); go(studentLessons, p.get('ls')); return; }
   if (p.has('lessons')) { stack.length = 0; stack.push([codeEntry, ['']]); go(lessonPicker); return; }
   if (p.has('game')) { stack.length = 0; stack.push([codeEntry, ['']]); go(lessonPicker, p.get('game') === 'yard' ? 'yard' : 'game'); return; }
-  if (p.has('teacher') && !initData) { if (teacherKey) { stack.length = 0; go(home); } else teacherLogin(); return; }
+  if (p.has('teacher') && !initData) { if (teacherKey) { stack.length = 0; go(home); } else { stack.length = 0; go(codeEntry, ''); teacherLogin(); } return; }
   if (testId) { studentStart(testId); return; }
   if (p.get('code')) { codeEntry(p.get('code')); return; }
   if (!initData) { codeEntry(); return; }
@@ -345,7 +350,9 @@ function home() {
     <button class="tile" id="tMy"><div class="ic">📚</div><div><b>Мої класи</b><span>Редагувати списки учнів</span></div><div class="chev">›</div></button>
     <button class="tile" id="tDr"><div class="ic">🗂</div><div><b>Нові тести та заявки</b><span>Перевірити й опублікувати</span></div><div class="chev">›</div></button>
     <button class="tile" id="tIm"><div class="ic">📥</div><div><b>Імпортувати тест</b><span>Вставити готовий тест із чату з Claude</span></div><div class="chev">›</div></button>
+    ${initData ? '' : '<button class="tile r" id="tOut"><div class="ic">🚪</div><div><b>Вийти з кабінету вчителя</b><span>Наступного разу знову знадобиться пароль</span></div><div class="chev">›</div></button>'}
   </div>`);
+  if (window.tOut) tOut.onclick = () => { teacherLogout(); ctlTeacher = false; toast('Ти вийшов з кабінету вчителя', 'y'); location.href = location.pathname; };
   tReset.onclick = async () => { if (!(await confirmBox('Повернути всі відкриті уроки й ігри учнів на стартову сторінку?', 'Так, повернути'))) return;
     try { await api('ctl.reset'); toast('Готово! Протягом ~20 секунд усі учні опиняться на сторінці входу ✓', 'y', 4000); } catch (e) { toast(e.message, 'red', 4000); } };
   tSfn.onclick = () => go(sfnHome); tCls.onclick = () => go(addClass); tNew.onclick = () => go(newTest); tRes.onclick = () => go(resultsHome); tAll.onclick = () => go(allTests, 'all'); tLes.onclick = () => go(lessonsHome);
@@ -1186,9 +1193,10 @@ function codeEntry(pref = '') {
       <button class="btn b-yellow full" id="cdGo" style="margin-top:14px">Далі</button>
     </div>
     <button class="tile les" id="toLes" style="margin-top:8px"><div class="ic">🎓</div><div><b>Перехід на уроки</b><span>Обери свій клас і себе — і відкривай уроки</span></div><div class="chev">›</div></button>
-    ${initData ? '' : '<div style="text-align:center;margin-top:18px"><a href="?teacher" id="tLogin" style="color:inherit;opacity:.55;font-size:13px">🔐 Вхід для вчителя</a></div>'}
+    ${initData ? '' : '<div style="text-align:center;margin-top:18px"><button type="button" id="tLogin" style="background:none;border:0;color:inherit;opacity:.55;font-size:13px;cursor:pointer;text-decoration:underline">🔐 Вхід для вчителя</button></div>'}
     </div>`);
   toLes.onclick = () => go(lessonPicker);
+  if (window.tLogin) tLogin.onclick = teacherLogin;
   const goCode = async () => {
     const c = cd.value.replace(/\D/g, '');
     if (c.length !== 5) { toast('Код має містити 5 цифр', 'red'); cd.focus(); return; }
