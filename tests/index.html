@@ -160,15 +160,21 @@ const haptic = (t='light') => { try { tg && tg.HapticFeedback.impactOccurred(t);
 const notifyH = (t='success') => { try { tg && tg.HapticFeedback.notificationOccurred(t); } catch (e) {} };
 
 // ---- вхід учителя з браузера (без Telegram): ключ зашифровано паролем ----
-const TK_BLOB = {"s": "ijjwek4m8ogL9+kZdZHfkA==", "i": "C3TxMdv/WHfKNTfn", "c": "/lRVKQnBhxsfeCw63lN/NAzX7bTU3xO+p33A1TxX17/1kTPj+MjaQmtbAixEu5Au"};
+const TK_BLOBS = [{"s":"/tzZYM7f1DLwcTqSl+cMZQ==","i":"G4D5RhHjnkaG0mvd","c":"duFfpiUcBTlYDRJVJ/914Q33927mQLRXkskOPGDr3CuY07LWiFB1FzkP0Y5Xi/7v"},{"s":"DUPmH3dj/G80r/57AXr4eg==","i":"mKinH24KwVP+rhGB","c":"liehgK8YIvCXRzoauSMQliQRhFo9oZglVpi9E4JAJEhOE1+hIl89dJ9HceU5zTw4"}];
 let teacherKey = '';
 try { teacherKey = localStorage.getItem('tester_tk') || sessionStorage.getItem('tester_tk') || ''; } catch (e) {}
 const b64u8 = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
+// пароль приймається і в латинській, і в кириличній розкладці
 async function unlockTeacher(pw) {
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
-  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64u8(TK_BLOB.s), iterations: 250000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u8(TK_BLOB.i) }, key, b64u8(TK_BLOB.c));
-  return new TextDecoder().decode(pt);
+  for (const B of TK_BLOBS) {
+    try {
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64u8(B.s), iterations: 250000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u8(B.i) }, key, b64u8(B.c));
+      return new TextDecoder().decode(pt);
+    } catch (e) {}
+  }
+  throw new Error('bad password');
 }
 function teacherLogout() { try { localStorage.removeItem('tester_teacher'); } catch (e) {} teacherKey = ''; try { localStorage.removeItem('tester_tk'); localStorage.removeItem('tester_tk_exp'); sessionStorage.removeItem('tester_tk'); } catch (e) {} }
 function teacherLogin() {
