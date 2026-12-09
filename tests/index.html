@@ -235,6 +235,8 @@ async function api(action, data = {}) {
   return fetchC(action, data, key);
 }
 // Сторінка учня в TESTER: коли вчитель натисне «Повернути всіх на стартову сторінку», повертаємось на вхід (крім тесту, що триває)
+// постійний id цього браузера: тестовим учнем «Учитель Учитель» можуть одночасно користуватися до 20 пристроїв
+function devId() { try { let d = localStorage.getItem('tester_dev'); if (!d) { d = Math.random().toString(36).slice(2, 12); localStorage.setItem('tester_dev', d); } return d; } catch (e) { return ''; } }
 let ctlTeacher = false;
 (function ctlPoll() {
   let base = null;
@@ -1279,7 +1281,7 @@ async function studentLessons(studentId) {
 }
 async function openLesson(lessonId, studentId, btn) {
   if (btn) { btn.disabled = true; btn.querySelector('span').textContent = 'Відкриваю…'; }
-  try { const r = await api('lesson.start', { lessonId, studentId }); location.href = lessonUrl(r.path, r); }
+  try { const r = await api('lesson.start', { lessonId, studentId, dev: devId() }); location.href = lessonUrl(r.path, r); }
   catch (e) { toast(e.message, 'red', 3500); if (btn) btn.disabled = false; }
 }
 // вхід за посиланням або кодом уроку
@@ -1308,7 +1310,7 @@ async function lessonStart(lessonId) {
     const s = I.students.find(x => x.id === sn.value), c = I.classes.find(x => x.id === sc.value);
     try { localStorage.setItem(LKEY, JSON.stringify({ id: s.id, name: s.name, cls: c ? c.name : '' })); } catch (e) {}
     goL.disabled = true; goL.textContent = 'Відкриваю…';
-    try { const r = await api('lesson.start', { lessonId, studentId: s.id }); location.href = lessonUrl(r.path, r); }
+    try { const r = await api('lesson.start', { lessonId, studentId: s.id, dev: devId() }); location.href = lessonUrl(r.path, r); }
     catch (e) { toast(e.message, 'red', 3500); goL.disabled = false; goL.textContent = 'Відкрити урок'; }
   };
 }
@@ -1577,7 +1579,7 @@ async function studentStart(testId) {
 }
 
 async function runTest(testId, studentId) {
-  const A = await api('start', { testId, studentId });
+  const A = await api('start', { testId, studentId, dev: devId() });
   if (A.done) { finishedScreen('Ти вже виконав(-ла) цей тест. Відповіді надіслано вчителю.', A.score, A.word, studentId); return; }
   const LS = 'tester_' + A.attemptId;
   // час рахуємо від серверного часу + монотонний лічильник (не залежить від годинника пристрою)
