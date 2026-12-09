@@ -997,6 +997,7 @@ const LINK = (() => {
     try {
       const d = await api("lesson.load", {});
       studentId = d.studentId || "";
+      window.__fresh = !!d.fresh;
       if(d.fresh){ try { localStorage.removeItem(LS); } catch(e){} }
       const loc = d.fresh ? null : local(), srv = d.fresh ? null : d.state;
       const pick = loc && (!srv || (loc.coins || 0) > (srv.coins || 0) || ((loc.coins || 0) === (srv.coins || 0) && (loc.ts || 0) > (srv.ts || 0))) ? loc : srv;
@@ -1022,11 +1023,27 @@ const LINK = (() => {
     addEventListener("pagehide", () => { if(!ready) return; keep(snap()); });
     addEventListener("online", () => save().catch(() => {}));
   }
+function askGuest(){ return new Promise(res => { const w = document.createElement("div");
+      w.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(10,20,40,.6);display:flex;align-items:center;justify-content:center;padding:16px";
+      w.innerHTML = `<div style="background:#fff;color:#14213d;border-radius:18px;padding:20px;max-width:380px;width:100%;font-family:inherit;box-shadow:0 10px 30px rgba(0,0,0,.3)">
+        <div style="font-size:20px;font-weight:900;margin-bottom:6px">✍ Введіть свої ім’я та прізвище</div>
+        <div style="font-size:14px;opacity:.75;margin-bottom:10px">Вчитель отримає твій результат із цим ім’ям.</div>
+        <input id="gName" type="text" maxlength="60" placeholder="Напр.: Іван Петренко" style="width:100%;box-sizing:border-box;border:3px solid #14213d;border-radius:12px;padding:10px;font:inherit;font-size:17px">
+        <div id="gErr" style="color:#d62839;font-size:14px;min-height:18px;margin-top:4px"></div>
+        <div style="display:flex;gap:8px;margin-top:8px"><button type="button" id="gNo" style="flex:1;border:3px solid #14213d;border-radius:12px;padding:10px;background:#fff;font:inherit;font-weight:800;cursor:pointer">Скасувати</button>
+        <button type="button" id="gOk" style="flex:2;border:3px solid #14213d;border-radius:12px;padding:10px;background:#ffcf33;font:inherit;font-weight:900;cursor:pointer">Надіслати</button></div></div>`;
+      document.body.appendChild(w); const inp = w.querySelector("#gName"); inp.focus();
+      const done = v => { w.remove(); res(v); };
+      const ok = () => { const v = inp.value.trim().replace(/\s+/g, " "); if(v.split(" ").filter(x => x.length > 1).length < 2){ w.querySelector("#gErr").textContent = "Напиши ім’я і прізвище (два слова)"; return; } done(v); };
+      w.querySelector("#gOk").onclick = ok; w.querySelector("#gNo").onclick = () => done(""); inp.onkeydown = e => { if(e.key === "Enter") ok(); };
+    }); }
   $("send").addEventListener("click", async () => {
     if(!on){ toast(`Демо: учитель отримав би твій результат — ${S.coins} 🪙`); return; }
     const b = $("send"); b.disabled = true; const old = b.textContent; b.textContent = "Надсилаю…";
     try {
-      const r = await save({send:true});
+      let guest = "";
+      if(window.__fresh){ b.textContent = old; guest = await askGuest(); if(!guest){ b.disabled = false; return; } b.textContent = "Надсилаю…"; }
+      const r = await save(guest ? {send:true, guest} : {send:true});
       sentAt = r && r.sentAt || Date.now(); sentNote(r && r.balance);
       toast(`Надіслано вчителю ✓ ${S.coins} 🪙`);
     } catch(e){ toast(e.message && /Урок/.test(e.message) ? e.message : "Немає зв’язку. Спробуй ще раз за хвилину"); }
