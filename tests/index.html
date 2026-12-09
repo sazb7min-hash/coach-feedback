@@ -371,6 +371,7 @@ const isSFN = c => /сімейн/i.test(c.name || '');
 async function pool(items, n, fn) { const q = items.slice(); await Promise.all(Array.from({ length: Math.min(n, q.length) }, async () => { while (q.length) await fn(q.shift()); })); }
 async function sfnLoad(force) {
   if (SFN && !force && Date.now() - SFN.t < 120000) return SFN;
+  if (force) AC.clear(); // «Оновити дані»: беремо свіже з сервера, а не з кешу браузера
   const C = (await api('classes.list')).classes.filter(isSFN).sort((a, b) => a.name.localeCompare(b.name, 'uk', { numeric: true }));
   const studs = [];
   await pool(C, 6, async c => { const r = await api('class.students', { classId: c.id }); c.students = r.students; r.students.forEach(x => studs.push(Object.assign({ classId: c.id, className: c.name }, x))); });
@@ -412,7 +413,8 @@ async function sfnHome(force) {
     <button class="btn b-ghost full" id="sRf" style="margin-top:6px">🔄 Оновити дані</button>
     <div class="small muted" style="margin-top:12px">Щоп’ятниці о 21:00 бот сам перевіряє нові здачі учнів СФН за тиждень і надсилає список із прізвищами та оцінками.</div>
   </div>`);
-  sCls.onclick = () => go(sfnClasses); sAll.onclick = () => go(sfnAll); sRf.onclick = () => sfnHome(true);
+  sCls.onclick = () => go(sfnClasses); sAll.onclick = () => go(sfnAll);
+  sRf.onclick = async () => { sRf.disabled = true; sRf.textContent = '⏳ Оновлюю…'; await sfnHome(true); toast('Дані оновлено ✓'); };
 }
 async function sfnClasses() {
   render(header('Результати по класах', 'СФН', true) + spinner());
