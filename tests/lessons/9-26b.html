@@ -101,6 +101,7 @@ ul.sum li{margin-bottom:4px}
 #toast{pointer-events:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--sun);color:var(--ink);font-weight:900;padding:10px 18px;border-radius:24px;box-shadow:0 6px 18px #0005;display:none;z-index:20;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 .window{width:100%;display:block;margin:6px 0 14px}
 @media(max-width:600px){body{font-size:16px}.top .t{display:none}.ctl label{grid-template-columns:6.6em minmax(0,1fr) 3em;font-size:14px}.stmt{font-size:19px}}
+.pb>span i{flex:initial;width:auto;height:auto;border-radius:0;background:none;display:inline;color:inherit;font-size:inherit;font-style:italic}.pb>span{min-width:0;font-weight:500}.pb>span b{font-weight:900}.pb>span code{word-break:break-all}
 </style>
 <style>
 .cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -677,8 +678,8 @@ function pairs(el, L, R, mix, key, pts, group){
   const box = document.createElement("div"); box.className = "pairs"; el.append(box, fb);
   const W = () => S.w["p_"+key] || (S.w["p_"+key] = {done:[], miss:0});
   st.draw = () => { const done = W().done;
-    box.innerHTML = `<div class="pcol">${L.map((t,i) => `<button type="button" class="pb${done.includes(i) ? " done c" + i : ""}${st.sel === i ? " act" : ""}" data-pl="${i}" ${done.includes(i) ? "disabled" : ""}><i>${done.includes(i) ? i + 1 : ""}</i>${t}</button>`).join("")}</div>
-      <div class="pcol">${mix.map(i => `<button type="button" class="pb${done.includes(i) ? " done c" + i : ""}" data-pr="${i}" ${done.includes(i) ? "disabled" : ""}><i>${done.includes(i) ? i + 1 : ""}</i>${R[i]}</button>`).join("")}</div>`;
+    box.innerHTML = `<div class="pcol">${L.map((t,i) => `<button type="button" class="pb${done.includes(i) ? " done c" + i : ""}${st.sel === i ? " act" : ""}" data-pl="${i}" ${done.includes(i) ? "disabled" : ""}><i>${done.includes(i) ? i + 1 : ""}</i><span>${t}</span></button>`).join("")}</div>
+      <div class="pcol">${mix.map(i => `<button type="button" class="pb${done.includes(i) ? " done c" + i : ""}" data-pr="${i}" ${done.includes(i) ? "disabled" : ""}><i>${done.includes(i) ? i + 1 : ""}</i><span>${R[i]}</span></button>`).join("")}</div>`;
     if(done.length === L.length){ fb.className = "fb ok"; fb.textContent = "Усі пари з’єднано ✓"; } };
   box.addEventListener("click", e => {
     const l = e.target.closest("[data-pl]"), r = e.target.closest("[data-pr]"), done = W().done;

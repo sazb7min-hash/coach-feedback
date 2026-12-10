@@ -101,6 +101,7 @@ ul.sum li{margin-bottom:4px}
 #toast{pointer-events:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--sun);color:var(--ink);font-weight:900;padding:10px 18px;border-radius:24px;box-shadow:0 6px 18px #0005;display:none;z-index:20;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 .window{width:100%;display:block;margin:6px 0 14px}
 @media(max-width:600px){body{font-size:16px}.top .t{display:none}.ctl label{grid-template-columns:6.6em minmax(0,1fr) 3em;font-size:14px}.stmt{font-size:19px}}
+.pb>span i{flex:initial;width:auto;height:auto;border-radius:0;background:none;display:inline;color:inherit;font-size:inherit;font-style:italic}.pb>span{min-width:0;font-weight:500}.pb>span b{font-weight:900}.pb>span code{word-break:break-all}
 </style>
 <style>
 .cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -291,6 +292,7 @@ pre.code,.qt pre{font-family:'JetBrains Mono',Consolas,'Courier New',monospace;b
 .props{grid-template-columns:1fr!important}.prop span{font-weight:700}.prop .ln{display:block;font-style:normal;margin:3px 0}.prop .ln+.ln{border-top:1px dashed #14213d22;padding-top:4px}.prop code{background:#eaf1ff;color:#14213d;border-radius:6px;padding:1px 6px}
 .lbl{background:#fff;border:4px solid #14213d;border-radius:16px;padding:12px;color:#14213d;margin-top:10px}.lbl .r{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #ccd;padding:4px 0}.lbl .t{font-size:12px;font-weight:800;border-radius:8px;padding:1px 8px;white-space:nowrap;align-self:center}.t-t{background:#e3f0ff}.t-n{background:#fff1c2}.t-g{background:#dff7e6}.t-d{background:#ffe3dc}
 </style>
+
 </head>
 
 <header class="top">
@@ -646,8 +648,8 @@ function pairs(el, L, R, mix, key, pts, group){
   const box = document.createElement("div"); box.className = "pairs"; el.append(box, fb);
   const W = () => S.w["p_"+key] || (S.w["p_"+key] = {done:[], miss:0});
   st.draw = () => { const done = W().done;
-    box.innerHTML = `<div class="pcol">${L.map((t,i) => `<button type="button" class="pb${done.includes(i) ? " done c" + i : ""}${st.sel === i ? " act" : ""}" data-pl="${i}" ${done.includes(i) ? "disabled" : ""}><i>${done.includes(i) ? i + 1 : ""}</i>${t}</button>`).join("")}</div>
-      <div class="pcol">${mix.map(i => `<button type="button" class="pb${done.includes(i) ? " done c" + i : ""}" data-pr="${i}" ${done.includes(i) ? "disabled" : ""}><i>${done.includes(i) ? i + 1 : ""}</i>${R[i]}</button>`).join("")}</div>`;
+    box.innerHTML = `<div class="pcol">${L.map((t,i) => `<button type="button" class="pb${done.includes(i) ? " done c" + i : ""}${st.sel === i ? " act" : ""}" data-pl="${i}" ${done.includes(i) ? "disabled" : ""}><i>${done.includes(i) ? i + 1 : ""}</i><span>${t}</span></button>`).join("")}</div>
+      <div class="pcol">${mix.map(i => `<button type="button" class="pb${done.includes(i) ? " done c" + i : ""}" data-pr="${i}" ${done.includes(i) ? "disabled" : ""}><i>${done.includes(i) ? i + 1 : ""}</i><span>${R[i]}</span></button>`).join("")}</div>`;
     if(done.length === L.length){ fb.className = "fb ok"; fb.textContent = "Усі пари з’єднано ✓"; } };
   box.addEventListener("click", e => {
     const l = e.target.closest("[data-pl]"), r = e.target.closest("[data-pr]"), done = W().done;
@@ -797,10 +799,10 @@ pairs($("pBly"), ["Блоки команд","Область складання �
 word($("wReb"), "РОЗМІТКА", "reb", 20, "Ребус уроку 20: мова HTML — мова …");
 word($("wReb2"), "ВЕБСТОРІНКА", "reb2", 20, "Ребус уроку 21: її показує браузер");
 quiz($("qFin"), [
-  {q:"Команди мови HTML називаються…", a:["Теги","Блоки","Файли"], r:0, x:"Теги пишуть у кутових дужках < >."},
-  {q:"Який тег робить текст напівжирним?", a:["<b>","<i>","<u>"], r:0, x:"b — bold (жирний)."},
-  {q:"Як записати закриваючий тег курсиву?", a:["</i>","<i/>","<<i>>"], r:0, x:"Закриваючий тег має скісну риску /."},
-  {q:"Що з’явиться на вкладці браузера?", a:["Текст із тегу <title>","Текст із тегу <b>","Нічого"], r:0, x:"title — назва сторінки."},
+  {q:"Команди мови HTML називаються…", a:["Теги","Блоки","Файли"], r:0, x:"Теги пишуть у кутових дужках &lt; &gt;."},
+  {q:"Який тег робить текст напівжирним?", a:[T("<b>"),T("<i>"),T("<u>")], r:0, x:"b — bold (жирний)."},
+  {q:"Як записати закриваючий тег курсиву?", a:[T("</i>"),T("<i/>"),T("<<i>>")], r:0, x:"Закриваючий тег має скісну риску /."},
+  {q:"Що з’явиться на вкладці браузера?", a:["Текст із тегу "+T("<title>"),"Текст із тегу "+T("<b>"),"Нічого"], r:0, x:"title — назва сторінки."},
   {q:"Пара тегів — відкриваючий і закриваючий — це…", a:["Контейнер","Атрибут","Браузер"], r:0, x:"Як два коржі торта 🎂"}
 ], "fin", 10, "fin");
 
@@ -938,7 +940,7 @@ const LINK = (() => {
     addEventListener("pagehide", () => { if(!ready) return; keep(snap()); });
     addEventListener("online", () => save().catch(() => {}));
   }
-function askGuest(){ return new Promise(res => { const w = document.createElement("div");
+  function askGuest(){ return new Promise(res => { const w = document.createElement("div");
       w.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(10,20,40,.6);display:flex;align-items:center;justify-content:center;padding:16px";
       w.innerHTML = `<div style="background:#fff;color:#14213d;border-radius:18px;padding:20px;max-width:380px;width:100%;font-family:inherit;box-shadow:0 10px 30px rgba(0,0,0,.3)">
         <div style="font-size:20px;font-weight:900;margin-bottom:6px">✍ Введіть свої ім’я та прізвище</div>
