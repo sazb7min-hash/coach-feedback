@@ -79,6 +79,7 @@ table.res th{text-align:left;color:var(--muted);font-weight:700;font-size:12.5px
 table.res td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 .grade{display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:10px;font-weight:800;background:var(--blue-soft);color:var(--blue)}
 .grade.hi{background:var(--blue);color:#fff} .grade.lo{background:var(--red-soft);color:var(--red)}
+tr.tst>td{background:var(--red-soft)} tr.tst>td:first-child{box-shadow:inset 5px 0 0 var(--red);padding-left:14px} tr.tst .tTag{color:var(--red);font-weight:800} tr.tst .grade{background:var(--red);color:#fff}
 .scroll-x{overflow-x:auto}
 .linkbox{display:flex;gap:8px;align-items:center;background:var(--bg);border-radius:12px;padding:10px 12px;font-size:13px;word-break:break-all}
 .qprev{border-left:4px solid var(--blue);padding-left:12px;margin:14px 0} .qprev>b{white-space:pre-wrap}
@@ -349,7 +350,7 @@ function home() {
     <h2>Що робимо?</h2>
     <button class="tile" id="tCls"><div class="ic">👥</div><div><b>Додати клас</b><span>Новий клас і список учнів</span></div><div class="chev">›</div></button>
     <button class="tile y" id="tNew"><div class="ic">📝</div><div><b>Додати новий тест</b><span>Заявка для Claude з критеріями</span></div><div class="chev">›</div></button>
-    <button class="tile k" id="tRes"><div class="ic">📊</div><div><b>Результати тестів</b><span>За датою або за класом</span></div><div class="chev">›</div></button>
+    <button class="tile k" id="tRes"><div class="ic">📊</div><div><b>Результати учнів</b><span>Тести й уроки: за датою або за класом</span></div><div class="chev">›</div></button>
     <button class="tile g" id="tSfn"><div class="ic">🏡</div><div><b>Перевірка СФН</b><span>Сімейна форма навчання · 5–11 класи</span></div><div class="chev">›</div></button>
     <button class="tile r" id="tReset"><div class="ic">🔄</div><div><b>Повернути всіх учнів на старт</b><span>Відкриті уроки й ігри на всіх пристроях учнів перейдуть на сторінку входу (тести, що тривають, не перериваються)</span></div><div class="chev">›</div></button>
     <button class="tile" id="tAll"><div class="ic">📋</div><div><b>Мої тести</b><span>Усі створені тести та чернетки</span></div><div class="chev">›</div></button>
@@ -1100,13 +1101,13 @@ async function studentRes(studentId) {
       <div class="card" style="margin:0;text-align:center"><div class="muted small">Середня за уроки</div><div style="font-size:26px;font-weight:800">${lavg != null ? lavg : '—'}</div></div>
     </div>
     ${items.length ? `<div class="card scroll-x"><table class="res"><thead><tr><th>Тема</th><th>Оцінка</th><th>Час</th></tr></thead><tbody>
-      ${items.map((x, i) => x.kind === 'test' ? (r => `<tr data-i="${i}" style="cursor:pointer"><td><b>${esc(r.title)}</b><br><span class="small muted">📝 Тест · ${esc(r.date)}</span> <span class="pill ${STATUS[r.status][1]}">${STATUS[r.status][0]}</span></td>
+      ${items.map((x, i) => x.kind === 'test' ? (r => `<tr class="tst" data-i="${i}" style="cursor:pointer"><td><b>${esc(r.title)}</b><br><span class="small tTag">📝 Тест · ${esc(r.date)}</span> <span class="pill ${STATUS[r.status][1]}">${STATUS[r.status][0]}</span></td>
         <td>${r.score != null ? gr(r.score) : '—'}</td>
         <td class="small">${fmtDur(r.durationSec)}${r.leaves ? `<br><span style="color:var(--red);font-weight:700">виходи: ${r.leaves}</span>` : ''}</td></tr>`)(x.r)
         : `<tr data-i="${i}" style="cursor:pointer"><td><b>${x.l.num ? 'Урок ' + x.l.num + '. ' : ''}${esc(x.l.title)}</b><br><span class="small muted">🎓 Урок · ${esc(dD(x.t))}</span> ${x.me.started ? `<span class="pill ${LST[x.me.status][1]}">${LST[x.me.status][0]}</span>` : ''}</td>
         <td>${x.me.started ? `${gr(x.grade)}<br><span class="muted small">🪙 ${x.me.coins}/${x.me.maxCoins}</span>` : '<span style="color:var(--red);font-weight:800;white-space:nowrap">не пройдено</span>'}</td>
         <td class="small">${x.me.started ? fmtDur(x.me.activeSec) : '—'}</td></tr>`).join('')}
-    </tbody></table></div><div class="small muted" style="margin:0 4px">Тести й уроки разом, нові зверху. Оцінка за урок — 12-бальна, за відсотком монет. «Не пройдено» — клас урок проходив, а учень його не відкривав. Натисни на рядок, щоб побачити відповіді учня.</div>` : '<div class="card empty">Учень ще не писав тестів і не проходив уроків.</div>'}
+    </tbody></table></div><div class="small muted" style="margin:0 4px">Тести (червоні рядки) й уроки разом, нові зверху. Оцінка за урок — 12-бальна, за відсотком монет. «Не пройдено» — клас урок проходив, а учень його не відкривав. Натисни на рядок, щоб побачити відповіді учня.</div>` : '<div class="card empty">Учень ще не писав тестів і не проходив уроків.</div>'}
   </div>`);
   $app.querySelectorAll('tbody tr').forEach(tr => tr.onclick = () => { const x = items[+tr.dataset.i];
     if (x.kind === 'test') go(attemptDetail, x.r.attemptId); else if (x.me.runId) go(runDetail, x.me.runId); else toast('Учень не відкривав цей урок'); });
@@ -1114,7 +1115,7 @@ async function studentRes(studentId) {
 
 // ---------- результати ----------
 function resultsHome() {
-  render(header('Результати тестів', '', true) + `<div class="wrap">
+  render(header('Результати учнів', '', true) + `<div class="wrap">
     <button class="tile" id="byD"><div class="ic">📅</div><div><b>Обрати дату</b><span>Тести, створені в цей день</span></div><div class="chev">›</div></button>
     <button class="tile" id="byC"><div class="ic">👥</div><div><b>Обрати клас</b><span>Класи згруповані за паралелями: 5-ті, 6-ті…</span></div><div class="chev">›</div></button>
   </div>`);
