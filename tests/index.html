@@ -1075,18 +1075,41 @@ async function classStudentsRes(classId) {
 async function studentRes(studentId) {
   render(header('Учень', '', true) + spinner());
   let R; try { R = await api('student.results', { studentId }); } catch (e) { toast(e.message, 'red'); return; }
+  // уроки класу: беремо уроки паралелі, які клас уже проходив (хтось із класу відкривав урок)
+  let LR = [];
+  try {
+    const [CL, LL] = await Promise.all([api('classes.list'), api('lessons.list')]);
+    const c = CL.classes.find(x => x.id === R.classId), g = c ? (+c.grade || gradeOfName(c.name)) : gradeOfName(R.className);
+    const L = LL.lessons.filter(l => !l.grade || +l.grade === g);
+    const res = await Promise.all(L.map(l => api('lesson.results', { lessonId: l.id, classId: R.classId }).then(r => r.groups[0] ? r.groups[0].rows : []).catch(() => [])));
+    L.forEach((l, i) => { const rows = res[i], me = rows.find(r => r.studentId === studentId) || {}, st = rows.map(r => r.started).filter(Boolean);
+      if (!st.length && !me.started) return; // урок ще не проходили в класі
+      const t = me.started || Math.min(...st);
+      LR.push({ kind: 'lesson', l, me, t, done: me.coins != null && !!me.started, grade: me.started ? lGrade(me.coins, me.maxCoins || l.maxCoins) : null }); });
+  } catch (e) { toast('Уроки не завантажилися: ' + e.message, 'red'); }
+  const items = R.rows.map(r => ({ kind: 'test', r, t: r.started || 0 })).concat(LR).sort((a, b) => b.t - a.t);
+  const ld = LR.filter(x => x.done), lavg = ld.length ? Math.round(ld.reduce((a, x) => a + x.grade, 0) / ld.length * 10) / 10 : null;
+  const gr = v => `<span class="grade ${v >= 10 ? 'hi' : v <= 3 ? 'lo' : ''}">${v}</span>`, dD = t => t ? new Date(t).toLocaleDateString('uk-UA') : '';
   render(header(R.student, R.className, true) + `<div class="wrap">
     <div class="row" style="margin-bottom:12px">
       <div class="card" style="margin:0;text-align:center"><div class="muted small">Тестів</div><div style="font-size:26px;font-weight:800">${R.rows.length}</div></div>
-      <div class="card" style="margin:0;text-align:center"><div class="muted small">Середня оцінка</div><div style="font-size:26px;font-weight:800">${R.avg != null ? R.avg : '—'}</div></div>
+      <div class="card" style="margin:0;text-align:center"><div class="muted small">Середня за тести</div><div style="font-size:26px;font-weight:800">${R.avg != null ? R.avg : '—'}</div></div>
     </div>
-    ${R.rows.length ? `<div class="card scroll-x"><table class="res"><thead><tr><th>Тест</th><th>Оцінка</th><th>Час</th></tr></thead><tbody>
-      ${R.rows.map((r, i) => `<tr data-i="${i}" style="cursor:pointer"><td><b>${esc(r.title)}</b><br><span class="small muted">${esc(r.date)}</span> <span class="pill ${STATUS[r.status][1]}">${STATUS[r.status][0]}</span></td>
-        <td>${r.score != null ? `<span class="grade ${r.score >= 10 ? 'hi' : r.score <= 3 ? 'lo' : ''}">${r.score}</span>` : '—'}</td>
-        <td class="small">${fmtDur(r.durationSec)}${r.leaves ? `<br><span style="color:var(--red);font-weight:700">виходи: ${r.leaves}</span>` : ''}</td></tr>`).join('')}
-    </tbody></table></div><div class="small muted" style="margin:0 4px">Натисни на тест, щоб побачити відповіді учня.</div>` : '<div class="card empty">Учень ще не писав тестів.</div>'}
+    <div class="row" style="margin-bottom:12px">
+      <div class="card" style="margin:0;text-align:center"><div class="muted small">Уроків пройдено</div><div style="font-size:26px;font-weight:800">${ld.length}<span class="muted" style="font-size:15px"> / ${LR.length}</span></div></div>
+      <div class="card" style="margin:0;text-align:center"><div class="muted small">Середня за уроки</div><div style="font-size:26px;font-weight:800">${lavg != null ? lavg : '—'}</div></div>
+    </div>
+    ${items.length ? `<div class="card scroll-x"><table class="res"><thead><tr><th>Тема</th><th>Оцінка</th><th>Час</th></tr></thead><tbody>
+      ${items.map((x, i) => x.kind === 'test' ? (r => `<tr data-i="${i}" style="cursor:pointer"><td><b>${esc(r.title)}</b><br><span class="small muted">📝 Тест · ${esc(r.date)}</span> <span class="pill ${STATUS[r.status][1]}">${STATUS[r.status][0]}</span></td>
+        <td>${r.score != null ? gr(r.score) : '—'}</td>
+        <td class="small">${fmtDur(r.durationSec)}${r.leaves ? `<br><span style="color:var(--red);font-weight:700">виходи: ${r.leaves}</span>` : ''}</td></tr>`)(x.r)
+        : `<tr data-i="${i}" style="cursor:pointer"><td><b>${x.l.num ? 'Урок ' + x.l.num + '. ' : ''}${esc(x.l.title)}</b><br><span class="small muted">🎓 Урок · ${esc(dD(x.t))}</span> ${x.me.started ? `<span class="pill ${LST[x.me.status][1]}">${LST[x.me.status][0]}</span>` : ''}</td>
+        <td>${x.me.started ? `${gr(x.grade)}<br><span class="muted small">🪙 ${x.me.coins}/${x.me.maxCoins}</span>` : '<span style="color:var(--red);font-weight:800;white-space:nowrap">не пройдено</span>'}</td>
+        <td class="small">${x.me.started ? fmtDur(x.me.activeSec) : '—'}</td></tr>`).join('')}
+    </tbody></table></div><div class="small muted" style="margin:0 4px">Тести й уроки разом, нові зверху. Оцінка за урок — 12-бальна, за відсотком монет. «Не пройдено» — клас урок проходив, а учень його не відкривав. Натисни на рядок, щоб побачити відповіді учня.</div>` : '<div class="card empty">Учень ще не писав тестів і не проходив уроків.</div>'}
   </div>`);
-  $app.querySelectorAll('tbody tr').forEach(tr => tr.onclick = () => go(attemptDetail, R.rows[+tr.dataset.i].attemptId));
+  $app.querySelectorAll('tbody tr').forEach(tr => tr.onclick = () => { const x = items[+tr.dataset.i];
+    if (x.kind === 'test') go(attemptDetail, x.r.attemptId); else if (x.me.runId) go(runDetail, x.me.runId); else toast('Учень не відкривав цей урок'); });
 }
 
 // ---------- результати ----------
