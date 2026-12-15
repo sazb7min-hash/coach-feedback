@@ -79,7 +79,7 @@ table.res th{text-align:left;color:var(--muted);font-weight:700;font-size:12.5px
 table.res td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 .grade{display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:10px;font-weight:800;background:var(--blue-soft);color:var(--blue)}
 .grade.hi{background:var(--blue);color:#fff} .grade.lo{background:var(--red-soft);color:var(--red)}
-tr.tst>td{background:var(--red-soft)} tr.tst>td:first-child{box-shadow:inset 5px 0 0 var(--red);padding-left:14px} tr.tst .tTag{color:var(--red);font-weight:800} tr.tst .grade{background:var(--red);color:#fff}
+tr.tst>td{background:var(--red-soft)} tr.tst>td:first-child{box-shadow:inset 5px 0 0 var(--red);padding-left:14px} tr.tst:not(.tstR)>td{border-bottom:0} tr.tstR>td{padding-bottom:10px} tr.tst .tTag{color:var(--red);font-weight:800} tr.tst .grade{background:var(--red);color:#fff}
 .scroll-x{overflow-x:auto}
 .linkbox{display:flex;gap:8px;align-items:center;background:var(--bg);border-radius:12px;padding:10px 12px;font-size:13px;word-break:break-all}
 .qprev{border-left:4px solid var(--blue);padding-left:12px;margin:14px 0} .qprev>b{white-space:pre-wrap}
@@ -1103,13 +1103,16 @@ async function studentRes(studentId) {
     ${items.length ? `<div class="card scroll-x"><table class="res"><thead><tr><th>Тема</th><th>Оцінка</th><th>Час</th></tr></thead><tbody>
       ${items.map((x, i) => x.kind === 'test' ? (r => `<tr class="tst" data-i="${i}" style="cursor:pointer"><td><b>${esc(r.title)}</b><br><span class="small tTag">📝 Тест · ${esc(r.date)}</span> <span class="pill ${STATUS[r.status][1]}">${STATUS[r.status][0]}</span></td>
         <td>${r.score != null ? gr(r.score) : '—'}</td>
-        <td class="small">${fmtDur(r.durationSec)}${r.leaves ? `<br><span style="color:var(--red);font-weight:700">виходи: ${r.leaves}</span>` : ''}</td></tr>`)(x.r)
+        <td class="small">${fmtDur(r.durationSec)}${r.leaves ? `<br><span style="color:var(--red);font-weight:700">виходи: ${r.leaves}</span>` : ''}</td></tr><tr class="tst tstR"><td colspan="3" style="padding-top:0;text-align:right"><button class="btn b-ghost" data-rst="${esc(r.attemptId)}" style="width:auto;padding:6px 14px;font-size:14px">↺ Дозволити учню пройти ще раз</button></td></tr>`)(x.r)
         : `<tr data-i="${i}" style="cursor:pointer"><td><b>${x.l.num ? 'Урок ' + x.l.num + '. ' : ''}${esc(x.l.title)}</b><br><span class="small muted">🎓 Урок · ${esc(dD(x.t))}</span> ${x.me.started ? `<span class="pill ${LST[x.me.status][1]}">${LST[x.me.status][0]}</span>` : ''}</td>
-        <td>${x.me.started ? `${gr(x.grade)}<br><span class="muted small">🪙 ${x.me.coins}/${x.me.maxCoins}</span>` : '<span style="color:var(--red);font-weight:800;white-space:nowrap">не пройдено</span>'}</td>
+        <td>${x.me.started ? `${gr(x.grade)}<br><span class="muted small" style="white-space:nowrap">${x.me.coins}/${x.me.maxCoins} мон.</span>` : '<span style="color:var(--red);font-weight:800;white-space:nowrap">не пройдено</span>'}</td>
         <td class="small">${x.me.started ? fmtDur(x.me.activeSec) : '—'}</td></tr>`).join('')}
     </tbody></table></div><div class="small muted" style="margin:0 4px">Тести (червоні рядки) й уроки разом, нові зверху. Оцінка за урок — 12-бальна, за відсотком монет. «Не пройдено» — клас урок проходив, а учень його не відкривав. Натисни на рядок, щоб побачити відповіді учня.</div>` : '<div class="card empty">Учень ще не писав тестів і не проходив уроків.</div>'}
   </div>`);
-  $app.querySelectorAll('tbody tr').forEach(tr => tr.onclick = () => { const x = items[+tr.dataset.i];
+  $app.querySelectorAll('[data-rst]').forEach(b => b.onclick = async ev => { ev.stopPropagation();
+    if (!await confirmBox(`Дозволити ${R.student} пройти тест ще раз? Ця спроба буде видалена.`, 'Дозволити')) return;
+    try { await api('attempt.reset', { attemptId: b.dataset.rst }); AC.clear(); toast('Готово — учень може пройти тест знову'); studentRes(studentId); } catch (e) { toast(e.message, 'red'); } });
+  $app.querySelectorAll('tbody tr[data-i]').forEach(tr => tr.onclick = () => { const x = items[+tr.dataset.i];
     if (x.kind === 'test') go(attemptDetail, x.r.attemptId); else if (x.me.runId) go(runDetail, x.me.runId); else toast('Учень не відкривав цей урок'); });
 }
 
