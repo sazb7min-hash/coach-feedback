@@ -1602,7 +1602,9 @@ async function studentStart(testId) {
     sn.disabled = !sc.value; startBtn.disabled = true;
   }
   sc.onchange = fillNames; sn.onchange = () => startBtn.disabled = !sn.value;
-  startBtn.onclick = async () => { startBtn.disabled = true; startBtn.textContent = 'Завантажую…'; await runTest(testId, sn.value).catch(e => { toast(e.message, 'red'); startBtn.disabled = false; startBtn.textContent = 'Приступити до тесту'; }); };
+  startBtn.onclick = async () => { const st = I.students.find(x => x.id === sn.value), cl = I.classes.find(c => c.id === sc.value);
+    if (!(await confirmBox(`Це ти: ${st ? st.name : ''}${cl ? ', ' + cl.name : ''}?`, 'Так, це я'))) return;
+    startBtn.disabled = true; startBtn.textContent = 'Завантажую…'; await runTest(testId, sn.value).catch(e => { toast(e.message, 'red'); startBtn.disabled = false; startBtn.textContent = 'Приступити до тесту'; }); };
 }
 
 async function runTest(testId, studentId) {
