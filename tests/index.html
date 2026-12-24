@@ -1335,6 +1335,7 @@ async function lessonStart(lessonId) {
   
   goL.onclick = async () => {
     const s = I.students.find(x => x.id === sn.value), c = I.classes.find(x => x.id === sc.value);
+    if (!(await famGuard(I, s, c, fill))) return;
     try { localStorage.setItem(LKEY, JSON.stringify({ id: s.id, name: s.name, cls: c ? c.name : '' })); } catch (e) {}
     goL.disabled = true; goL.textContent = 'Відкриваю…';
     try { const r = await api('lesson.start', { lessonId, studentId: s.id, dev: devId() }); location.href = lessonUrl(r.path, r); }
@@ -1583,6 +1584,17 @@ async function exportTable(title, H, data, kind, sheet = 'Аркуш') {
   } catch (e) { toast(e.message, 'red'); }
 }
 
+// Учень є і в звичайному класі, і в класі сімейної форми → проходить лише через сімейну форму
+async function famGuard(I, st, cl, fill) {
+  const isFam = c => !!c && /сімейн/i.test(c.name || ''), norm = n => String(n || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!st || !cl || isFam(cl) || /^(учитель|вчитель) (учитель|вчитель)$/.test(norm(st.name))) return true;
+  const f = I.students.find(x => x.id !== st.id && norm(x.name) === norm(st.name) && isFam(I.classes.find(c => c.id === x.classId)));
+  if (!f) return true;
+  const fc = I.classes.find(c => c.id === f.classId);
+  if (await confirmBox(`Ти навчаєшся на сімейній формі. Перейди, будь ласка, до класу «${fc.name}» і обери себе там.`, 'Перейти')) { sc.value = fc.id; fill(); sn.value = f.id; sn.onchange(); }
+  return false;
+}
+
 // ================= УЧЕНЬ =================
 async function studentStart(testId) {
   render(header('Тест', 'Завантаження…') + spinner());
@@ -1603,6 +1615,7 @@ async function studentStart(testId) {
   }
   sc.onchange = fillNames; sn.onchange = () => startBtn.disabled = !sn.value;
   startBtn.onclick = async () => { const st = I.students.find(x => x.id === sn.value), cl = I.classes.find(c => c.id === sc.value);
+    if (!(await famGuard(I, st, cl, fillNames))) return;
     if (!(await confirmBox(`Це ти: ${st ? st.name : ''}${cl ? ', ' + cl.name : ''}?`, 'Так, це я'))) return;
     startBtn.disabled = true; startBtn.textContent = 'Завантажую…'; await runTest(testId, sn.value).catch(e => { toast(e.message, 'red'); startBtn.disabled = false; startBtn.textContent = 'Приступити до тесту'; }); };
 }
