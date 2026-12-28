@@ -132,7 +132,7 @@ table.rt tr.me td{background:rgba(255,210,63,.18)}
       <h2>👥 Однокласники в шахах</h2>
       <div class="muted" id="onMsg">Підключаюся…</div>
       <div class="plist" id="plist"></div>
-      <div class="muted" style="margin-top:10px">Натисни «⚔ Викликати» — однокласник отримає запрошення. Партія: <b>10 хвилин</b> кожному.</div>
+      <div class="muted" style="margin-top:10px">Натисни «⚔ Викликати» — суперник отримає запрошення. Партія: <b>10 хвилин</b> кожному.</div>
     </div>
     <div class="card wide" id="cRate">
       <h2>🏆 Рейтинг класу</h2>
@@ -646,7 +646,7 @@ $("bResign").onclick = async () => {
 $("bDraw").onclick = () => { if(G.mode === "pvp" && G.g && G.g.st === "play"){ if(G.g.dr === G.my){ toast("Пропозицію вже надіслано"); return; } gRef.child("dr").set(G.my); toast("🤝 Пропозицію нічиєї надіслано"); } };
 $("bChange").onclick = async () => {
   if(G.mode === "pvp" && G.g && G.g.st === "play" && !G.over){ if(!(await ask("Вийти з партії? Це зарахується як поразка.", "Вийти"))) return; await pvpResign(); }
-  leaveNet(); location.href = "../index.html?s=" + encodeURIComponent(SID) + apiQ;
+  leaveNet(); if(FAMILY && !SID){ location.reload(); return; } location.href = "../index.html?s=" + encodeURIComponent(SID) + apiQ;
 };
 
 /* ================= МЕРЕЖА (Firebase) ================= */
@@ -658,11 +658,13 @@ function loadJS(u){ return new Promise((ok, no) => { const e = document.createEl
 async function loadFB(){ if(window.firebase && firebase.database) return; const V = "https://www.gstatic.com/firebasejs/10.12.2/"; await loadJS(V + "firebase-app-compat.js"); await Promise.all([loadJS(V + "firebase-auth-compat.js"), loadJS(V + "firebase-database-compat.js")]); }
 const TS = () => firebase.database.ServerValue.TIMESTAMP;
 const keyOf = s => String(s || "клас").replace(/[.#$\[\]\/\s]+/g, "_").slice(0, 40);
+const FAMILY = /^[\w-]{1,20}$/.test(QP.get("family") || "") ? QP.get("family") : (QP.has("family") ? "1" : "");
+const roomKey = () => FAMILY ? "family_" + FAMILY : keyOf(clsName);
 function fbErr(e){ console.error(e); const m = String(e && (e.code || e.message) || e); $("onMsg").innerHTML = `<div class="err">⚠ Онлайн-гра недоступна: ${esc(m)}. Можна грати з ботом.</div>`; netStatus("🔴 офлайн"); }
 async function startNet(){
   try {
     await loadFB(); firebase.initializeApp(FIREBASE_CONFIG); await firebase.auth().signInAnonymously(); uid = firebase.auth().currentUser.uid;
-    db = firebase.database(); R = db.ref("rooms/chess_" + keyOf(clsName));
+    db = firebase.database(); R = db.ref("rooms/chess_" + roomKey());
     db.ref(".info/serverTimeOffset").on("value", s => off = s.val() || 0);
     db.ref(".info/connected").on("value", s => netStatus(s.val() ? "🟢 онлайн" : "🟡 з’єднуюся…"));
     const me = R.child("on/" + uid); me.onDisconnect().remove();
@@ -673,7 +675,7 @@ async function startNet(){
     R.child("inv/" + uid).on("value", s => drawInvites(s.val() || {}), fbErr);
     R.child("ans/" + uid).on("child_added", s => onAnswer(s.key, s.val()), fbErr);
     R.child("stats").on("value", s => { stats = s.val() || {}; drawRating(); }, fbErr);
-    const lg = LS.get("chess_gid", null); if(lg && lg.room === keyOf(clsName)) R.child("games/" + lg.gid).once("value").then(s => { const g = s.val(); if(g && g.st === "play" && (g.w === uid || g.b === uid)) joinGame(lg.gid); });
+    const lg = LS.get("chess_gid", null); if(lg && lg.room === roomKey()) R.child("games/" + lg.gid).once("value").then(s => { const g = s.val(); if(g && g.st === "play" && (g.w === uid || g.b === uid)) joinGame(lg.gid); });
   } catch(e){ fbErr(e); }
 }
 function setPresence(s){ if(ONLINE) R.child("on/" + uid).update({s, t:TS()}).catch(() => {}); }
@@ -683,7 +685,7 @@ function drawPlayers(){
   const now = netNow(), list = Object.keys(players).filter(k => k !== uid && players[k] && now - (players[k].t || 0) < 75000).sort((a, b) => String(players[a].n).localeCompare(String(players[b].n), "uk"));
   $("plist").innerHTML = list.length ? list.map(k => { const p = players[k], busy = p.s === "pvp" || p.s === "bot", wait = invOut && invOut.to === k;
     return `<div class="prow"><span class="dot${busy ? " busy" : ""}"></span><span class="nm">${esc(p.n)}</span><span class="stt">${p.s === "pvp" ? "грає партію" : p.s === "bot" ? "грає з ботом" : "вільний"}</span>${wait ? `<button class="btn w s" data-cancel="${k}">⏳ Скасувати</button>` : `<button class="btn s" data-inv="${k}">⚔ Викликати</button>`}</div>`; }).join("")
-    : `<div class="muted">Поки що в шахах нікого з твого класу немає. Попроси друга відкрити «Шахи» — він з’явиться тут.</div>`;
+    : `<div class="muted">${FAMILY ? "Поки що нікого немає. Надішли рідним це посилання — вони з’являться тут." : "Поки що в шахах нікого з твого класу немає. Попроси друга відкрити «Шахи» — він з’явиться тут."}</div>`;
 }
 setInterval(() => { if(ONLINE) drawPlayers(); }, 15000);
 $("plist").onclick = e => {
@@ -719,7 +721,7 @@ function onAnswer(from, a){
 }
 function joinGame(gid){
   if(gRef) gRef.off(); closeDlg(); $("invs").innerHTML = "";
-  gRef = R.child("games/" + gid); LS.set("chess_gid", {room:keyOf(clsName), gid});
+  gRef = R.child("games/" + gid); LS.set("chess_gid", {room:roomKey(), gid});
   Object.assign(G, {mode:"pvp", st:C.newGame(), moves:[], sans:[], sel:-1, over:null, busy:false, gid, g:null, undo:0});
   showGame(); setPresence("pvp");
   gRef.on("value", s => onGame(s.val()), fbErr);
@@ -771,7 +773,7 @@ function checkGone(){ const g = G.g; if(!g || g.st !== "play" || G.over) return;
 
 /* ================= РЕЙТИНГ ================= */
 let stats = {};
-const sidKey = () => keyOf(SID || ("u_" + uid));
+const sidKey = () => SID ? keyOf(SID) : FAMILY ? "n_" + keyOf(myName) : keyOf("u_" + uid);
 function saveStat(res, bot){
   if(!ONLINE) return; const key = (bot ? "b_" : "p_") + (G.gid || G.moves.join("").slice(0, 40) + G.moves.length), done = LS.get("chess_done", []);
   if(done.includes(key)) return; done.push(key); LS.set("chess_done", done.slice(-60));
@@ -783,7 +785,7 @@ function saveStat(res, bot){
 function drawRating(){
   const rows = Object.keys(stats).map(k => Object.assign({k}, stats[k])).filter(r => (r.w || 0) + (r.d || 0) + (r.l || 0) + (r.bw || 0) > 0)
     .sort((a, b) => (b.w || 0) - (a.w || 0) || (b.d || 0) - (a.d || 0) || (a.l || 0) - (b.l || 0) || (b.bl || 0) - (a.bl || 0) || (b.bw || 0) - (a.bw || 0));
-  $("rate").innerHTML = rows.length ? `<table class="rt"><tr><th>#</th><th>Учень</th><th>🏆 Перемоги</th><th>🤝 Нічиї</th><th>Поразки</th><th>🤖 Бот</th></tr>${rows.map((r, i) => `<tr class="${r.k === sidKey() ? "me" : ""}"><td>${i + 1}</td><td>${esc(shortName(r.n))}</td><td>${r.w || 0}</td><td>${r.d || 0}</td><td>${r.l || 0}</td><td>${r.bw ? r.bw + " (рів. " + (r.bl || 1) + ")" : "—"}</td></tr>`).join("")}</table><div class="muted" style="margin-top:8px">Перемоги, нічиї й поразки — у партіях з однокласниками. «🤖 Бот» — перемоги над ботом без кнопки «Назад» (у дужках — найвищий рівень).</div>`
+  $("rate").innerHTML = rows.length ? `<table class="rt"><tr><th>#</th><th>${FAMILY ? "Гравець" : "Учень"}</th><th>🏆 Перемоги</th><th>🤝 Нічиї</th><th>Поразки</th><th>🤖 Бот</th></tr>${rows.map((r, i) => `<tr class="${r.k === sidKey() ? "me" : ""}"><td>${i + 1}</td><td>${esc(shortName(r.n))}</td><td>${r.w || 0}</td><td>${r.d || 0}</td><td>${r.l || 0}</td><td>${r.bw ? r.bw + " (рів. " + (r.bl || 1) + ")" : "—"}</td></tr>`).join("")}</table><div class="muted" style="margin-top:8px">Перемоги, нічиї й поразки — у партіях ${FAMILY ? "з рідними" : "з однокласниками"}. «🤖 Бот» — перемоги над ботом без кнопки «Назад» (у дужках — найвищий рівень).</div>`
     : `<div class="muted">Ще немає зіграних партій. Стань першим у рейтингу класу!</div>`;
 }
 function refreshRating(){ drawRating(); }
@@ -798,6 +800,17 @@ applyTheme();
     catch(e){ let me = null; try { me = JSON.parse(localStorage.getItem("tester_me") || "null"); } catch(_){}
       myName = shortName(me && me.name || "Гравець"); fullName = me && me.name || myName; clsName = me && me.cls || "";
       $("onMsg").innerHTML = `<div class="err">⚠ ${esc(e.message)}. Гра з ботом працює.</div>`; }
+  } else if(FAMILY){
+    $("bChange").textContent = "🚪 Вийти"; $("cOnline").querySelector("h2").textContent = "👥 Рідні в шахах"; $("cRate").querySelector("h2").textContent = "🏆 Рейтинг сім’ї";
+    const box = document.createElement("div"); box.className = "card wide"; box.id = "cName";
+    box.innerHTML = `<h2>👋 Як тебе звати?</h2><div class="muted">Введи ім’я — під ним тебе бачитимуть рідні, які відкрили це посилання.</div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="nameIn" maxlength="20" autocomplete="off" placeholder="Наприклад: Тато" style="flex:1;min-width:180px;font-size:18px;padding:11px 13px;border-radius:12px;border:2px solid #ffffff55;background:#ffffff14;color:#fff"><button class="btn g" id="bName">▶ Увійти</button></div><div id="nameMsg" class="muted" style="margin-top:6px"></div>`;
+    $("lobby").prepend(box); $("nameIn").value = LS.get("chess_name", "");
+    $("onMsg").textContent = "Спершу введи своє ім’я вгорі."; netStatus("");
+    const go = () => { const nm = $("nameIn").value.trim().replace(/\s+/g, " ").slice(0, 20); if(!nm){ $("nameMsg").textContent = "✍ Введи ім’я"; $("nameIn").focus(); return; }
+      LS.set("chess_name", nm); myName = nm; fullName = nm; clsName = "сім’я"; box.remove();
+      $("who").textContent = myName; $("meLine").textContent = "👤 " + myName; $("onMsg").textContent = "Підключаюся…"; startNet(); };
+    $("bName").onclick = go; $("nameIn").onkeydown = e => { if(e.key === "Enter") go(); };
+    return;
   } else { myName = QP.get("name") || "Гість"; fullName = myName; clsName = QP.get("room") || "гості"; }
   $("who").textContent = myName + (clsName ? " · " + clsName : ""); $("meLine").textContent = "👤 " + myName + (clsName ? " · клас " + clsName : "");
   if(SID || QP.has("room")) startNet(); else { $("onMsg").innerHTML = '<div class="muted">Відкрий шахи зі сторінки «Мої уроки» → Ігри, щоб грати з однокласниками.</div>'; netStatus(""); drawRating(); }
