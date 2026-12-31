@@ -33,12 +33,16 @@ const SHOP = [
   { id: 't_new', k: 'title', n: 'Новачок', p: 0 }, { id: 't_talk', k: 'title', n: 'Балакун', p: 60 }, { id: 't_build', k: 'title', n: 'Будівельник', p: 120 },
   { id: 't_strat', k: 'title', n: 'Стратег', p: 200 }, { id: 't_star', k: 'title', n: 'Зірка чату', p: 350 }, { id: 't_leg', k: 'title', n: 'Легенда', p: 700 }, { id: 't_king', k: 'title', n: 'Володар Nexus', p: 1500 },
   { id: 'h_cap', k: 'hat', n: 'Кепка', p: 80, e: '🧢' }, { id: 'h_bow', k: 'hat', n: 'Бантик', p: 80, e: '🎀' }, { id: 'h_grad', k: 'hat', n: 'Академік', p: 150, e: '🎓' }, { id: 'h_hat', k: 'hat', n: 'Циліндр', p: 220, e: '🎩' }, { id: 'h_crown', k: 'hat', n: 'Корона', p: 500, e: '👑' },
+  { id: 'h_flower', k: 'hat', n: 'Квітка', p: 60, e: '🌸' }, { id: 'h_helm', k: 'hat', n: 'Каска', p: 120, e: '⛑️' }, { id: 'h_gem', k: 'hat', n: 'Діамант', p: 900, e: '💎' },
+  { id: 'p_chick', k: 'pet', n: 'Курча', p: 90, e: '🐥' }, { id: 'p_turt', k: 'pet', n: 'Черепаха', p: 140, e: '🐢' }, { id: 'p_owl', k: 'pet', n: 'Сова', p: 320, e: '🦉' }, { id: 'p_dino', k: 'pet', n: 'Динозавр', p: 650, e: '🦖' },
+  { id: 'f_mint', k: 'fr', n: 'М’ятна рамка', p: 120, c: '#5fe0b0' }, { id: 'f_pink', k: 'fr', n: 'Рожева рамка', p: 120, c: '#ff8f97' }, { id: 'f_gold', k: 'fr', n: 'Золота рамка', p: 400, c: '#ffd45e' },
+  { id: 'm_blue', k: 'bub', n: 'Океан', p: 100, c: '#1f4f9a' }, { id: 'm_green', k: 'bub', n: 'Ліс', p: 100, c: '#1f6a4d' }, { id: 'm_wine', k: 'bub', n: 'Вишня', p: 160, c: '#8a2f4d' }, { id: 'm_amb', k: 'bub', n: 'Бурштин', p: 220, c: '#7a4a12' },
   { id: 'p_cat', k: 'pet', n: 'Кіт', p: 180, e: '🐈' }, { id: 'p_dog', k: 'pet', n: 'Пес', p: 180, e: '🐕' }, { id: 'p_pen', k: 'pet', n: 'Пінгвін', p: 260, e: '🐧' }, { id: 'p_dra', k: 'pet', n: 'Дракон', p: 800, e: '🐉' },
   { id: 'c_mint', k: 'nick', n: 'М’ятний нік', p: 100, c: '#5fe0b0' }, { id: 'c_pink', k: 'nick', n: 'Рожевий нік', p: 100, c: '#ff9fb0' }, { id: 'c_gold', k: 'nick', n: 'Золотий нік', p: 250, c: '#ffd45e' }, { id: 'c_rain', k: 'nick', n: 'Веселковий нік', p: 600, c: 'rain' },
-  { id: 'b_gold', k: 'block', n: 'Блок золота', p: 150, b: 11 }, { id: 'b_crystal', k: 'block', n: 'Кристал', p: 200, b: 13 }, { id: 'b_rainbow', k: 'block', n: 'Веселковий блок', p: 250, b: 12 },
+  { id: 'b_gold', k: 'block', n: 'Блок золота', p: 150, b: 11 }, { id: 'b_crystal', k: 'block', n: 'Кристал', p: 200, b: 13 }, { id: 'b_rainbow', k: 'block', n: 'Веселковий блок', p: 250, b: 12 }, { id: 'b_lava', k: 'block', n: 'Лава', p: 180, b: 22 }, { id: 'b_font', k: 'block', n: 'Фонтан', p: 220, b: 23 },
 ];
 const ITEM = Object.fromEntries(SHOP.map(i => [i.id, i]));
-const KINDS = { title: 'Звання', hat: 'Капелюхи', pet: 'Улюбленці', nick: 'Колір ніка', block: 'Блоки для пісочниці' };
+const KINDS = { title: 'Звання', hat: 'Капелюхи', pet: 'Улюбленці', nick: 'Колір ніка', fr: 'Рамки аватара', bub: 'Колір повідомлень', block: 'Блоки для пісочниці' };
 const GAMES = {
   ttt: { n: 'Хрестики-нулики', d: 'Три в ряд на полі 3 на 3', c: '#ff8f97', w: 3, h: 3, k: 3 },
   c4: { n: 'Чотири в ряд', d: 'Кидай фішки, збери четвірку', c: '#5fe0b0', w: 7, h: 6, k: 4 },
@@ -46,13 +50,14 @@ const GAMES = {
 };
 const HAND = ['✊', '✌️', '✋'];
 const BG = [['#33327a', '#ffffff'], ['#ff8f97', '#2a0c12'], ['#5fe0b0', '#082a1e'], ['#ffd45e', '#2c2000'], ['#1f4f9a', '#ffffff'], ['#f3f1ff', '#17172b']];
+const EMO = ['👋', '😂', '❤️', '💃', '😮', '😴', '👍', '🎉'], REACT = ['❤️', '😂', '👍', '😮', '😢', '🔥'], STICK = ['😀', '😂', '😎', '🥳', '😍', '🤔', '😴', '😭', '😡', '🤯', '🙈', '👍', '👎', '👏', '🙏', '💪', '❤️', '🔥', '🎉', '🎄', '⛄', '⭐', '🍕', '🎮'];
 const FX = ['Дощ', 'Гойдалка', 'Пульс'], SEMO = ['🔥', '😂', '❤️', '🎮', '⭐', '🎉', '👑', '😎', '🐱', '⚡'];
 
 // ---------- state ----------
 let db, room, ready = false, owner = false, banned = new Set();
 let me = null, mine = {}, pend = {}, saving = false, priv = null;
 let P = {};                       // player id -> public profile
-let chat = [], dmIn = {}, dmOut = {}, games = [], shorts = [], online = new Map();
+let chat = [], dmIn = {}, dmOut = {}, games = [], shorts = [], parties = [], signs = {}, party, online = new Map();
 let tab = 'chat', peer = null, gid = null, bot = null, unsub = [], playersReady = false;
 const plain = {};                 // decrypted private messages by cipher text
 const nickHex = n => Array.from(new TextEncoder().encode(n.toLowerCase()), b => b.toString(16).padStart(2, '0')).join('');
@@ -116,7 +121,7 @@ const level = a => Math.floor(Math.sqrt(num(a?.xp) / 25)) + 1;
 // ---------- small shared pieces ----------
 const colorOf = a => /^#[0-9a-f]{6}$/i.test(a?.col) ? a.col : COLORS[0], heroOf = a => HEROES.includes(a?.av) ? a.av : '🙂';
 const wear = (a, k) => a?.own?.[a?.[k]] && ITEM[a[k]]?.k === k ? ITEM[a[k]] : null;
-function avatar(pid, cls = '') { const a = P[pid], hat = wear(a, 'hat'); return h('button.av' + cls + (online.has(pid) ? '.on' : ''), { type: 'button', style: `background:${colorOf(a)}`, 'aria-label': 'Профіль ' + (a?.nick || ''), onclick: () => profile(pid) }, heroOf(a), hat && h('span.hat', null, hat.e)); }
+function avatar(pid, cls = '') { const a = P[pid], hat = wear(a, 'hat'); return h('button.av' + cls + (online.has(pid) ? '.on' : ''), { type: 'button', style: `background:${colorOf(a)}` + (wear(a, 'fr') ? `;box-shadow:0 0 0 2px var(--bg),0 0 0 5px ${wear(a, 'fr').c}` : ''), 'aria-label': 'Профіль ' + (a?.nick || ''), onclick: () => profile(pid) }, heroOf(a), hat && h('span.hat', null, hat.e)); }
 function nickEl(pid, fb) { const a = P[pid], c = wear(a, 'nick')?.c; return h('span.nk' + (c === 'rain' ? '.rain' : ''), { style: c && c !== 'rain' ? 'color:' + c : '' }, str(a?.nick, 16) || str(fb, 16) || 'Гравець'); }
 const titleEl = pid => { const t = wear(P[pid], 'title'); return t && h('span.tt', null, t.n); };
 const hid = p => mine.block?.[p] || banned.has(p);
@@ -125,19 +130,19 @@ const friends = () => Object.keys(P).filter(p => p !== me && !banned.has(p) && r
 const TABS = [['chat', '💬', 'Чати'], ['friends', '👥', 'Друзі'], ['games', '🎮', 'Ігри'], ['shorts', '🎬', 'Шортси'], ['shop', '🛍️', 'Магазин'], ['me', '👤', 'Профіль'], ['ai', '🤖', 'Помічник']];
 for (const [id, e, n] of TABS) $('tabs').append(h('button', { 'data-t': id, onclick: () => go(id) }, h('i', null, e), n));
 function go(t) {
-  if (tab === 'world' && t !== 'world') leaveWorld();
+  if (tab === 'world' && t !== 'world') leaveWorld(); if (t === 'world' && party.walking()) party.leave();
   tab = t; document.body.dataset.tab = t; $('toasts').replaceChildren(); for (const s of document.querySelectorAll('main>section')) s.hidden = s.id !== 'v-' + t;
-  for (const b of $('tabs').children) { const on = b.dataset.t === (t === 'world' ? 'games' : t); b.setAttribute('aria-current', String(on)); if (on) b.scrollIntoView({ block: 'nearest', inline: 'center' }); }
+  for (const b of $('tabs').children) { const on = b.dataset.t === (t === 'world' || t === 'party' ? 'games' : t); b.setAttribute('aria-current', String(on)); if (on) b.scrollIntoView({ block: 'nearest', inline: 'center' }); }
   if (t === 'world') enterWorld(); if (t !== 'games') prev.stop();
   closeModal(); draw(t); seen(); presence();
 }
-function draw(t) { ({ chat: drawChat, friends: drawFriends, games: drawGames, shorts: drawShorts, shop: drawShop, me: drawMe, ai: drawAI })[t]?.(); }
+function draw(t) { ({ chat: drawChat, friends: drawFriends, games: drawGames, shorts: drawShorts, shop: drawShop, me: drawMe, ai: drawAI, party: () => party.back() })[t]?.(); }
 let queued = new Set();
 function redraw(...ts) { if (!me) return; for (const t of ts) queued.add(t); requestAnimationFrame(() => { const q = queued; queued = new Set(); if (q.has(tab)) draw(tab); if (q.size) header(); }); }
 let linked = false;
 function header() {
   $('coins').textContent = num(mine.coins) + ' 🪙'; $('online').textContent = !linked ? 'з’єднуюся…' : online.size > 1 ? online.size + ' онлайн' : '';
-  const b = { chat: friends().filter(unread).length + (tab !== 'chat' && chat.length && num(chat.at(-1).t) > store.get('seen-' + me, now()) ? 1 : 0), friends: Object.keys(P).filter(p => p !== me && rel(p) === 'ask').length };
+  const b = { chat: friends().filter(unread).length + (tab !== 'chat' && chat.length && num(chat.at(-1).t) > store.get('seen-' + me, now()) ? 1 : 0), friends: Object.keys(P).filter(p => p !== me && rel(p) === 'ask').length, me: due() };
   for (const el of $('tabs').children) { el.querySelector('.bdg')?.remove(); if (b[el.dataset.t]) el.append(h('span.bdg', null, b[el.dataset.t])); }
 }
 
@@ -157,9 +162,11 @@ let known = null;
 async function dmArrived() {
   const now = {}; for (const p in dmIn) now[p] = lastT(p);
   if (known) for (const p in now) if (now[p] > num(known[p]) && rel(p) === 'friend' && !(tab === 'chat' && peer === p)) { const b = await open1(p, dmIn[p].at(-1)); const n = P[p]?.nick;
-    b.inv ? toast(`${n} кличе: ${b.inv.g === 'world' ? 'Пісочниця' : GAMES[b.inv.g]?.n}`, 'Грати', () => acceptInvite(b.inv)) : toast(`${n}: ${str(b.x, 60)}`, 'Відкрити', () => openDM(p)); }
+    sound('msg');
+    b.inv ? toast(`${n} кличе: ${gameName(b.inv.g)}`, 'Грати', () => acceptInvite(b.inv)) : b.gift ? toast(`${n} дарує тобі ${num(b.gift)} 🪙`, 'Відкрити', () => openDM(p)) : toast(`${n}: ${str(b.x, 60)}`, 'Відкрити', () => openDM(p)); }
   known = now; seen(); redraw('chat');
 }
+const gameName = g => g === 'world' ? 'Пісочниця' : GAMES[g]?.n || PARTY_GAMES[g]?.n || 'гра';
 function openDM(p) { peer = p; go('chat'); }
 
 // ---------- chat ----------
@@ -171,25 +178,51 @@ async function drawChat() {
   $('cin').placeholder = peer ? 'Приватно для ' + P[peer].nick : 'Повідомлення для всіх'; $('cinv').hidden = !peer;
   let rows;
   if (peer) { const p = peer, all = [...(dmIn[p] || []).map(m => ({ ...m, p })), ...(dmOut[p] || []).map(m => ({ ...m, p: me }))].sort((a, b) => num(a.t) - num(b.t)); rows = await Promise.all(all.map(async m => ({ ...m, b: await open1(p, m) }))); if (run !== chatRun) return; }
-  else rows = chat.filter(m => !hid(m.p)).map(m => ({ ...m, b: { x: str(m.x) } }));
+  else rows = chat.filter(m => !hid(m.p)).map(m => ({ ...m, b: { x: str(m.x), q: m.q } }));
   const log = $('log'), end = log.scrollHeight - log.scrollTop - log.clientHeight < 90 || log.dataset.c !== String(peer); log.dataset.c = peer;
   log.firstElementChild.replaceChildren(...rows.length ? rows.map(m => h('div.msg' + (m.p === me ? '.me' : ''), null, m.p !== me && avatar(m.p),
-    h('div.bub', null, h('div.row', null, m.p !== me && nickEl(m.p, m.n), m.p !== me && titleEl(m.p), h('time', null, clock(m.t)), !peer && (owner || m.p === me) && h('button.del', { onclick: () => db.doc('chat/' + m.id).delete().catch(fail) }, 'Видалити')),
-      m.b.inv ? h('div', { style: 'display:grid;gap:8px;padding-top:4px' }, `🎮 Запрошення: ${m.b.inv.g === 'world' ? 'Пісочниця' : GAMES[m.b.inv.g]?.n || 'гра'}`, m.p !== me && h('button.go', { onclick: () => acceptInvite(m.b.inv) }, 'Приєднатися')) : str(m.b.x)))) : [h('div.empty', null, h('i', null, peer ? '🤫' : '👋'), peer ? 'Тут бачите повідомлення лише ви двоє.' : 'Поки тихо. Привітайся першим!')]);
+    h('div.bub' + (isBig(m.b.x) ? '.big' : ''), { style: wear(P[m.p], 'bub') ? 'background:' + wear(P[m.p], 'bub').c : '' }, h('div.row', null, m.p !== me && nickEl(m.p, m.n), m.p !== me && titleEl(m.p), h('time', null, clock(m.t)), h('button.del', { 'aria-label': 'Дії з повідомленням', onclick: () => menu(m) }, '•••')),
+      m.b.q && h('div.quo', null, h('b', null, str(m.b.q.n, 16)), ' ', str(m.b.q.x, 80)),
+      m.b.inv ? h('div', { style: 'display:grid;gap:8px;padding-top:4px' }, `🎮 Запрошення: ${gameName(m.b.inv.g)}`, m.p !== me && h('button.go', { onclick: () => acceptInvite(m.b.inv) }, 'Приєднатися')) : m.b.gift ? giftEl(m) : str(m.b.x), reactEl(m)))) : [h('div.empty', null, h('i', null, peer ? '🤫' : '👋'), peer ? 'Тут бачите повідомлення лише ви двоє.' : 'Поки тихо. Привітайся першим!')]);
   if (end) log.scrollTop = log.scrollHeight;
+}
+const isBig = x => /\p{Extended_Pictographic}/u.test(x || '') && !/[\p{L}\p{N}\p{P}]/u.test(x) && [...x].length < 9; // a message of emoji only is shown large
+const react = (m, i) => db.doc('chat/' + m.id).update({ r: { [me]: m.r?.[me] === i ? 0 : i } }).catch(fail);
+const reactEl = m => m.r && h('div.rx', null, REACT.map((e, i) => { const n = Object.values(m.r).filter(v => v === i + 1).length; return n > 0 && h('button', { 'aria-pressed': String(m.r[me] === i + 1), onclick: () => react(m, i + 1) }, e + ' ' + n); }));
+let quote = null;
+function setQuote(m) { quote = m && { n: str(P[m.p]?.nick || m.n, 16), x: m.b.gift ? 'Подарунок' : m.b.inv ? 'Запрошення' : str(m.b.x, 80) }; $('cq').hidden = !quote; $('cqx').textContent = quote ? `${quote.n}: ${quote.x}` : ''; if (quote) $('cin').focus(); }
+function menu(m) {
+  modal(!peer && h('div.pick', null, REACT.map((e, i) => h('button', { 'aria-pressed': String(m.r?.[me] === i + 1), onclick() { closeModal(); react(m, i + 1); } }, e))),
+    h('button', { onclick() { closeModal(); setQuote(m); } }, 'Відповісти'),
+    m.b.x && h('button', { onclick() { closeModal(); navigator.clipboard?.writeText(m.b.x).then(() => toast('Скопійовано'), () => {}); } }, 'Копіювати'),
+    !peer && (owner || m.p === me) && h('button.no', { onclick() { closeModal(); db.doc('chat/' + m.id).delete().catch(fail); } }, 'Видалити'), h('button', { style: 'background:none', onclick: closeModal }, 'Закрити'));
+}
+function giftEl(m) {
+  const g = str(m.b.gid, 12), got = !!mine.cl?.[g];
+  return h('div', { style: 'display:grid;gap:8px;padding-top:4px' }, `🎁 Подарунок: ${num(m.b.gift)} 🪙`, m.p !== me && h('button.go', { disabled: got, onclick() { const n = Math.min(100, Math.max(0, num(m.b.gift))); if (!/^\w+$/.test(g) || mine.cl?.[g]) return; save({ cl: { [g]: 1 }, coins: num(mine.coins) + n }); sound('win'); toast(`+${n} 🪙 від ${P[m.p]?.nick}`); drawChat(); } }, got ? 'Забрано' : 'Забрати'));
+}
+function present(p) {
+  modal(h('h2', null, `Подарунок для ${P[p].nick}`), h('p.dim', null, `У тебе ${num(mine.coins)} 🪙`), h('div.row.wrap', null, [10, 25, 50, 100].map(n => h('button', { disabled: num(mine.coins) < n, async onclick() {
+    closeModal(); if (num(mine.coins) < n) return; save({ coins: num(mine.coins) - n });
+    try { await sendDM(p, { gift: n, gid: rid(10) }); track('gift'); toast('Подарунок надіслано'); } catch (e) { save({ coins: num(mine.coins) + n }); fail(e); } } }, n + ' 🪙'))), h('button', { style: 'background:none', onclick: closeModal }, 'Скасувати'));
+}
+$('cqc').onclick = () => setQuote(null);
+$('cst').onclick = () => modal(h('div.pick', { style: 'justify-content:center' }, STICK.map(e => h('button', { onclick() { closeModal(); post(e); } }, e))));
+async function post(x) {
+  const q = quote; setQuote(null); $('log').scrollTop = 1e9;
+  try { if (peer) { await sendDM(peer, q ? { x, q } : { x }); track('msg'); return true; } return await sayAll(x, q); } catch (e) { fail(e); return false; }
 }
 let lastSay = 0;
 const muted = () => banned.has(me) && (toast('Адміністратор закрив тобі доступ до чату.'), true);
-async function sayAll(x) {
+async function sayAll(x, q) {
   if (muted()) return false;
   if (now() - lastSay < 900) { toast('Не так швидко 🙂'); return false; } lastSay = now();
-  try { await db.collection('chat').add({ p: me, n: mine.nick, x, t: now() });
+  try { await db.collection('chat').add({ p: me, n: mine.nick, x, t: now(), ...(q ? { q } : {}) }); track('msg');
     if (chat.length >= 100) { const old = await db.collection('chat').orderBy('t', 'asc').limit(3).get(); for (const d of old.docs) await d_del('chat/' + d.id); }
     return true; } catch (e) { fail(e); return false; }
 }
 const d_del = p => db.doc(p).delete().catch(() => {});
-$('cform').onsubmit = async e => { e.preventDefault(); const x = $('cin').value.trim(); if (!x || muted()) return; $('cin').value = ''; $('log').scrollTop = 1e9;
-  try { if (peer) await sendDM(peer, { x }); else if (!await sayAll(x) && !$('cin').value) $('cin').value = x; } catch (er) { $('cin').value ||= x; fail(er); } };
+$('cform').onsubmit = async e => { e.preventDefault(); const x = $('cin').value.trim(); if (!x || muted()) return; $('cin').value = ''; if (!await post(x)) $('cin').value ||= x; };
 $('cinv').onclick = () => invite(peer);
 
 // ---------- friends and profiles ----------
@@ -198,17 +231,27 @@ const drop = p => { save({ add: { [p]: -1 } }); if (peer === p) peer = null; red
 function relBtns(p) { const r = rel(p); return r === 'friend' ? [h('button.go', { onclick: () => { closeModal(); openDM(p); } }, 'Написати'), h('button', { onclick: () => invite(p) }, 'У гру')] : r === 'ask' ? [h('button.go', { onclick: () => { closeModal(); befriend(p); } }, 'Прийняти'), h('button', { onclick: () => { closeModal(); drop(p); } }, 'Відхилити')] : r === 'sent' ? [h('button', { disabled: true }, 'Запит надіслано')] : r === 'block' ? [h('button', { onclick: () => { save({ block: { [p]: 0 } }); closeModal(); redraw(tab); } }, 'Розблокувати')] : [h('button.go', { onclick: () => { closeModal(); befriend(p); } }, 'Додати')]; }
 const card = p => h('div.pl', null, avatar(p), h('div.who', null, h('div.row.wrap', { style: 'gap:4px 8px' }, nickEl(p), titleEl(p)), h('div.sm.dim', null, `Рівень ${level(P[p])}, ` + (online.has(p) ? 'онлайн' : 'не в мережі'))), relBtns(p));
 function drawFriends() {
+  $('fFr').setAttribute('aria-pressed', String(fview === 'fr')); $('fRk').setAttribute('aria-pressed', String(fview === 'rk')); $('fbox').hidden = fview !== 'fr'; $('rank').hidden = fview === 'fr'; if (fview === 'rk') return drawRank();
   const q = $('fq').value.trim().toLowerCase(), all = Object.keys(P).filter(p => p !== me && !banned.has(p)), sec = (t, a, no) => (a.length || no) && h('div', null, h('h3', { style: 'margin-bottom:10px' }, t), h('div.list', null, a.length ? a.map(card) : h('p.dim', null, no)));
   if (q) return $('flist').replaceChildren(sec('Результати', all.filter(p => str(P[p].nick).toLowerCase().includes(q)).slice(0, 30), 'Нікого не знайдено.'));
   const by = r => all.filter(p => rel(p) === r), rest = all.filter(p => !rel(p)).sort((a, b) => online.has(b) - online.has(a) || num(P[b].since) - num(P[a].since)).slice(0, 20);
   $('flist').replaceChildren(...[sec('Хочуть дружити', by('ask')), sec('Друзі', friends(), 'Друзів ще немає. Додай когось зі списку нижче.'), sec('Твої запити', by('sent')), sec('Інші гравці', rest, 'Більше гравців поки немає.')].filter(Boolean));
 }
 $('fq').oninput = drawFriends;
+let fview = 'fr', rk = 'xp';
+const RANK = { xp: ['Рівень', a => num(a.xp), a => 'Рівень ' + level(a)], wins: ['Перемоги', a => num(a.wins)], built: ['Блоки', a => num(a.built)], def: ['Оборона', a => num(a.best?.def), a => 'Ночей: ' + num(a.best?.def)], croc: ['Крокодил', a => num(a.st?.croc), a => 'Слів: ' + num(a.st?.croc)] };
+function drawRank() {
+  const [, f, t] = RANK[rk], l = Object.keys(P).filter(p => !banned.has(p) && f(P[p]) > 0).sort((a, b) => f(P[b]) - f(P[a])).slice(0, 30);
+  $('rank').replaceChildren(h('div.row.wrap', null, Object.entries(RANK).map(([k, [n]]) => h('button.chip', { 'aria-pressed': String(rk === k), onclick() { rk = k; drawRank(); } }, n))),
+    l.length ? h('div.list', null, l.map((p, i) => h('div.pl' + (p === me ? '.mine' : ''), null, h('b', { style: 'width:30px;text-align:center' }, ['🥇', '🥈', '🥉'][i] || i + 1), avatar(p), h('div.who', null, nickEl(p)), h('b', null, t ? t(P[p]) : f(P[p]))))) : h('p.dim', null, 'Тут поки порожньо. Стань першим!'));
+}
+for (const [id, v] of [['fFr', 'fr'], ['fRk', 'rk']]) $(id).onclick = () => { fview = v; drawFriends(); };
+
 function profile(p) {
   const a = P[p]; if (!a) return; if (p === me) return go('me');
   const pet = wear(a, 'pet');
   modal(h('div.row', { style: 'gap:18px;padding-top:26px' }, avatar(p, '.big'), h('div', null, h('h2', null, nickEl(p)), titleEl(p), h('p.sm.dim', null, `Рівень ${level(a)}, перемог: ${num(a.wins)}`), pet && h('p', null, pet.e + ' ' + pet.n))), str(a.bio) && h('p', null, str(a.bio, 120)),
-    h('div.row.wrap', null, relBtns(p)), h('div.row.wrap', null, rel(p) === 'friend' && h('button', { onclick: () => { closeModal(); drop(p); } }, 'Видалити з друзів'), rel(p) !== 'block' && h('button.no', { onclick: () => { save({ add: { [p]: -1 }, block: { [p]: 1 } }); closeModal(); toast('Гравця заблоковано. Його повідомлення приховано.'); redraw(tab); } }, 'Заблокувати'), owner && h('button.no', { async onclick() { closeModal(); try { banned.has(p) ? await db.doc('bans/' + p).delete() : await db.doc('bans/' + p).set({ t: now() }); toast(banned.has(p) ? 'Гравця вигнано' : 'Доступ повернено'); } catch (e) { fail(e); } } }, banned.has(p) ? 'Повернути у гру' : 'Вигнати для всіх'), h('span.sp'), h('button', { onclick: closeModal }, 'Закрити')));
+    h('div.row.wrap', null, relBtns(p), rel(p) === 'friend' && h('button', { onclick: () => present(p) }, '🎁 Подарувати')), h('div.row.wrap', null, rel(p) === 'friend' && h('button', { onclick: () => { closeModal(); drop(p); } }, 'Видалити з друзів'), rel(p) !== 'block' && h('button.no', { onclick: () => { save({ add: { [p]: -1 }, block: { [p]: 1 } }); closeModal(); toast('Гравця заблоковано. Його повідомлення приховано.'); redraw(tab); } }, 'Заблокувати'), owner && h('button.no', { async onclick() { closeModal(); try { banned.has(p) ? await db.doc('bans/' + p).delete() : await db.doc('bans/' + p).set({ t: now() }); toast(banned.has(p) ? 'Гравця вигнано' : 'Доступ повернено'); } catch (e) { fail(e); } } }, banned.has(p) ? 'Повернути у гру' : 'Вигнати для всіх'), h('span.sp'), h('button', { onclick: closeModal }, 'Закрити')));
 }
 
 // ---------- turn-based games ----------
@@ -236,8 +279,8 @@ async function joinGame(id) {
     bot = null; gid = id; watch(); go('games');
   } catch (e) { fail(e); }
 }
-const acceptInvite = inv => inv?.g === 'world' ? go('world') : typeof inv?.id === 'string' && /^[\w-]+$/.test(inv.id) ? joinGame(inv.id) : null;
-function invite(p) { modal(h('h2', null, `Покликати ${P[p].nick}`), h('button.go', { onclick: async () => { closeModal(); try { await sendDM(p, { inv: { g: 'world' } }); go('world'); } catch (e) { fail(e); } } }, 'Пісочниця'), ...Object.entries(GAMES).map(([k, g]) => h('button', { onclick: async () => { closeModal(); const id = await create(k, p); if (id) sendDM(p, { inv: { g: k, id } }).then(() => toast('Запрошення надіслано'), fail); } }, g.n)), h('button', { style: 'background:none', onclick: closeModal }, 'Скасувати')); }
+const acceptInvite = inv => inv?.g === 'world' ? go('world') : PARTY_GAMES[inv?.g] && /^[\w-]+$/.test(inv.id) ? party.join(inv.id) : typeof inv?.id === 'string' && /^[\w-]+$/.test(inv.id) ? joinGame(inv.id) : null;
+function invite(p) { modal(h('h2', null, `Покликати ${P[p].nick}`), h('button.go', { onclick: async () => { closeModal(); try { await sendDM(p, { inv: { g: 'world' } }); go('world'); } catch (e) { fail(e); } } }, 'Пісочниця'), ...Object.entries(PARTY_GAMES).map(([k, g]) => h('button.go', { onclick() { closeModal(); party.create(k, p); } }, g.n)), ...Object.entries(GAMES).map(([k, g]) => h('button', { onclick: async () => { closeModal(); const id = await create(k, p); if (id) sendDM(p, { inv: { g: k, id } }).then(() => toast('Запрошення надіслано'), fail); } }, g.n)), h('button', { style: 'background:none', onclick: closeModal }, 'Скасувати')); }
 let gOff = null, G = null, gone = 0;
 function watch() { gOff?.(); G = null; const id = gid; if (id) gOff = db.doc('games/' + id).onSnapshot(s => { if (gid !== id) return; G = s.exists ? norm({ ...s.data(), id }) : null; if (!s.exists && !s.metadata.fromCache) { gid = null; toast('Гру закрито.'); } settle(); redraw('games'); }, () => { gid = null; redraw('games'); }); }
 const paid = new Set();
@@ -245,7 +288,7 @@ function settle() {
   const g = bot || G; if (!g) return; const r = result(g), key = g.id; if (!r || paid.has(key) || g.paid?.[me] || (g.a !== me && g.b !== me)) return; paid.add(key);
   const won = (r.w === 'a') === (g.a === me) && r.w !== 'd';
   if (!bot) db.doc('games/' + key).update({ paid: { [me]: 1 } }).catch(() => {});
-  save({ plays: num(mine.plays) + 1, wins: num(mine.wins) + (won ? 1 : 0) });
+  save({ plays: num(mine.plays) + 1, wins: num(mine.wins) + (won ? 1 : 0) }); track('plays'); if (won) track('win'); sound(won ? 'win' : 'bad');
   earn(bot ? (won ? 5 : 1) : won ? 30 : r.w === 'd' ? 12 : 6, bot ? 3 : won ? 25 : 10, won ? 'Перемога!' : r.w === 'd' ? 'Нічия.' : 'Гру завершено.');
 }
 async function move(m) {
@@ -273,11 +316,25 @@ const ART = {
 };
 for (const [k, g] of Object.entries(GAMES)) $('gm').append(h('article', { style: 'background:' + g.c }, svg('0 0 200 100', ART[k]), h('div', null, h('h3', null, g.n), h('p.sm', null, g.d)), h('div.row', null, h('button', { onclick: () => create(k) }, 'Створити'), h('button', { onclick() { bot = { ...fresh(k), b: 'bot', st: 'play', id: 'bot' + rid(5) }; G = null; gid = null; gOff?.(); drawGames(); } }, 'З ботом'))));
 $('wgo').onclick = () => go('world');
+ART.croc = '<rect x="22" y="8" width="156" height="84" rx="8" fill="#fff"/><path d="M46 60q20-34 48-22t34-14" fill="none" stroke="#2fa866" stroke-width="15" stroke-linecap="round"/><path d="M62 58l-6 16M86 50l4 16M108 46l8 14" stroke="#2fa866" stroke-width="7" stroke-linecap="round"/><path d="M124 32l30-2-5 5-4-3-5 5-4-3-10 5z" fill="#2fa866"/><circle cx="126" cy="17" r="6" fill="#2fa866"/><circle cx="127" cy="16" r="2.6" fill="#17172b"/><path d="M140 88l26-40 9 6-26 40-12 5z" fill="#ffd02e"/><path d="M137 99l3-11 9 6z" fill="#17172b"/>';
+ART.def = '<path d="M100 6l20 30-7 50H87l-7-50z" fill="#4fd8e0"/><path d="M100 6v80H87l-7-50z" fill="#d6fcff"/><g fill="#5fbf5a"><path d="M16 90q0-34 24-34t24 34z"/><path d="M142 90q0-26 19-26t19 26z"/></g><g fill="#fff"><circle cx="34" cy="74" r="5"/><circle cx="47" cy="74" r="5"/><circle cx="156" cy="78" r="4"/><circle cx="167" cy="78" r="4"/></g><g fill="#17172b"><circle cx="35" cy="75" r="2.6"/><circle cx="48" cy="75" r="2.6"/><circle cx="155" cy="79" r="2.2"/><circle cx="166" cy="79" r="2.2"/></g><path d="M8 90h184" stroke="#4a3da0" stroke-width="5" stroke-linecap="round"/><path d="M128 40l14-8M126 50h18M72 40l-14-8M74 50H56" stroke="#4a3da0" stroke-width="4" stroke-linecap="round"/>';
+const artEl = k => svg('0 0 200 100', ART[k]);
+for (const [k, g] of Object.entries(PARTY_GAMES)) $('gm2').append(h('article', { style: 'background:' + g.c }, artEl(k), h('div', null, h('h3', null, g.n), h('p.sm', null, `${g.d} (${g.who})`)), h('div.row', null, h('button', { onclick: () => newParty(k) }, 'Створити гру'))));
+function newParty(k) { // tidy up games everyone has left, then open a new lobby
+  for (const o of parties) if (now() - num(o.t) > 9e5 && !Object.keys(o.pl || {}).some(p => online.has(p))) for (const q of ['party/', 'draw/', 'def/']) db.raw(q + o.id).remove().catch(() => {});
+  party.create(k);
+}
+function partyRows() {
+  return parties.filter(o => PARTY_GAMES[o.g] && Object.keys(o.pl || {}).some(p => online.has(p) && P[p] && !hid(p))).map(o => { const who = Object.keys(o.pl).filter(p => online.has(p) && P[p]);
+    return h('div.pl', null, avatar(who.find(p => p !== me) || who[0]), h('div.who', null, h('b', null, PARTY_GAMES[o.g].n), h('div.sm.dim', null, who.map(p => P[p].nick).join(', ') + (o.st === 'wait' ? '. Набір гравців' : '. Гра йде'))), h('button.go', { onclick: () => party.active() === o.id ? go('party') : party.join(o.id) }, o.pl[me] ? 'Повернутися' : 'Приєднатися')); });
+}
+
 function drawGames() {
   const g = bot || G, on = !!(g || gid); $('hub').hidden = on; $('play').hidden = !on;
   if (!on) { prev.start(); const inW = [...online.values()].filter(o => o.w).length; $('wcount').textContent = inW ? `Зараз у світі гравців: ${inW}` : 'Спільний світ: гуляй, будуй, балакай';
     const l = games.filter(o => o.st === 'wait' && o.a !== me && P[o.a] && online.has(o.a) && GAMES[o.g] && (!o.priv || o.priv === me) && now() - num(o.t) < 36e5 && !hid(o.a));
-    return $('open').replaceChildren(...l.length ? l.map(o => h('div.pl', null, avatar(o.a), h('div.who', null, nickEl(o.a), h('div.sm.dim', null, GAMES[o.g].n + (o.priv ? ', для тебе' : ''))), h('button.go', { onclick: () => joinGame(o.id) }, 'Грати'))) : [h('p.dim', null, 'Ніхто не чекає на суперника. Створи гру, і її побачать усі.')]); }
+    const pr = partyRows();
+    return $('open').replaceChildren(...pr.length + l.length ? pr.concat(l.map(o => h('div.pl', null, avatar(o.a), h('div.who', null, nickEl(o.a), h('div.sm.dim', null, GAMES[o.g].n + (o.priv ? ', для тебе' : ''))), h('button.go', { onclick: () => joinGame(o.id) }, 'Грати')))) : [h('p.dim', null, 'Ніхто не чекає на суперника. Створи гру, і її побачать усі.')]); }
   prev.stop(); if (!g) return $('playin').replaceChildren(h('p.dim', null, 'Завантаження…'));
   const s = g.a === me ? 'a' : 'b', r = result(g), rs = g.g === 'rps' && rpsScore(g), opp = s === 'a' ? g.b : g.a, meta = GAMES[g.g];
   const side = k => { const p = g[k]; return h('div' + (!r && g.st === 'play' && g.g !== 'rps' && g.turn === k ? '.turn' : ''), null, p === 'bot' ? h('span.av', { style: 'background:#7fbcff' }, '🤖') : p ? avatar(p) : h('span.av', { style: 'background:#2f3150' }, '?'), p === 'bot' ? h('span.nk', null, 'Бот') : p ? nickEl(p) : h('span.dim', null, 'Чекаємо…')); };
@@ -302,39 +359,67 @@ const drift = t => ({ x: 32 + Math.sin(t / 9000) * 3, y: 24 + Math.cos(t / 11000
 const back = World.mount($('authcv'), { people: () => strollers, onFrame: stroll, camera: drift });
 const prev = World.mount($('wprev'), { people: () => { const l = remotes(); return l.length ? l : strollers.slice(0, 4); }, onFrame: stroll, camera: t => { const d = drift(t); return { x: d.x, y: d.y + 1 }; } });
 back.start();
-const self = { x: 32.5, y: 26.6, left: false, mv: false }, far = new Map(), keys = new Set(), joy = { x: 0, y: 0 };
+function stick(j) { // an on-screen joystick
+  const k = j.firstElementChild, v = { x: 0, y: 0, off() { id = null; } }; let id = null;
+  const mv = e => { if (e.pointerId !== id) return; const r = j.getBoundingClientRect(); let x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1; const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d; } v.x = d < .15 ? 0 : x; v.y = d < .15 ? 0 : y; k.style.transform = `translate(${x * 34}px,${y * 34}px)`; };
+  const up = e => { if (e.pointerId !== id) return; id = null; v.x = v.y = 0; k.style.transform = ''; };
+  j.onpointerdown = e => { id = e.pointerId; try { j.setPointerCapture(id); } catch {} mv(e); }; j.onpointermove = mv; j.onpointerup = j.onpointercancel = up; return v;
+}
+const self = { x: 31.4 + Math.random() * 2.2, y: 26.4 + Math.random(), left: false, mv: false }, far = new Map(), keys = new Set(), joy = stick($('joy'));
 let tool = 1, aim = null, walk = null, inWorld = false, sentAt = 0, sentP = '', builtN = 0;
 const lastWords = pid => { for (let i = chat.length - 1; i >= 0 && now() - num(chat[i].t) < 9000; i--) if (chat[i].p === pid) return str(chat[i].x, 120); };
-function remotes() { const l = []; for (const [pid, o] of online) { if (pid === me || !o.w || hid(pid)) continue; let f = far.get(pid); if (!f) far.set(pid, f = { x: o.w[0], y: o.w[1] }); Object.assign(f, actor(pid, P[pid]), { say: lastWords(pid), left: !!o.w[2], tx: o.w[0], ty: o.w[1] }); l.push(f); } return l; }
+function remotes() { const l = []; for (const [pid, o] of online) { if (pid === me || !o.w || hid(pid)) continue; let f = far.get(pid); if (!f) far.set(pid, f = { x: o.w[0], y: o.w[1] }); Object.assign(f, actor(pid, P[pid]), { say: lastWords(pid), left: !!o.w[2], emo: EMO[num(o.w[3]) - 1], tx: o.w[0], ty: o.w[1] }); l.push(f); } return l; }
 const wv = World.mount($('wcv'), {
   camera: () => self, target: () => aim && now() - aim.t < 500 ? aim : null,
-  people: () => [...remotes(), Object.assign(self, actor(me, mine), { say: lastWords(me) })],
+  people: () => [...remotes(), Object.assign(self, actor(me, mine), { say: lastWords(me), emo: emoAt > now() ? EMO[emoI - 1] : null })], over: (...a) => overWorld(...a),
   onFrame(dt, t) {
     let x = joy.x + (keys.has('ArrowRight') || keys.has('KeyD')) - (keys.has('ArrowLeft') || keys.has('KeyA')), y = joy.y + (keys.has('ArrowDown') || keys.has('KeyS')) - (keys.has('ArrowUp') || keys.has('KeyW'));
     if (x || y) walk = null; else if (walk) { x = walk.x - self.x; y = walk.y - self.y; if (Math.hypot(x, y) < .12) { walk = null; x = y = 0; } else { const d = Math.hypot(x, y); x /= d; y /= d; } }
     const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } self.mv = l > .1 && World.step(self, x * 4.6 * dt, y * 4.6 * dt); if (walk && !self.mv) walk = null; if (Math.abs(x) > .1) self.left = x < 0;
     for (const f of far.values()) { const dx = f.tx - f.x, dy = f.ty - f.y, d = Math.hypot(dx, dy); if (d > 5) { f.x = f.tx; f.y = f.ty; } else { const k = Math.min(1, dt * 6); f.x += dx * k; f.y += dy * k; } f.mv = d > .05; }
-    if (t - sentAt > 110) { const s = [+self.x.toFixed(2), +self.y.toFixed(2), self.left ? 1 : 0], q = s.join(); if (q !== sentP) { sentAt = t; sentP = q; room?.presence({ w: s }).catch(() => {}); } }
+    if (t - sentAt > 110) { const s = [+self.x.toFixed(2), +self.y.toFixed(2), self.left ? 1 : 0, emoAt > now() ? emoI : 0], q = s.join(); if (q !== sentP) { sentAt = t; sentP = q; room?.presence({ w: s }).catch(() => {}); } }
   } });
-function enterWorld() { inWorld = true; sentP = ''; drawHot(); wv.start(); $('whint').textContent = matchMedia('(pointer:fine)').matches ? 'Ходи: WASD. Клік ставить блок.' : 'Торкнись клітинки, щоб поставити блок'; clearTimeout(enterWorld.h); $('whint').hidden = false; enterWorld.h = setTimeout(() => $('whint').hidden = true, 7000); }
+const winter = [11, 0, 1].includes(new Date().getMonth()) && !matchMedia('(prefers-reduced-motion:reduce)').matches, flakes = Array.from({ length: 55 }, () => [Math.random(), Math.random(), Math.random()]);
+let emoI = 0, emoAt = 0;
+function overWorld(g, ox, oy, T, t, w, ht) { // signs nearby and falling snow
+  for (const [k, s] of Object.entries(signs)) { const [x, y] = k.split('_').map(Number); if (World.at(x, y) !== 20 || hid(s.p) || Math.hypot(x + .5 - self.x, y + 1 - self.y) > 2.6) continue;
+    g.font = '600 14px Onest,system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const m = str(s.x, 40), q = g.measureText(m).width + 20, cx = ox + (x + .5) * T, cy = oy + (y - .35) * T; World.rr(g, '#e9bd86', cx - q / 2, cy - 15, q, 30, 9); g.fillStyle = '#3a2210'; g.fillText(m, cx, cy + 1); }
+  if (winter) { g.fillStyle = 'rgba(255,255,255,.75)'; for (const f of flakes) { g.beginPath(); g.arc((f[0] * w + Math.sin(t / 1600 + f[2] * 9) * 18 + w) % w, (f[1] * ht + t * (.02 + f[2] * .03)) % ht, 1.2 + f[2] * 2, 0, 7); g.fill(); } }
+}
+const inside = () => [...online].filter(([p, o]) => o.w && p !== me && !hid(p));
+function mini() { World.map($('mini'), inside().map(([p, o]) => [Math.round(o.w[0]), Math.round(o.w[1]), colorOf(P[p])]).concat([[Math.round(self.x), Math.round(self.y), '#fff']])); }
+setInterval(() => inWorld && mini(), 1200);
+$('wemo').onclick = () => $('emos').hidden = !$('emos').hidden;
+$('emos').append(...EMO.map((e, i) => h('button', { 'aria-label': 'Емоція ' + e, onclick() { emoI = i + 1; emoAt = now() + 3500; $('emos').hidden = true; } }, e)));
+const jump = (x, y) => { closeModal(); walk = null; self.x = x; self.y = y; };
+$('mini').onclick = () => modal(h('h2', null, 'Куди перенестися?'), h('button', { onclick: () => jump(32.5, 26.6) }, 'У центр світу'), mine.home && h('button', { onclick: () => jump(num(mine.home[0]) || 32.5, num(mine.home[1]) || 26.6) }, '🏠 Додому'),
+  h('button', { onclick() { save({ home: [+self.x.toFixed(1), +self.y.toFixed(1)] }); closeModal(); toast('Дім збережено тут'); } }, 'Зробити це місце домом'), inside().map(([p, o]) => h('button', { onclick: () => jump(o.w[0] + .8, o.w[1]) }, 'До гравця ' + P[p].nick)), h('button', { style: 'background:none', onclick: closeModal }, 'Закрити'));
+function signForm(x, y) {
+  const i = h('input#signx', { maxLength: 40, placeholder: 'До 40 символів', autocomplete: 'off' });
+  modal(h('h2', null, 'Що написати на табличці?'), i, h('div.row', null, h('button.go', { onclick() { const t = i.value.trim(); if (!t) return i.focus(); closeModal(); place(x, y, 20); db.doc(`signs/${x}_${y}`).set({ x: t, p: me }).catch(fail); } }, 'Поставити'), h('button', { onclick: closeModal }, 'Скасувати'))); i.focus();
+}
+function enterWorld() { World.base(); mini(); inWorld = true; sentP = ''; drawHot(); wv.start(); $('whint').textContent = matchMedia('(pointer:fine)').matches ? 'Ходи: WASD. Клік ставить блок.' : 'Торкнись клітинки, щоб поставити блок'; clearTimeout(enterWorld.h); $('whint').hidden = false; enterWorld.h = setTimeout(() => $('whint').hidden = true, 7000); }
 function leaveWorld() { inWorld = false; wv.stop(); keys.clear(); joy.x = joy.y = 0; walk = null; room?.presence({ w: null }).catch(() => {}); if (builtN) { built(true); } }
 const icons = {};
-function drawHot() { const own = Object.entries(World.BLOCKS).filter(([, b]) => !b.item || mine.own?.[b.item]); $('hot').replaceChildren(...[['w', 'Йти', '👟'], ['x', 'Прибрати блок', '⛏️'], ...own.map(([id, b]) => [+id, b.n])].map(([id, n, e]) => h('button', { title: n, 'aria-label': n, 'aria-pressed': String(tool === id), onclick() { tool = id; for (const b of $('hot').children) b.setAttribute('aria-pressed', String(b.title === n)); } }, e || h('img', { alt: '', src: icons[id] ||= World.icon(id) })))); }
-function built(force) { if (!force && builtN < 10) return; const c = Math.floor(builtN / 10) * 3; save({ built: num(mine.built) + builtN, ...(c ? { coins: num(mine.coins) + c, xp: num(mine.xp) + c } : {}) }); builtN = 0; }
+function drawHot() { const own = Object.entries(World.BLOCKS).filter(([, b]) => !b.hide && (!b.item || mine.own?.[b.item])); $('hot').replaceChildren(...[['w', 'Йти', '👟'], ['x', 'Прибрати блок', '⛏️'], ...own.map(([id, b]) => [+id, b.n])].map(([id, n, e]) => h('button', { title: n, 'aria-label': n, 'aria-pressed': String(tool === id), onclick() { tool = id; for (const b of $('hot').children) b.setAttribute('aria-pressed', String(b.title === n)); } }, e || h('img', { alt: '', src: icons[id] ||= World.icon(id) })))); }
+function built(force) { if (!force && builtN < 10) return; if (builtN) track('blk', builtN); const c = Math.floor(builtN / 10) * 3; save({ built: num(mine.built) + builtN, ...(c ? { coins: num(mine.coins) + c, xp: num(mine.xp) + c } : {}) }); builtN = 0; }
 let painting = false, pk = '';
 function act(e) {
+  World.base();
   const c = wv.cell(e), x = Math.floor(c.x), y = Math.floor(c.y), k = x + '_' + y; if (!World.inside(x, y)) return;
   if (tool === 'w') { walk = c; return; } if (pk === k) return; pk = k;
   const ok = Math.hypot(x + .5 - self.x, y + .5 - self.y) <= World.REACH; aim = { x, y, ok, t: now() }; if (!ok) return painting === 1 && toast('Задалеко. Підійди ближче.');
   const v = tool === 'x' ? 0 : tool; if (World.at(x, y) === v) return;
   if (World.BLOCKS[v]?.solid && [self, ...far.values()].some(p => Math.abs(p.x - x - .5) < .72 && p.y > y - .02 && p.y < y + 1.2)) return;
+  if (v === 20) { painting = false; return muted() || signForm(x, y); } place(x, y, v);
+}
+function place(x, y, v) {
+  const k = x + '_' + y; if (World.at(x, y) === 20) db.doc('signs/' + k).delete().catch(() => {});
   World.cells.set(k, v); const ck = `${Math.floor(x / World.CH)}_${Math.floor(y / World.CH)}`; (dirty[ck] ||= {})[k] = v; builtN++; built(); clearTimeout(pushT); pushT = setTimeout(push, 450);
 }
 $('wcv').onpointerdown = e => { $('wsin').blur(); painting = 1; pk = ''; try { $('wcv').setPointerCapture(e.pointerId); } catch {} act(e); painting = 2; };
 $('wcv').onpointermove = e => painting && act(e); $('wcv').onpointerup = $('wcv').onpointercancel = () => painting = false;
-{ const j = $('joy'), k = j.firstElementChild; let id = null; const mv = e => { if (e.pointerId !== id) return; const r = j.getBoundingClientRect(); let x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1; const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d; } joy.x = d < .15 ? 0 : x; joy.y = d < .15 ? 0 : y; k.style.transform = `translate(${x * 34}px,${y * 34}px)`; }, up = e => { if (e.pointerId !== id) return; id = null; joy.x = joy.y = 0; k.style.transform = ''; };
-  j.onpointerdown = e => { id = e.pointerId; try { j.setPointerCapture(id); } catch {} mv(e); }; j.onpointermove = mv; j.onpointerup = j.onpointercancel = up; }
-addEventListener('keydown', e => { if (!inWorld || /INPUT|TEXTAREA/.test(document.activeElement?.tagName) || $('dlg').open) return; if (/^(Arrow|Key[WASD]$)/.test(e.code)) { keys.add(e.code); e.preventDefault(); } if (e.code === 'Enter' && document.activeElement === document.body) $('wtalk').click(); });
+addEventListener('keydown', e => { if (!(inWorld || (tab === 'party' && party.walking())) || /INPUT|TEXTAREA/.test(document.activeElement?.tagName) || $('dlg').open) return; if (/^(Arrow|Key[WASD]$)/.test(e.code)) { keys.add(e.code); e.preventDefault(); } if (inWorld && e.code === 'Enter' && document.activeElement === document.body) $('wtalk').click(); });
 addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
 $('wout').onclick = () => go('games'); $('wtalk').onclick = () => { $('wsay').hidden = !$('wsay').hidden; if (!$('wsay').hidden) { $('whint').hidden = true; $('wsin').focus(); }; };
 $('wsay').onsubmit = async e => { e.preventDefault(); const x = $('wsin').value.trim(); if (x && await sayAll(x)) { $('wsin').value = ''; } $('wsin').blur(); };
@@ -356,7 +441,7 @@ function drawShorts() {
   f.replaceChildren(...l.length ? l.map(s => { const [bg, fg] = BG[s.bg] || BG[0], fx = FX[s.fx] ? s.fx : 0;
     return h('article.sh', { style: `background:${bg};color:${fg}` }, SEMO.includes(s.e) && Array.from({ length: 9 }, (_, i) => h('u', { 'aria-hidden': 'true', style: `left:${(i * 37 + 5) % 92}%;top:${fx ? (i * 29 + 6) % 84 : 0}%;font-size:${34 + i * 7 % 40}px;animation:f${fx} ${fx ? 1.6 + i % 4 * .5 : 5 + i % 4}s ${-i * 1.3}s ${fx ? 'ease-in-out' : 'linear'} infinite` }, s.e)), h('p', null, str(s.x, 140)),
       h('div.by', null, avatar(s.p), h('div', null, h('b', null, str(P[s.p]?.nick || s.n, 16)), h('div.sm', null, new Date(num(s.t)).toLocaleDateString('uk', { day: 'numeric', month: 'long' })))),
-      h('div.act', null, (owner || s.p === me) && h('button', { 'aria-label': 'Видалити шортс', onclick: () => db.doc('shorts/' + s.id).delete().catch(fail) }, h('i', null, '🗑️'), ' '), h('button', { 'data-l': s.id, 'aria-label': 'Подобається', onclick: () => { const c = shorts.find(q => q.id === s.id); db.doc('shorts/' + s.id).update({ l: { [me]: c?.l?.[me] === 1 ? 0 : 1 } }).catch(fail); } }, h('i', null, s.l?.[me] === 1 ? '❤️' : '🤍'), String(likes(s))))); })
+      h('div.act', null, (owner || s.p === me) && h('button', { 'aria-label': 'Видалити шортс', onclick: () => db.doc('shorts/' + s.id).delete().catch(fail) }, h('i', null, '🗑️'), ' '), h('button', { 'data-l': s.id, 'aria-label': 'Подобається', onclick: () => { const c = shorts.find(q => q.id === s.id); db.doc('shorts/' + s.id).update({ l: { [me]: c?.l?.[me] === 1 ? 0 : 1 } }).catch(fail); if (c?.l?.[me] !== 1) track('like'); } }, h('i', null, s.l?.[me] === 1 ? '❤️' : '🤍'), String(likes(s))))); })
     : [h('div.empty', { style: 'padding-top:22vh' }, h('i', null, '🎬'), 'Шортсів ще немає. Зніми перший: текст, емодзі та анімація.')]);
   f.scrollTop = top;
 }
@@ -369,7 +454,7 @@ $('newsh').onclick = () => {
 };
 
 // ---------- shop and profile ----------
-const picOf = i => i.k === 'block' ? h('img', { alt: '', src: icons[i.b] ||= World.icon(i.b) }) : i.e ? i.e : i.k === 'title' ? h('span.tt', { style: 'font-size:15px' }, i.n) : h('span.nk' + (i.c === 'rain' ? '.rain' : ''), { style: `font-size:22px;${i.c === 'rain' ? '' : 'color:' + i.c}` }, str(mine.nick, 16));
+const picOf = i => i.k === 'fr' ? h('span.av', { style: `background:${colorOf(mine)};box-shadow:0 0 0 2px var(--panel),0 0 0 5px ${i.c}` }, heroOf(mine)) : i.k === 'bub' ? h('span.bub', { style: `background:${i.c};font-size:15px` }, 'Привіт!') : i.k === 'block' ? h('img', { alt: '', src: icons[i.b] ||= World.icon(i.b) }) : i.e ? i.e : i.k === 'title' ? h('span.tt', { style: 'font-size:15px' }, i.n) : h('span.nk' + (i.c === 'rain' ? '.rain' : ''), { style: `font-size:22px;${i.c === 'rain' ? '' : 'color:' + i.c}` }, str(mine.nick, 16));
 function item(i) {
   const has = mine.own?.[i.id], on = mine[i.k] === i.id;
   return h('div.it' + (has ? '.has' : ''), null, h('div.pic', null, picOf(i)), i.k !== 'title' ? h('b', null, i.n) : h('span.sm.dim', null, 'Звання'),
@@ -383,13 +468,14 @@ function drawMe() {
   $('me').replaceChildren(h('div.hero', null, avatar(me, '.big'), h('div', { style: 'flex:1 1 200px;display:grid;gap:8px;justify-items:start' }, h('h2', { style: 'font-size:28px' }, nickEl(me)), titleEl(me), h('div', { style: 'width:100%' }, h('div.sm', null, `Рівень ${lv}, ще ${b - num(mine.xp)} досвіду до наступного`), h('div.bar', null, h('i', { style: `width:${(num(mine.xp) - a) / (b - a) * 100}%` }))))),
     h('button' + (gift ? '.go' : ''), { disabled: !gift, onclick() { save({ gift: today() }); earn(50, 5, 'Щоденний подарунок!'); drawMe(); } }, gift ? 'Забрати щоденний подарунок: 50 🪙' : 'Подарунок уже забрано. Приходь завтра.'),
     h('div.stat', null, [['Ігор', mine.plays], ['Перемог', mine.wins], ['Блоків', num(mine.built) + builtN], ['Друзів', friends().length]].map(([n, v]) => h('div', null, h('b', null, num(v)), h('span.sm.dim', null, n)))),
+    questsEl(), achEl(),
     h('label', null, h('span.dim', null, 'Про себе'), h('input#bio', { maxLength: 120, value: str(mine.bio, 120), placeholder: 'Кілька слів для інших гравців', onchange(e) { save({ bio: e.target.value.trim() }); toast('Збережено'); } })),
     h('div', null, h('h3', { style: 'margin-bottom:8px' }, 'Герой'), h('div.pick', null, HEROES.map(e => h('button', { 'aria-pressed': String(mine.av === e), 'aria-label': 'Герой ' + e, onclick() { save({ av: e }); drawMe(); } }, e)))),
     h('div', null, h('h3', { style: 'margin-bottom:8px' }, 'Колір'), h('div.pick', null, COLORS.map((c, i) => h('button', { 'aria-pressed': String(mine.col === c), 'aria-label': 'Колір ' + (i + 1), style: 'background:' + c + (mine.col === c ? ';box-shadow:inset 0 0 0 4px #fff' : ''), onclick() { save({ col: c }); drawMe(); } })))),
     h('div', null, h('h3', { style: 'margin-bottom:10px' }, 'Мої речі'), h('div.shop', null, SHOP.filter(i => mine.own?.[i.id]).map(item))),
-    h('div.row.wrap', null, h('button', { onclick: logout }, 'Вийти з акаунта'), owner && h('button.no', { onclick() { modal(h('h2', null, 'Очистити світ?'), h('p', null, 'Усе, що збудували гравці, зникне назавжди.'), h('div.row', null, h('button.no', { onclick: async () => { closeModal(); for (const ck of Object.keys(chunks)) await d_del('world/' + ck); toast('Світ очищено'); } }, 'Очистити'), h('button', { onclick: closeModal }, 'Скасувати'))); } }, 'Очистити пісочницю')));
+    h('div.row.wrap', null, h('button', { onclick(e) { store.set('snd', !soundOn()); e.target.textContent = soundOn() ? '🔊 Звук увімкнено' : '🔇 Звук вимкнено'; sound('ok'); } }, soundOn() ? '🔊 Звук увімкнено' : '🔇 Звук вимкнено'), h('button', { onclick: logout }, 'Вийти з акаунта'), owner && h('button.no', { onclick() { modal(h('h2', null, 'Очистити світ?'), h('p', null, 'Усе, що збудували гравці, зникне назавжди.'), h('div.row', null, h('button.no', { onclick: async () => { closeModal(); for (const ck of Object.keys(chunks)) await d_del('world/' + ck); toast('Світ очищено'); } }, 'Очистити'), h('button', { onclick: closeModal }, 'Скасувати'))); } }, 'Очистити пісочницю')));
 }
-function logout() { if (tab === 'world') leaveWorld(); unsub.forEach(f => f()); unsub = []; gOff?.(); store.set('sess', null); room?.presence({ pid: null, w: null }).catch(() => {}); prev.stop(); me = null; mine = {}; gid = G = bot = peer = known = null; for (const k in shared) delete shared[k]; aiLog = []; $('app').hidden = true; $('auth').hidden = false; owner = false; back.start(); setMode('log'); }
+function logout() { party.leave(); setQuote(null); if (tab === 'world') leaveWorld(); unsub.forEach(f => f()); unsub = []; gOff?.(); store.set('sess', null); room?.presence({ pid: null, w: null }).catch(() => {}); prev.stop(); me = null; mine = {}; gid = G = bot = peer = known = null; for (const k in shared) delete shared[k]; aiLog = []; $('app').hidden = true; $('auth').hidden = false; owner = false; back.start(); setMode('log'); }
 
 // ---------- Nex, the built-in helper (answers from rules, no outside service) ----------
 let aiLog = []; const pickOne = a => a[Math.floor(Math.random() * a.length)];
@@ -403,6 +489,9 @@ function calc(t) { let i = 0; t = t.replace(/\s/g, '').replace(/[×хx]/gi, '*')
   const sum = () => { let v = mul(); while (t[i] === '+' || t[i] === '-') v = t[i++] === '+' ? v + mul() : v - mul(); return v; };
   const v = sum(); if (i < t.length || !Number.isFinite(v)) throw 0; return +v.toFixed(6); }
 const TALK = [
+  [/крокод|малю|рису/, () => '«Крокодил»: один малює слово, решта пише відповіді. Хто вгадав швидше, має до 20 очок, а художник 8 за кожного, хто вгадав. Відповідати можна й російською.'],
+  [/оборон|кристал|монстр|веж|башн/, () => 'В «Обороні кристала» вдень став вежі поруч із кристалом (45 ⚙️), а шипи на доріжках (15 ⚙️). Уночі стій між монстрами й кристалом: герой стріляє сам. Кнопка 💥 б’є всіх навколо.'],
+  [/завдан|задани|досягн|достиж/, () => 'Щодня в профілі чекають три нові завдання з призами. Там само й досягнення.'],
   [/монет|зароб|грош|деньг|багат|богат/, () => `У тебе ${num(mine.coins)} 🪙. Найшвидше так:\n• щоденний подарунок у профілі: 50\n• перемога над гравцем: 30, нічия: 12, поразка: 6\n• перемога над ботом: 5\n• кожні 10 блоків у пісочниці: 3`],
   [/шортс|відео|видео/, () => 'Ідея: ' + pickOne(SHORT) + '\nНатисни «+ Шортс» у розділі «Шортси».'],
   [/жарт|шутк|анекдот|смішн|смешн/, () => pickOne(JOKES)],
@@ -433,7 +522,7 @@ function peersIn(list) {
   const o = new Map(); for (const p of list) { const id = p.presence?.pid; if (typeof id !== 'string' || !P[id] || banned.has(id)) continue; const w = p.presence.w, ok = Array.isArray(w) && w.slice(0, 2).every(Number.isFinite); if (!o.get(id)?.w) o.set(id, { w: ok ? w : null }); }
   if (me) o.set(me, o.get(me) || { w: null });
   const changed = o.size !== online.size || [...o].some(([k, v]) => !online.has(k) || !!online.get(k).w !== !!v.w); online = o; for (const k of far.keys()) if (!o.get(k)?.w) far.delete(k);
-  if (changed) redraw('friends', 'games', 'chat');
+  if (changed) { redraw('friends', 'games', 'chat'); if (party.active()) party.update(); }
 }
 function startApp() {
   $('auth').hidden = true; $('app').hidden = false; back.stop(); playersReady = false; let asked = null, wasFr = null;
@@ -450,6 +539,8 @@ function startApp() {
     db.collection('games').orderBy('t', 'desc').limit(40).onSnapshot(s => { games = rows(s).map(norm); redraw('games'); }, err),
     db.collection('shorts').orderBy('t', 'desc').limit(40).onSnapshot(s => { shorts = rows(s); redraw('shorts'); }, err),
     db.collection('world').onSnapshot(s => { chunks = {}; for (const d of rows(s)) if (d.c && typeof d.c === 'object') chunks[d.id] = d.c; rebuild(); }, err),
+    db.collection('party').limit(30).onSnapshot(s => { parties = rows(s); redraw('games'); }, err),
+    db.collection('signs').onSnapshot(s => { signs = Object.fromEntries(rows(s).map(d => [d.id, d])); }, err),
     db.collection('bans').onSnapshot(s => { banned = new Set(s.docs.map(d => d.id)); feedKey = ''; redraw('chat', 'friends', 'games', 'shorts'); }, err),
     db.onAdmin(p => { owner = p === me; feedKey = ''; redraw('chat', 'shorts', 'me'); }),
   ];
@@ -460,6 +551,46 @@ setInterval(() => { if (tab === 'games' && (G || !gid) && !bot) redraw('games');
 $('share').onclick = async () => { const url = location.origin + location.pathname, text = 'Заходь у Nexus Chat: чат, ігри та спільний світ';
   if (navigator.share) try { return await navigator.share({ title: 'Nexus Chat', text, url }); } catch (e) { if (e?.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(url); toast('Посилання скопійовано. Надішли його друзям!'); } catch { modal(h('h2', null, 'Посилання на гру'), h('input#link', { value: url, readOnly: true, onfocus() { this.select(); } }), h('button', { onclick: closeModal }, 'Закрити')); } };
+// ---------- sounds, daily quests and achievements ----------
+const soundOn = () => store.get('snd', true) !== false; let ac;
+const TUNE = { ok: [[660, 0, .09], [880, .09, .14]], bad: [[220, 0, .14], [165, .12, .2]], go: [[520, 0, .08], [520, .12, .08], [780, .24, .16]], win: [[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .24]], msg: [[740, 0, .07], [988, .07, .12]], pop: [[300, 0, .05]], put: [[180, 0, .06]], boom: [[110, 0, .22], [70, .05, .3]] };
+addEventListener('pointerdown', () => { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch {} }, true);
+function sound(k) {
+  if (!ac || ac.state !== 'running' || !soundOn() || document.hidden) return;
+  for (const [f, at, len] of TUNE[k] || []) { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = k === 'boom' || k === 'bad' ? 'triangle' : 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.13, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len + .02); }
+}
+const QUEST = { msg: ['Напиши 5 повідомлень', 5, 15], plays: ['Зіграй 3 гри', 3, 25], win: ['Виграй у швидкій грі', 1, 20], blk: ['Постав або прибери 30 блоків', 30, 20], croc: ['Вгадай 2 слова в «Крокодилі»', 2, 30], nights: ['Витримай 3 ночі в «Обороні кристала»', 3, 30], like: ['Постав 2 вподобайки шортсам', 2, 10], gift: ['Подаруй другові монети', 1, 15] };
+const ofDay = () => { let s = [...today()].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7); const k = Object.keys(QUEST), r = []; while (r.length < 3) { s = Math.imul(s ^ s >>> 15, 2246822519) + 13 >>> 0; r.push(k.splice(s % k.length, 1)[0]); } return r; };
+const qv = k => mine.q?.d === today() ? num(mine.q[k]) : 0;
+function track(k, n = 1) {
+  const f = mine.q?.d === today() ? {} : { d: today(), ...Object.fromEntries(Object.keys(QUEST).flatMap(x => [[x, 0], ['g_' + x, 0]])) }, was = qv(k);
+  save({ q: { ...f, [k]: was + n }, st: { [k]: num(mine.st?.[k]) + n } });
+  if (QUEST[k] && ofDay().includes(k) && was < QUEST[k][1] && was + n >= QUEST[k][1]) toast('Завдання дня виконано!', 'Забрати', () => go('me'));
+}
+// id, picture, name, how to get it, goal, current value, prize
+const ACH = [
+  ['w1', '💬', 'Перше слово', 'Напиши повідомлення', 1, () => mine.st?.msg, 10], ['w2', '📣', 'Душа компанії', '100 повідомлень', 100, () => mine.st?.msg, 80],
+  ['f1', '🤝', 'Є контакт', 'Знайди друга', 1, () => friends().length, 20], ['f5', '🎈', 'Своя компанія', '5 друзів', 5, () => friends().length, 80],
+  ['v5', '⚔️', 'Боєць', '5 перемог', 5, () => mine.wins, 50], ['v25', '🏆', 'Чемпіон', '25 перемог', 25, () => mine.wins, 180],
+  ['b1', '🧱', 'Муляр', '100 блоків', 100, () => mine.built, 50], ['b2', '🏰', 'Архітектор', '1000 блоків', 1000, () => mine.built, 220],
+  ['c10', '🐊', 'Крокодил-профі', 'Вгадай 10 слів', 10, () => mine.st?.croc, 70], ['d5', '🛡️', 'Вартовий', '5 ночей оборони за одну гру', 5, () => mine.best?.def, 70], ['d10', '💎', 'Рятівник кристала', 'Пройди всі 10 ночей', 10, () => mine.best?.def, 250],
+  ['l5', '⭐', 'Зірка сходить', 'Рівень 5', 5, () => level(mine), 60], ['l10', '🌟', 'Легенда Nexus', 'Рівень 10', 10, () => level(mine), 200], ['s5', '🛍️', 'Модник', '5 покупок', 5, () => Object.keys(mine.own || {}).length - 1, 50],
+];
+const achDone = a => num(a[5]()) >= a[4];
+const due = () => (mine.gift !== today() ? 1 : 0) + ofDay().filter(k => qv(k) >= QUEST[k][1] && !qv('g_' + k)).length + ACH.filter(a => achDone(a) && !mine.ach?.[a[0]]).length;
+const barEl = (v, m) => h('div.bar', null, h('i', { style: `width:${Math.min(100, v / m * 100)}%` }));
+function questsEl() {
+  return h('div', null, h('h3', { style: 'margin-bottom:10px' }, 'Завдання дня'), h('div.list', null, ofDay().map(k => { const [n, m, c] = QUEST[k], v = Math.min(m, qv(k)), got = qv('g_' + k);
+    return h('div.pl', null, h('div.who', { style: 'display:grid;gap:7px' }, h('span', null, `${n} (${v}/${m})`), barEl(v, m)), h('button' + (v >= m && !got ? '.go' : ''), { disabled: v < m || !!got, onclick() { save({ q: { ['g_' + k]: 1 } }); earn(c, 8, 'Завдання дня!'); sound('win'); drawMe(); } }, got ? 'Забрано' : c + ' 🪙')); })));
+}
+function achEl() {
+  return h('div', null, h('h3', { style: 'margin-bottom:10px' }, 'Досягнення'), h('div.shop', null, ACH.map(a => { const [id, e, n, d, m, f, c] = a, v = Math.min(m, num(f())), got = mine.ach?.[id];
+    return h('div.it' + (got ? '.has' : ''), { style: v < m && !got ? 'opacity:.72' : '' }, h('div.pic', null, e), h('b', null, n), h('span.sm.dim', null, d), got ? h('span.sm', null, 'Отримано ✅') : v >= m ? h('button.go', { onclick() { save({ ach: { [id]: 1 } }); earn(c, 15, n + '!'); sound('win'); drawMe(); } }, `Забрати ${c} 🪙`) : h('span.sm.dim', null, `${v} з ${m}, приз ${c} 🪙`)); })));
+}
+party = Party({ h, $, now, num, str, rid, toast, modal, closeModal, fail, sound, track, avatar, nickEl, friends, sendDM, go, actor, stick, keys, art: artEl,
+  db: () => db, raw: x => db.raw(x), me: () => me, mine: () => mine, P: () => P, online: () => online, tab: () => tab, wasPaid: k => (mine.pk || []).includes(k),
+  best(k, v) { if (v > num(mine.best?.[k])) save({ best: { [k]: v } }); },
+  reward(k, c, x, why) { save({ pk: [...(mine.pk || []), k].slice(-12), plays: num(mine.plays) + 1 }); earn(c, x, why); } });
 async function boot() {
   const slow = setTimeout(() => $('err').textContent = 'З’єднання повільне. Зачекай ще трохи.', 9000);
   try { if (!window.crypto?.subtle) throw 'Цей браузер застарий. Відкрий гру в Chrome або Safari.'; await Cloud.connect(); }

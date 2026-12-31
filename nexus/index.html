@@ -88,7 +88,11 @@ main>section{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:conta
   <main>
 
 <style>
-#v-chat{display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+#v-chat{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;overflow:hidden}
+#cq{grid-row:3;display:flex;align-items:center;gap:8px;max-width:820px;width:calc(100% - 28px);margin:0 auto;background:var(--panel);border-radius:12px;padding:4px 4px 4px 14px}#cqx{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim)}#cq button{background:none}#cform{grid-row:4}
+#cst,#cinv{padding:0 11px;font-size:21px}
+.quo{background:rgba(8,8,24,.35);border-radius:8px;padding:4px 10px;margin:3px 0 5px;font-size:14px;white-space:normal}.bub.big{font-size:52px;line-height:1.15}.bub.big .row{font-size:16px;line-height:1.45}
+.rx{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.rx button{min-height:32px;padding:0 9px;border-radius:10px;font-size:14px;line-height:1;background:rgba(8,8,24,.35)}.rx [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ind)}
 #chans{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;scrollbar-width:none}
 #chans button{flex:none;position:relative;display:flex;align-items:center;gap:8px;border-radius:22px;padding:0 16px 0 8px;color:var(--dim)}
 #chans button:first-child{padding-left:16px}#chans .av{width:30px;height:30px;font-size:18px}#chans .hat{display:none}
@@ -99,23 +103,27 @@ main>section{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:conta
 .bub{background:var(--panel);border-radius:18px 18px 18px 5px;padding:8px 14px 9px;overflow-wrap:anywhere;white-space:pre-wrap}
 .me .bub{background:#33327a;border-radius:18px 18px 5px 18px}
 .bub .row{gap:8px;flex-wrap:wrap;white-space:normal}.bub time{font-size:13px;color:var(--dim)}.me .bub time{color:#c0bff0}
-.del{min-height:28px;padding:0 6px;background:none;color:var(--dim);font-size:13px;font-weight:500}
+.del{min-height:30px;padding:0 10px;letter-spacing:1px;background:none;color:var(--dim);font-size:13px;font-weight:500}
 .empty{text-align:center;color:var(--dim);padding:40px 20px}.empty i{display:block;font-style:normal;font-size:54px}
 .comp{display:flex;gap:8px;padding:10px 14px 14px;max-width:848px;width:100%;margin:0 auto}.comp button{flex:none}
 </style>
     <section id="v-chat" hidden>
       <div id="chans"></div>
       <div class="log" id="log"><div></div></div>
-      <form class="comp" id="cform"><button type="button" id="cinv" hidden aria-label="Запросити в гру">🎮</button><input id="cin" maxlength="300" autocomplete="off" placeholder="Повідомлення для всіх"><button class="go">Надіслати</button></form>
+      <div id="cq" hidden><span id="cqx"></span><button id="cqc" aria-label="Не відповідати">✕</button></div>
+      <form class="comp" id="cform"><button type="button" id="cst" aria-label="Наліпки">😀</button><button type="button" id="cinv" hidden aria-label="Запросити в гру">🎮</button><input id="cin" maxlength="300" autocomplete="off" placeholder="Повідомлення для всіх"><button class="go">Надіслати</button></form>
     </section>
 
 <style>
 .list{display:grid;gap:8px}.pl{display:flex;align-items:center;gap:12px;background:var(--panel);border-radius:18px;padding:10px 12px;flex-wrap:wrap}
-.pl .who{flex:1 1 130px}.pl button:not(.av){min-height:44px;padding:0 13px}
+.pl.mine{box-shadow:inset 0 0 0 2px var(--ind)}.chip{color:var(--dim)}.chip[aria-pressed=true]{background:var(--pill);color:#c3c1ff}.pl .bar{width:100%}.pl .who{flex:1 1 130px}.pl button:not(.av){min-height:44px;padding:0 13px}
 </style>
     <section id="v-friends" hidden><div class="pad">
+      <div class="seg" style="margin:0"><button id="fFr" aria-pressed="true">Друзі</button><button id="fRk" aria-pressed="false">Рейтинг</button></div>
+      <div id="rank" class="pad" style="padding:0;margin:0;width:100%;max-width:none" hidden></div>
+      <div id="fbox" class="pad" style="padding:0;margin:0;width:100%;max-width:none">
       <label><span class="dim">Знайти гравця за ніком</span><input id="fq" autocomplete="off" placeholder="Нікнейм"></label>
-      <div id="flist" class="pad" style="padding:0;margin:0;width:100%"></div>
+      <div id="flist" class="pad" style="padding:0;margin:0;width:100%"></div></div>
     </div></section>
 
 <style>
@@ -123,7 +131,7 @@ main>section{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:conta
 #wcard canvas{position:absolute;inset:0;width:100%;height:100%}
 #wcard div{position:absolute;left:14px;right:14px;bottom:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:rgba(16,16,28,.9);border-radius:20px;padding:12px 16px}
 .gm{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
-.gm article{border-radius:22px;padding:16px;display:grid;gap:12px;color:#14142a}.gm article svg{width:100%;height:112px;display:block}
+.gm article{border-radius:22px;padding:16px;display:grid;gap:12px;color:#14142a}.gm article{align-content:space-between}.gm article svg{width:100%;height:112px;display:block}#gm2 article svg{height:150px}
 .gm article button{background:#14142a;color:#fff;flex:1}.gm article button+button{background:rgba(20,20,42,.16);color:#14142a}
 #play .pad{max-width:560px;justify-items:center;text-align:center}
 .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;width:100%;align-items:center}.vs>div{display:grid;justify-items:center;gap:4px;padding:12px 6px;border-radius:20px;background:var(--panel)}
@@ -139,8 +147,10 @@ main>section{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:conta
     <section id="v-games" hidden>
       <div class="pad" id="hub">
         <div id="wcard"><canvas id="wprev"></canvas><div><span style="flex:1 1 180px"><h2>Пісочниця</h2><span class="sm dim" id="wcount">Спільний світ: гуляй, будуй, балакай</span></span><button class="go" id="wgo">Увійти у світ</button></div></div>
-        <div class="gm" id="gm"></div>
+        <div class="gm" id="gm2"></div>
         <div><h3 style="margin-bottom:10px">Відкриті ігри</h3><div class="list" id="open"></div></div>
+        <h3>Швидкі ігри на двох</h3>
+        <div class="gm" id="gm"></div>
       </div>
       <div id="play" hidden><div class="pad" id="playin"></div></div>
     </section>
@@ -149,21 +159,42 @@ main>section{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:conta
 #v-world{overflow:hidden!important}#wcv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .fl{position:absolute;display:flex;gap:8px;align-items:center}.fl button{background:rgba(16,16,28,.88);white-space:nowrap;flex:none}
 #wtop{top:12px;left:12px;right:12px;pointer-events:none}#wtop>*{pointer-events:auto}
-#hot{bottom:12px;left:12px;right:12px;overflow-x:auto;justify-content:safe center;padding:4px;scrollbar-width:none}
-#hot button{flex:none;width:52px;height:56px;min-height:0;padding:0;border-radius:15px;font-size:24px;display:grid;place-items:center}
+.hot,#hot{bottom:12px;left:12px;right:12px;overflow-x:auto;justify-content:safe center;padding:4px;scrollbar-width:none}
+.hot button,#hot button{flex:none;width:52px;height:56px;min-height:0;padding:0;border-radius:15px;font-size:24px;display:grid;place-items:center}
+.hot img{width:28px;height:30px;object-fit:contain}.hot small{font-size:13px;line-height:1}.hot button{width:58px!important;align-content:center;gap:1px}.hot [aria-pressed=true]{background:#33327a!important;box-shadow:inset 0 0 0 3px var(--ind)}
+#mini{position:absolute;top:66px;right:12px;width:112px;height:84px;border-radius:12px;image-rendering:pixelated;border:3px solid rgba(16,16,28,.88);cursor:pointer}#emos{top:66px;left:12px;right:136px;flex-wrap:wrap}#emos button{width:50px;padding:0;font-size:24px}
 #hot img{width:32px;height:40px;object-fit:contain}#hot [aria-pressed=true]{background:#33327a;box-shadow:inset 0 0 0 3px var(--ind)}
-#joy{position:absolute;left:18px;bottom:92px;width:116px;height:116px;border-radius:50%;background:rgba(16,16,28,.55);border:3px solid rgba(236,234,253,.35);touch-action:none}
-#joy i{position:absolute;left:33px;top:33px;width:44px;height:44px;border-radius:50%;background:var(--ink);opacity:.9}
-@media (hover:hover) and (pointer:fine){#joy{display:none}}
+.joy,#joy{position:absolute;left:18px;bottom:92px;width:116px;height:116px;border-radius:50%;background:rgba(16,16,28,.55);border:3px solid rgba(236,234,253,.35);touch-action:none}
+.joy i,#joy i{position:absolute;left:33px;top:33px;width:44px;height:44px;border-radius:50%;background:var(--ink);opacity:.9}
+@media (hover:hover) and (pointer:fine){.joy,#joy{display:none}}
 #wsay{flex:1;max-width:420px}#wsay input{background:rgba(16,16,28,.92)}
-#whint{background:rgba(16,16,28,.88);border-radius:12px;padding:7px 12px;font-size:14px}
+#whint{position:absolute;top:54px;left:0;max-width:calc(100% - 132px);background:rgba(16,16,28,.88);border-radius:12px;padding:7px 12px;font-size:14px}
 </style>
     <section id="v-world" hidden>
       <canvas id="wcv"></canvas>
-      <div class="fl" id="wtop"><button id="wout" aria-label="Вийти зі світу">← Вийти</button><button id="wtalk" aria-label="Написати у загальний чат">💬</button><form id="wsay" hidden><input id="wsin" maxlength="300" autocomplete="off" placeholder="Скажи всім"></form><span id="whint"></span></div>
+      <div class="fl" id="wtop"><button id="wout" aria-label="Вийти зі світу">← Вийти</button><button id="wtalk" aria-label="Написати у загальний чат">💬</button><button id="wemo" aria-label="Емоції">😀</button><form id="wsay" hidden><input id="wsin" maxlength="300" autocomplete="off" placeholder="Скажи всім"></form><span id="whint"></span></div>
+      <canvas id="mini" role="button" aria-label="Карта: перенестися"></canvas><div class="fl" id="emos" hidden></div>
       <div id="joy" aria-hidden="true"><i></i></div>
       <div class="fl" id="hot"></div>
     </section>
+
+<style>
+#v-party{overflow:hidden!important}#party{height:100%;overflow-y:auto}
+.lob{max-width:560px!important}.poster{border-radius:24px;padding:18px;color:#14142a;display:grid;gap:8px}.poster svg{width:100%;height:170px}
+.croc{height:100%;display:grid;grid-template-rows:auto auto auto auto minmax(54px,1fr) auto;grid-template-columns:minmax(0,1fr);max-width:760px;margin:0 auto;padding:10px 12px 0;gap:8px}
+.ctop{display:flex;align-items:center;gap:10px;grid-row:1}.cword{flex:1;text-align:center;font-weight:700;font-size:clamp(17px,5vw,24px);white-space:pre-wrap;overflow-wrap:anywhere}.cclock{min-width:46px;height:46px;border-radius:50%;background:var(--pill);display:grid;place-items:center;font-size:18px}.cclock.hot{background:var(--pink);color:#2a0c12}
+.cscore{grid-row:2;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.cscore span{flex:none;background:var(--panel);border-radius:10px;padding:4px 10px;font-size:14px}.cscore .on{background:#33327a}
+.cpaper{grid-row:3;position:relative;width:min(100%,46vh,560px);margin:0 auto;aspect-ratio:1;border-radius:18px;overflow:hidden;background:#fff}.cpaper canvas{width:100%;height:100%;display:block}
+.cover{position:absolute;inset:0;background:#33327a;display:grid;gap:10px;place-content:center;text-align:center;padding:16px}.cover.thin{background:rgba(24,24,64,.86)}
+.ctools{grid-row:4;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.ctools button{width:40px;height:40px;min-height:0;padding:0;border-radius:12px;display:grid;place-items:center;font-size:19px}.ctools [aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ind)}.pen i{display:block;border-radius:50%;background:var(--ink)}
+.clog{grid-row:5;overflow-y:auto;font-size:15px;color:var(--dim)}.clog .ok{color:var(--mint);font-weight:600}.croc .comp{grid-row:6;padding:0 0 12px}
+.def{position:relative;height:100%;overflow:hidden}.dcv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.dtop{position:absolute;top:10px;left:12px;right:12px;display:grid;gap:7px;pointer-events:none}.dtop button{pointer-events:auto}.dinfo,.dchip{background:rgba(16,16,28,.88);border-radius:12px;padding:9px 13px;font-weight:600}.dinfo{flex:1;text-align:center;font-size:15px}.dchip{padding:5px 11px;font-size:15px}.dtop button:not(.go){background:rgba(16,16,28,.88)}
+.dbar{height:14px;border-radius:7px;background:rgba(16,16,28,.88);padding:3px}.dbar i{display:block;height:100%;border-radius:4px;transition:width .4s}
+.dboom{position:absolute;right:18px;bottom:112px;width:76px;height:76px;border-radius:50%;padding:0;font-size:32px;background:rgba(16,16,28,.8);border:3px solid var(--gold)}
+body[data-tab=party] #toasts{bottom:196px}
+</style>
+    <section id="v-party" hidden><div id="party"></div></section>
 
 <style>
 #v-shorts{overflow:hidden!important}
@@ -212,8 +243,10 @@ body[data-tab=world] #toasts{bottom:auto;top:208px}
 <dialog id="dlg"><div></div></dialog>
 <div id="toasts" role="status"></div>
 
-<script src="cloud.js"></script>
-<script src="world.js"></script>
-<script src="app.js"></script>
+<script src="cloud.js?v=2"></script>
+<script src="world.js?v=2"></script>
+<script src="sim.js?v=2"></script>
+<script src="party.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

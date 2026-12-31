@@ -25,7 +25,7 @@ const Cloud = (() => {
     return { id,
       get: async () => snap(id, (await soon(r.once('value'))).val()),
       set: d => soon(dm ? ref('').update({ [`out/${dm[0]}/${dm[1]}`]: d, [`dm/${dm[1]}/${dm[0]}`]: d }) : r.set(d)),
-      async update(d) { if (/^(games|shorts)\//.test(path) && !(await soon(r.once('value'))).exists()) throw { code: 'gone' }; await soon(r.update(flat(d))); },
+      async update(d) { if (/^(games|shorts|chat|party)\//.test(path) && !(await soon(r.once('value'))).exists()) throw { code: 'gone' }; await soon(r.update(flat(d))); },
       delete: () => soon(r.remove()),
       async acquire({ holder, ttlMs = 8000 }) { const t = await soon(ref('locks/' + path.replace(/\//g, '_')).transaction(c => c && c.e > now() && c.h !== holder ? undefined : { h: holder, e: now() + ttlMs })); return { acquired: t.committed }; },
       onSnapshot: (next, err) => on(r, s => next(snap(id, s.val())), err) };
@@ -74,7 +74,7 @@ const Cloud = (() => {
     // the free plan allows 100 connections at once, so a tab left in the background lets go of its own
     let sleep; document.addEventListener('visibilitychange', () => { clearTimeout(sleep); if (document.hidden) sleep = setTimeout(() => fdb.goOffline(), 240000); else fdb.goOnline(); });
   }
-  return { connect, doc, collection, room, now, onLive: f => { liveFns.add(f); f(live); },
+  return { raw: ref, connect, doc, collection, room, now, onLive: f => { liveFns.add(f); f(live); },
     // the very first account becomes the administrator
     claimAdmin: pid => soon(ref('admin').transaction(c => c === null ? pid : undefined)), onAdmin: f => on(ref('admin'), s => f(s.val())) };
 })();
