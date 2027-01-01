@@ -3,13 +3,14 @@
 // Whoever joined first and is still here is the host: that device moves the game on. If they leave, the next one takes over.
 const PARTY_GAMES = {
   piz: { n: 'Піцерія 3D', d: 'Кухар, касир, кур’єр і постачальник. Кого бракує, замінить бот', c: '#ffb35c', min: 1, max: 5, who: '1–5 гравців' },
+  fest: { n: 'Вечірка', d: 'П’ять мінігор по пів хвилини поспіль, щоразу інші. Хто набере більше?', c: '#ffd45e', min: 1, max: 8, who: '1–8 гравців' },
   dun: { n: 'Підземелля', d: 'Вісім кімнат, чотири класи, підсилення на вибір і дракон у кінці', c: '#ff8f97', min: 1, max: 4, who: '1–4 гравці' },
   pet: { n: 'Арена улюбленців', d: 'Покрокові бої 1 на 1. Годуй улюбленця, і він сильнішатиме', c: '#5fe0b0', min: 2, max: 2, who: '2 гравці або ліга' },
   croc: { n: 'Крокодил', d: 'Один малює слово, решта вгадує. Чим швидше, тим більше очок', c: '#7fbcff', min: 2, max: 10, who: 'від 2 гравців' },
   def: { n: 'Оборона кристала', d: 'Удень будуй стіни та вежі, вночі відбивайте монстрів. Усі разом, 10 ночей', c: '#c5b9ff', min: 1, max: 4, who: '1–4 гравці' },
 };
-const IMPL = () => ({ croc: Croc, def: Defence, piz: Pizzeria, dun: Dungeon, pet: PetArena });
-const PARTY_NODES = ['party/', 'draw/', 'def/', 'piz/', 'dun/', 'petb/'];
+const IMPL = () => ({ croc: Croc, def: Defence, piz: Pizzeria, dun: Dungeon, pet: PetArena, fest: Fest });
+const PARTY_NODES = ['party/', 'draw/', 'def/', 'piz/', 'dun/', 'petb/', 'fest/'];
 function Party(A) {
   const { h, $, now, num, str } = A, box = $('party');
   let id = null, p = null, off = null, game = null, shown = '';
@@ -31,7 +32,7 @@ function Party(A) {
     if (last) for (const q of PARTY_NODES) A.raw(q + x).remove().catch(() => {}); else A.db().doc('party/' + x).update({ pl: { [A.me()]: null }, off: { [A.me()]: null } }).catch(() => {}); }
   const stop = () => { game?.stop(); game = null; };
   function call(k, g = p?.g) { A.sendDM(k, { inv: { g, id } }).then(() => A.toast('Запрошення надіслано'), A.fail); }
-  function start() { const l = here(); if (l.length < PARTY_GAMES[p.g].min) return A.toast('Потрібен ще хоча б один гравець.'); A.sound('go'); IMPL()[p.g].begin(ctx, l); }
+  function start() { A.clearBest(); const l = here(); if (l.length < PARTY_GAMES[p.g].min) return A.toast('Потрібен ще хоча б один гравець.'); A.sound('go'); IMPL()[p.g].begin(ctx, l); }
   document.addEventListener('visibilitychange', () => { if (id) A.db().doc('party/' + id).update({ off: { [A.me()]: document.hidden ? 1 : null } }).catch(() => {}); });
   function update() {
     if (!p || A.tab() !== 'party') return;
@@ -49,7 +50,7 @@ function Party(A) {
   }
   // The table at the end of either game
   function finish(title, rows, note) { box.replaceChildren(h('div.pad.lob', null, h('div', { style: 'text-align:center;display:grid;gap:8px;padding-top:12px' }, h('h2', { style: 'font-size:30px' }, title), note && h('p.dim', null, note)),
-    h('div.list', null, rows.map(([k, v], i) => h('div.pl', null, h('b', { style: 'width:28px;text-align:center' }, ['🥇', '🥈', '🥉'][i] || i + 1), A.avatar(k), h('div.who', null, A.nickEl(k)), h('b', null, v)))), h('button.go', { onclick: start }, 'Зіграти ще'), h('button', { onclick: () => { leave(); A.go('games'); } }, 'До ігор'))); }
+    h('div.list', null, rows.map(([k, v], i) => h('div.pl', null, h('b', { style: 'width:28px;text-align:center' }, ['🥇', '🥈', '🥉'][i] || i + 1), A.avatar(k), h('div.who', null, A.nickEl(k)), h('b', null, v)))), h('button.go', { onclick: start }, 'Зіграти ще'), A.lastBest() && h('button', { onclick: () => A.challenge() }, '⚔️ Кинути виклик другові'), h('button', { onclick: () => { leave(); A.go('games'); } }, 'До ігор'))); }
   const paid = new Set(), once = f => { const k = id + p.run; if (paid.has(k) || A.wasPaid(k)) return; paid.add(k); f(k); };
   const ctx = { A, id: () => id, p: () => p, put, members, here, awake, host, finish, once, quit: () => { leave(); A.go('games'); } };
   setInterval(() => { if (p?.st === 'wait') update(); }, 1500);
@@ -183,7 +184,7 @@ const Defence = (() => {
     const fire = (key, x, y, r, every, col, t) => { if ((cool[key] || 0) > t) return; let b = null, bd = r; for (const m of mons.values()) { const d = Math.hypot(m.x - x, m.y - y) - D.KIND[m.k].r; if (d < bd) { bd = d; b = m; } } if (!b) return; cool[key] = t + every; shots.push({ x, y: y - .5, m: b, t, c: col }); };
     const view = World.mount(cv, { view: { w: D.W, h: D.H, at: (x, y) => x < 0 || y < 0 || x >= D.W || y >= D.H ? 5 : x === D.CX && y === D.CY ? 32 : D.border(x, y) ? 5 : cells.get(x + '_' + y)?.b || (x === D.CX || y === D.CY ? 8 : 0) },
       camera: () => self, target: () => aim && Date.now() - aim.t < 500 ? aim : null,
-      people() { const l = [...mons.values()].map(mon); l.push(Object.assign(self, A.actor(me, A.mine()), { emo: down > Date.now() ? '💫' : null })); for (const [k, o] of others) l.push(Object.assign(o, A.actor(k, A.P()[k]), { emo: o.down ? '💫' : null })); return l; },
+      people() { const l = [...mons.values()].map(m => mon(m)); l.push(Object.assign(self, A.actor(me, A.mine()), { emo: down > Date.now() ? '💫' : null })); for (const [k, o] of others) l.push(Object.assign(o, A.actor(k, A.P()[k]), { emo: o.down ? '💫' : null })); return l; },
       onFrame(dt, t) {
         const st = Date.now(), k = A.keys; let x = joy.x + k.has('ArrowRight') + k.has('KeyD') - k.has('ArrowLeft') - k.has('KeyA'), y = joy.y + k.has('ArrowDown') + k.has('KeyS') - k.has('ArrowUp') - k.has('KeyW');
         if (x || y) walk = null; else if (walk) { x = walk.x - self.x; y = walk.y - self.y; if (Math.hypot(x, y) < .15) { walk = null; x = y = 0; } }

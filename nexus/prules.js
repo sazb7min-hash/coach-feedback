@@ -43,7 +43,7 @@ const Pizza = (() => {
   const PATIENCE = { ask: 60000, c: 190000, p: 260000 };
   const price = o => o.it.split(',').reduce((a, k) => a + MENU[k].p, 0);
   // what a customer pays: worse for a badly baked pizza, more for a quick one
-  const pay = (o, q, now) => { const left = Math.max(0, 1 - (now - o.t) / PATIENCE[o.k]); return { sum: Math.round(price(o) * (.55 + .45 * q / 100)), tip: Math.round((o.h === 11 ? 60 : 20) * left + (o.k === 'p' ? 10 : 0)), star: Math.max(1, Math.min(5, Math.round(1 + 2.2 * q / 100 + 2.4 * left - (o.bad || 0)))) }; };
+  const pay = (o, q, now, ev) => { const left = Math.max(0, 1 - (now - o.t) / PATIENCE[o.k]); const star = Math.max(1, Math.min(5, Math.round(1 + 2.2 * q / 100 + 2.4 * left - (o.bad || 0)))); return { sum: Math.round(price(o) * (.55 + .45 * q / 100)) + (ev === 'critic' && star === 5 ? 60 : 0), tip: Math.round((o.h === 11 ? 60 : 20) * left + (o.k === 'p' ? 10 : 0)) * (ev === 'rush' || (ev === 'night' && o.k === 'p') ? 2 : 1), star }; };
 
   // Which slots of the pass make up this order, or null while something is missing
   function match(get, o) { const used = [], sl = [...Array(8).keys()]; for (const k of o.it.split(',')) { const i = sl.find(i => !used.includes(i) && String(get('s' + i) || '').split('~')[0] === k); if (i === undefined) return null; used.push(i); } return used; }
@@ -71,12 +71,12 @@ const Pizza = (() => {
       io.set('b1', null); b.carry = 'B' + MENU[want].r; walk(b, 'o1'); yield true; b.carry = ''; io.set('o1', 'B' + MENU[want].r + '@' + io.now()); yield 10500; io.set('o1', null); yield* done(want + '~' + (Math.random() < .8 ? 100 : 75));
     }
     function* cash(b) {
-      for (const [id, o] of live('open')) if (o.k === 'c') { const s = match(io.get, o); if (!s) continue; walk(b, 'pass'); yield true; const s2 = match(io.get, o); if (!s2) return; const q = Math.min(...s2.map(i => +String(io.get('s' + i)).split('~')[1])); s2.forEach(i => io.set('s' + i, null)); io.put(id, { st: 'pack' }); b.carry = 'bag:' + o.n; walk(b, 'reg'); yield true; b.carry = ''; const p = pay(o, q, io.now()); io.put(id, { st: 'done', star: p.star }); io.money(p); yield 700; return; }
+      for (const [id, o] of live('open')) if (o.k === 'c') { const s = match(io.get, o); if (!s) continue; walk(b, 'pass'); yield true; const s2 = match(io.get, o); if (!s2) return; const q = Math.min(...s2.map(i => +String(io.get('s' + i)).split('~')[1])); s2.forEach(i => io.set('s' + i, null)); io.put(id, { st: 'pack' }); b.carry = 'bag:' + o.n; walk(b, 'reg'); yield true; b.carry = ''; const p = pay(o, q, io.now(), io.ev?.()); io.put(id, { st: 'done', star: p.star }); io.money(p); yield 700; return; }
       const a = live('ask')[0]; if (a) { walk(b, 'reg'); yield true; yield 3600; if (io.orders()[a[0]]?.st === 'ask') io.put(a[0], { st: 'open' }); }
     }
     function* cour(b) {
       for (const [id, o] of live('open')) if (o.k === 'p') { if (!match(io.get, o)) continue; b.path = [[3.4, 1.9]]; if (b.z > 6) b.path.unshift([0, 6.6], [0, 4]); yield true; const s = match(io.get, o); if (!s) return; const q = Math.min(...s.map(i => +String(io.get('s' + i)).split('~')[1])); s.forEach(i => io.set('s' + i, null)); io.put(id, { st: 'pack' }); b.carry = 'bag:' + o.n;
-        b.path = [[0, 4], [0, 6.6], [3.5, 9]]; yield true; ride(b, wayTo(o.h), 's'); yield true; b.veh = ''; yield 1500; b.carry = ''; const p = pay(o, q, io.now()); if (io.orders()[id]?.st === 'pack') { io.put(id, { st: 'done', star: p.star }); io.money(p); } ride(b, wayTo(o.h).reverse().slice(1).concat([[3.5, 9]]), 's'); yield true; b.veh = ''; return; }
+        b.path = [[0, 4], [0, 6.6], [3.5, 9]]; yield true; ride(b, wayTo(o.h), 's'); yield true; b.veh = ''; yield 1500; b.carry = ''; const p = pay(o, q, io.now(), io.ev?.()); if (io.orders()[id]?.st === 'pack') { io.put(id, { st: 'done', star: p.star }); io.money(p); } ride(b, wayTo(o.h).reverse().slice(1).concat([[3.5, 9]]), 's'); yield true; b.veh = ''; return; }
     }
     function* supp(b) {
       const low = Object.keys(ING).sort((x, y) => (io.get('st_' + x) || 0) - (io.get('st_' + y) || 0)).slice(0, 4); if ((io.get('st_' + low[0]) || 0) > 3) return;
@@ -88,7 +88,7 @@ const Pizza = (() => {
       const t = io.now(), all = Object.entries(io.orders()), open = all.filter(([, o]) => o.st !== 'done' && o.st !== 'lost');
       for (const [id, o] of open) if (t - o.t > (o.st === 'ask' ? PATIENCE.ask : PATIENCE[o.k])) { io.put(id, { st: 'lost', star: 1 }); }
       n = Math.max(n, ...all.map(([, o]) => o.n), 0);
-      if ((next -= dt) <= 0 && left > 45000 && open.length < 5 && open.filter(([, o]) => o.st === 'ask').length < 2) { io.make({ ...order(n + 1), t }); n++; next = (21000 + Math.random() * 9000) * (bots.cook ? 1 : 1.4); }
+      if ((next -= dt) <= 0 && left > 45000 && open.length < (io.ev?.() === 'rush' ? 7 : 5) && open.filter(([, o]) => o.st === 'ask').length < 2) { const ev = io.ev?.(), o = order(n + 1); if (ev === 'max' && o.k === 'p') o.h = 11; io.make({ ...o, t }); n++; next = (21000 + Math.random() * 9000) * (bots.cook ? 1 : 1.4) * (ev === 'rush' ? .55 : 1); }
       for (const b of Object.values(bots)) {
         let go = (b.veh ? 9.5 : 3.3) * dt / 1000; while (go > 0 && b.path.length) { const [x, z] = b.path[0], dx = x - b.x, dz = z - b.z, d = Math.hypot(dx, dz); if (d > .01) b.a = Math.atan2(dx, dz); if (d <= go) { b.x = x; b.z = z; b.path.shift(); go -= d; } else { b.x += dx / d * go; b.z += dz / d * go; go = 0; } }
         if (b.wait > 0) { b.wait -= dt; continue; } if (b.path.length) continue;

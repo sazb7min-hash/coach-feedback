@@ -147,6 +147,7 @@ main>section{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:conta
 </style>
     <section id="v-games" hidden>
       <div class="pad" id="hub">
+        <div id="today"></div>
         <div id="wcard"><canvas id="wprev"></canvas><div><span style="flex:1 1 180px"><h2>Пісочниця</h2><span class="sm dim" id="wcount">Спільний світ: гуляй, будуй, балакай</span></span><button class="go" id="wgo">Увійти у світ</button></div></div>
         <div><h3 style="margin-bottom:10px">Відкриті ігри</h3><div class="list" id="open"></div></div>
         <button id="hisl"><span>🏝️</span><span><b>Мій острів</b><br>Будуй, вирощуй, рибаль і ходи в гості</span><span>→</span></button>
@@ -171,12 +172,13 @@ main>section{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:conta
 .joy i,#joy i{position:absolute;left:33px;top:33px;width:44px;height:44px;border-radius:50%;background:var(--ink);opacity:.9}
 @media (hover:hover) and (pointer:fine){.joy,#joy{display:none}}
 #wsay{flex:1;max-width:420px}#wsay input{background:rgba(16,16,28,.92)}
-#whint{position:absolute;top:54px;left:0;max-width:calc(100% - 132px);background:rgba(16,16,28,.88);border-radius:12px;padding:7px 12px;font-size:14px}
+#wev{position:absolute;top:66px;left:12px;max-width:calc(100% - 150px);background:#33290f;color:#ffe9b0;border-radius:14px;padding:8px 13px;font-weight:600;font-size:15px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}#wev button{min-height:40px}#emos{z-index:2}
+#whint{position:absolute;top:164px;left:0;max-width:calc(100% - 132px);background:rgba(16,16,28,.88);border-radius:12px;padding:7px 12px;font-size:14px}
 </style>
     <section id="v-world" hidden>
       <canvas id="wcv"></canvas>
-      <div class="fl" id="wtop"><button id="wout" aria-label="Вийти зі світу">← Вийти</button><button id="wtalk" aria-label="Написати у загальний чат">💬</button><button id="wemo" aria-label="Емоції">😀</button><form id="wsay" hidden><input id="wsin" maxlength="300" autocomplete="off" placeholder="Скажи всім"></form><span id="whint"></span></div>
-      <canvas id="mini" role="button" aria-label="Карта: перенестися"></canvas><div class="fl" id="emos" hidden></div>
+      <div class="fl" id="wtop"><button id="wout" aria-label="Вийти зі світу">← Вийти</button><button id="wtalk" aria-label="Написати у загальний чат">💬</button><button id="wemo" aria-label="Емоції">😀</button><button id="wpic" aria-label="Фото">📷</button><form id="wsay" hidden><input id="wsin" maxlength="300" autocomplete="off" placeholder="Скажи всім"></form><span id="whint"></span></div>
+      <div id="wev" hidden></div><canvas id="mini" role="button" aria-label="Карта: перенестися"></canvas><div class="fl" id="emos" hidden></div>
       <div id="joy" aria-hidden="true"><i></i></div>
       <div class="fl" id="hot"></div>
     </section>
@@ -201,6 +203,12 @@ body[data-tab=party] #toasts{bottom:196px}
 
 <style>
 #hisl{display:flex;align-items:center;gap:14px;text-align:left;background:#1f6f9a;color:#fff;border-radius:22px;padding:14px 18px;font-weight:500;font-size:15px}#hisl span:first-child{font-size:44px;line-height:1}#hisl span:nth-child(2){flex:1}#hisl b{font-size:19px}
+#today{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:9px}.now{display:flex;gap:10px;align-items:center;text-align:left;border-radius:18px;padding:10px 12px;background:var(--panel);font-weight:500;line-height:1.3}.now>span:first-child{font-size:30px;flex:none;width:36px;text-align:center}.now small{font-size:13px;color:var(--dim)}.now.live{background:#33290f;box-shadow:inset 0 0 0 2px var(--gold)}.now.live small{color:#ffe9b0}
+.pic{width:min(280px,100%);aspect-ratio:4/3;object-fit:cover;border-radius:14px;background:#0c0c15;display:block;cursor:pointer}.sh .pic{position:relative;margin:0 auto;justify-self:center;align-self:center;width:min(420px,100%)}
+.poll{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:rgba(8,8,24,.35);font-weight:500}.poll i{position:absolute;inset:0 auto 0 0;background:var(--ind);opacity:.35}.poll span{position:relative}.poll[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ind)}
+.alb{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.alb button{position:relative;aspect-ratio:1;min-height:0;padding:0;font-size:min(30px,8vw);background:#f3f1ff;border-radius:12px}.alb .no2{background:var(--up);opacity:.6}.alb small{position:absolute;right:3px;bottom:1px;font-size:12px;color:#17172b}
+.evc{background:#33290f!important;color:#ffe9b0;font-size:15px!important}
+.fest{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr);max-width:620px;margin:0 auto;padding:10px 12px 14px;gap:10px;--fc:#ffd45e}.fbody{border-radius:26px;background:var(--panel);padding:14px;display:grid;align-content:center;justify-items:center;gap:14px;overflow:auto}.fintro{text-align:center;display:grid;gap:12px;background:var(--fc);color:#14142a;border-radius:22px;padding:34px 22px;width:100%}.fintro h2{font-size:32px}.fgrid{display:grid;gap:8px;width:min(100%,430px)}.fgrid button{min-height:78px;font-size:24px;padding:0;touch-action:manipulation}.fgrid .fm{aspect-ratio:1;min-height:0;font-size:38px;user-select:none}.fgrid .fs{min-height:128px;opacity:.6}.fs.lit{opacity:1;box-shadow:0 0 0 5px #fff}.fbig{font:700 46px Unbounded,Onest,sans-serif;padding:14px;text-align:center}.fcv{width:min(100%,58vh);aspect-ratio:1;border-radius:20px;touch-action:none;display:block}
 .season{border-radius:22px;padding:16px;display:grid;gap:12px;color:#14142a}.season .bar{background:rgba(20,20,42,.2)}.season button{background:#14142a;color:#fff}
 .prl{width:100%;text-align:left;border-radius:18px;color:var(--ink);font-weight:500}.prl:disabled{opacity:.6}
 .prole{position:absolute;inset:0;z-index:3;background:rgba(14,14,26,.9);overflow:auto;display:grid;place-items:center;padding:16px}.prole>div{display:grid;gap:14px;width:min(520px,100%)}
@@ -214,7 +222,7 @@ body[data-tab=party] #toasts{bottom:196px}
 .plog{overflow-y:auto;font-size:15px;color:var(--dim)}.pmoves{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pmoves button{min-height:74px;display:grid;gap:1px;align-content:center;justify-items:start;text-align:left;padding:8px 14px}.pmoves .sm{color:var(--dim);font-weight:500;line-height:1.25}.pmoves [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ind)}
 #icv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}#itop{top:12px;left:12px;right:12px;flex-wrap:wrap}#ititle{background:rgba(16,16,28,.88);border-radius:12px;padding:10px 14px;font-weight:700}#ihot small{font-size:12px!important;font-weight:500}#ihot button{width:64px!important;font-size:22px}
 </style>
-    <section id="v-island" hidden><canvas id="icv"></canvas><div class="fl" id="itop"><button id="iout">← Вийти</button><span id="ititle"></span><button id="ilike">🤍 0</button><button id="itrav">⛵ У гості</button><button id="iset">⚙️</button></div><div class="joy" id="ijoy" aria-hidden="true"><i></i></div><div class="fl hot" id="ihot"></div></section>
+    <section id="v-island" hidden><canvas id="icv"></canvas><div class="fl" id="itop"><button id="iout">← Вийти</button><span id="ititle"></span><button id="ilike">🤍 0</button><button id="ipic" aria-label="Фото">📷</button><button id="itrav">⛵ У гості</button><button id="iset">⚙️</button></div><div class="joy" id="ijoy" aria-hidden="true"><i></i></div><div class="fl hot" id="ihot"></div></section>
     <section id="v-solo" hidden><div id="solo"></div></section>
 
 <style>
@@ -264,17 +272,20 @@ body[data-tab=world] #toasts{bottom:auto;top:208px}
 <dialog id="dlg"><div></div></dialog>
 <div id="toasts" role="status"></div>
 
-<script src="cloud.js?v=3"></script>
-<script src="world.js?v=3"></script>
-<script src="sim.js?v=3"></script>
-<script src="dsim.js?v=3"></script>
-<script src="prules.js?v=3"></script>
-<script src="social.js?v=3"></script>
-<script src="party.js?v=3"></script>
-<script src="dungeon.js?v=3"></script>
-<script src="pets.js?v=3"></script>
-<script src="pizza.js?v=3"></script>
-<script src="island.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="cloud.js?v=4"></script>
+<script src="world.js?v=4"></script>
+<script src="events.js?v=4"></script>
+<script src="sim.js?v=4"></script>
+<script src="dsim.js?v=4"></script>
+<script src="prules.js?v=4"></script>
+<script src="social.js?v=4"></script>
+<script src="daily.js?v=4"></script>
+<script src="party.js?v=4"></script>
+<script src="dungeon.js?v=4"></script>
+<script src="pets.js?v=4"></script>
+<script src="pizza.js?v=4"></script>
+<script src="fest.js?v=4"></script>
+<script src="island.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
