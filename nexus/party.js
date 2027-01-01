@@ -2,9 +2,14 @@
 // The document party/<id> holds who plays and the state everyone must see; fast data lives beside it in draw/<id> and def/<id>.
 // Whoever joined first and is still here is the host: that device moves the game on. If they leave, the next one takes over.
 const PARTY_GAMES = {
+  piz: { n: 'Піцерія 3D', d: 'Кухар, касир, кур’єр і постачальник. Кого бракує, замінить бот', c: '#ffb35c', min: 1, max: 5, who: '1–5 гравців' },
+  dun: { n: 'Підземелля', d: 'Вісім кімнат, чотири класи, підсилення на вибір і дракон у кінці', c: '#ff8f97', min: 1, max: 4, who: '1–4 гравці' },
+  pet: { n: 'Арена улюбленців', d: 'Покрокові бої 1 на 1. Годуй улюбленця, і він сильнішатиме', c: '#5fe0b0', min: 2, max: 2, who: '2 гравці або ліга' },
   croc: { n: 'Крокодил', d: 'Один малює слово, решта вгадує. Чим швидше, тим більше очок', c: '#7fbcff', min: 2, max: 10, who: 'від 2 гравців' },
   def: { n: 'Оборона кристала', d: 'Удень будуй стіни та вежі, вночі відбивайте монстрів. Усі разом, 10 ночей', c: '#c5b9ff', min: 1, max: 4, who: '1–4 гравці' },
 };
+const IMPL = () => ({ croc: Croc, def: Defence, piz: Pizzeria, dun: Dungeon, pet: PetArena });
+const PARTY_NODES = ['party/', 'draw/', 'def/', 'piz/', 'dun/', 'petb/'];
 function Party(A) {
   const { h, $, now, num, str } = A, box = $('party');
   let id = null, p = null, off = null, game = null, shown = '';
@@ -23,15 +28,15 @@ function Party(A) {
     } catch (e) { A.fail(e); }
   }
   function leave(keep) { if (!id) return; const x = id, last = p && members().filter(k => k !== A.me()).length === 0; stop(); off?.(); off = null; id = null; p = null; shown = ''; if (keep) return;
-    if (last) for (const q of ['party/', 'draw/', 'def/']) A.raw(q + x).remove().catch(() => {}); else A.db().doc('party/' + x).update({ pl: { [A.me()]: null }, off: { [A.me()]: null } }).catch(() => {}); }
+    if (last) for (const q of PARTY_NODES) A.raw(q + x).remove().catch(() => {}); else A.db().doc('party/' + x).update({ pl: { [A.me()]: null }, off: { [A.me()]: null } }).catch(() => {}); }
   const stop = () => { game?.stop(); game = null; };
   function call(k, g = p?.g) { A.sendDM(k, { inv: { g, id } }).then(() => A.toast('Запрошення надіслано'), A.fail); }
-  function start() { const l = here(); if (l.length < PARTY_GAMES[p.g].min) return A.toast('Потрібен ще хоча б один гравець.'); A.sound('go'); (p.g === 'croc' ? Croc : Defence).begin(ctx, l); }
+  function start() { const l = here(); if (l.length < PARTY_GAMES[p.g].min) return A.toast('Потрібен ще хоча б один гравець.'); A.sound('go'); IMPL()[p.g].begin(ctx, l); }
   document.addEventListener('visibilitychange', () => { if (id) A.db().doc('party/' + id).update({ off: { [A.me()]: document.hidden ? 1 : null } }).catch(() => {}); });
   function update() {
     if (!p || A.tab() !== 'party') return;
     if (p.st === 'wait') { stop(); return lobby(); }
-    if (!game || game.run !== p.run) { stop(); shown = 'game'; box.replaceChildren(); game = (p.g === 'croc' ? Croc : Defence).mount(ctx, box); game.run = p.run; }
+    if (!game || game.run !== p.run) { stop(); shown = 'game'; box.replaceChildren(); game = IMPL()[p.g].mount(ctx, box); game.run = p.run; }
     game.update();
   }
   function lobby() {
@@ -48,7 +53,7 @@ function Party(A) {
   const paid = new Set(), once = f => { const k = id + p.run; if (paid.has(k) || A.wasPaid(k)) return; paid.add(k); f(k); };
   const ctx = { A, id: () => id, p: () => p, put, members, here, awake, host, finish, once, quit: () => { leave(); A.go('games'); } };
   setInterval(() => { if (p?.st === 'wait') update(); }, 1500);
-  return { create, join, leave, update, stop, isIn, active: () => id, back() { shown = ''; if (p) update(); }, walking: () => !!game?.walking };
+  return { peek: () => game?.peek?.(), create, join, leave, update, stop, isIn, active: () => id, back() { shown = ''; if (p) update(); }, walking: () => !!game?.walking };
 }
 
 // ===================== «Крокодил» =====================
@@ -122,8 +127,8 @@ const Defence = (() => {
   const D = DefSim, DAY = 24000, TOOLS = [['w', 'Йти', '👟'], [1, 'Стіна', null], [31, 'Шипи', null], [30, 'Вежа', null], ['r', 'Лагодити', '🔨']], FIX = 8;
   function begin(c) { c.A.raw('def/' + c.id()).remove().catch(() => {}).then(() => c.put({ st: 'play', run: c.A.rid(6), s: { ph: 'day', n: 1, e: c.A.now() + DAY, hp: 100, k: 0, l: 0, win: null } })); }
   // Monsters: drawn from simple shapes, light from the left
-  const mon = m => ({ x: m.x, y: m.y, draw(g, x, y, T, t) {
-    const K = D.KIND[m.k], R = K.r * T, { dot, rr } = World, hop = Math.abs(Math.sin(t / 190 + m.id)), hurt = t - (m.hit || -999) < 110; dot(g, 'rgba(6,8,30,.4)', x, y, R * 1.05, R * .32); g.save();
+  const mon = (m, KIND = D.KIND) => ({ x: m.x, y: m.y, draw(g, x, y, T, t) {
+    const K = KIND[m.k], R = K.r * T, { dot, rr } = World, hop = Math.abs(Math.sin(t / 190 + m.id)), hurt = t - (m.hit || -999) < 110; dot(g, 'rgba(6,8,30,.4)', x, y, R * 1.05, R * .32); g.save();
     if (m.k === 's' || m.k === 'k') { const c = hurt ? '#fff' : m.k === 'k' ? '#a04fd0' : '#5fbf5a', d = m.k === 'k' ? '#7434a3' : '#3c8f45', H = R * (1.35 + hop * .3), w = R * (1.12 - hop * .1), top = y - H - hop * R * .25, b = y - hop * R * .25;
       g.fillStyle = d; g.beginPath(); g.moveTo(x - w, b); g.bezierCurveTo(x - w, top, x + w, top, x + w, b); g.quadraticCurveTo(x, b + R * .3, x - w, b); g.fill(); g.fillStyle = c; g.beginPath(); g.moveTo(x - w, b); g.bezierCurveTo(x - w, top, x + w * .7, top, x + w * .72, b); g.quadraticCurveTo(x, b + R * .2, x - w, b); g.fill(); dot(g, 'rgba(255,255,255,.55)', x - w * .42, b - H * .52, R * .16, R * .22);
       for (const s of [-1, 1]) { dot(g, '#fff', x + s * R * .32, b - H * .34, R * .2, R * .24); dot(g, '#17172b', x + s * R * .32, b - H * .32, R * .1, R * .13); }
@@ -193,7 +198,7 @@ const Defence = (() => {
       over(g, ox, oy, T, t) {
         for (const [k, q] of cells) if (q.hp < D.LIFE[q.b]) { const [x, y] = k.split('_').map(Number); g.fillStyle = 'rgba(12,12,28,.8)'; g.fillRect(ox + (x + .15) * T, oy + (y + .8) * T, T * .7, 5); g.fillStyle = '#ffd45e'; g.fillRect(ox + (x + .15) * T, oy + (y + .8) * T, T * .7 * Math.max(0, q.hp) / D.LIFE[q.b], 5); }
         for (let i = shots.length - 1; i >= 0; i--) { const s = shots[i], q = (t - s.t) / 170; if (q >= 1) { shots.splice(i, 1); continue; } World.dot(g, s.c, ox + (s.x + (s.m.x - s.x) * q) * T, oy + (s.y + (s.m.y - .4 - s.y) * q) * T, T * .11); }
-        for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i], q = (t - f.t) / 450; if (q >= 1) { fx.splice(i, 1); continue; } g.globalAlpha = 1 - q; if (f.ring) { g.strokeStyle = '#ffd45e'; g.lineWidth = 7 * (1 - q) + 1; g.beginPath(); g.arc(ox + f.x * T, oy + f.y * T, 2.9 * T * q, 0, 7); g.stroke(); } else World.dot(g, f.c, ox + (f.x + f.vx * q * .5) * T, oy + (f.y + f.vy * q * .5) * T, T * .1 * (1 - q) + 1); g.globalAlpha = 1; } } });
+        for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i], q = Math.max(0, (t - f.t) / 450); if (q >= 1) { fx.splice(i, 1); continue; } g.globalAlpha = 1 - q; if (f.ring) { g.strokeStyle = '#ffd45e'; g.lineWidth = 7 * (1 - q) + 1; g.beginPath(); g.arc(ox + f.x * T, oy + f.y * T, 2.9 * T * q, 0, 7); g.stroke(); } else World.dot(g, f.c, ox + (f.x + f.vx * q * .5) * T, oy + (f.y + f.vy * q * .5) * T, T * .1 * (1 - q) + 1); g.globalAlpha = 1; } } });
     view.start();
     function hud() { const s = c.p()?.s; if (dead || !s) return; const left = Math.max(0, Math.ceil((s.e - now()) / 1000)); info.textContent = s.ph === 'day' ? `День ${s.n} з ${D.NIGHTS}. До ночі: ${left}` : `Ніч ${s.n} з ${D.NIGHTS}. Монстрів: ${mons.size + num(s.l)}`; go.hidden = s.ph !== 'day'; bar.style.width = num(s.hp) + '%'; bar.style.background = num(s.hp) < 35 ? 'var(--pink)' : '#4fd8e0'; coin.textContent = gold; life.textContent = '❤️'.repeat(hearts) + '🖤'.repeat(5 - hearts); const r = Math.ceil((ready - Date.now()) / 1000); boom.textContent = r > 0 ? r : '💥'; boom.disabled = r > 0; }
     const hudT = setInterval(hud, 250);
@@ -204,5 +209,5 @@ const Defence = (() => {
     A.toast('Стань біля кристала і будуй. Герой стріляє сам.'); hud();
     return { update, stop, walking: true, peek: () => ({ S, mons, cells, gold, self }) };
   }
-  return { begin, mount };
+  return { begin, mount, mon };
 })();

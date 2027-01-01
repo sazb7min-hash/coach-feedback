@@ -10,6 +10,7 @@ const World = (() => {
     14: { n: 'Сніг', solid: 1 }, 15: { n: 'Ялинка', solid: 1 }, 16: { n: 'Сніговик', solid: 1 }, 17: { n: 'Подарунок', solid: 1 }, 18: { n: 'Пісок', flat: 1 },
     19: { n: 'Сіно', solid: 1 }, 20: { n: 'Табличка', solid: 1 }, 21: { n: 'Прапор', solid: 1 },
     11: { n: 'Золото', solid: 1, item: 'b_gold' }, 12: { n: 'Веселка', solid: 1, item: 'b_rainbow' }, 13: { n: 'Кристал', solid: 1, item: 'b_crystal' }, 22: { n: 'Лава', flat: 1, item: 'b_lava' }, 23: { n: 'Фонтан', solid: 1, item: 'b_font' },
+    24: { n: 'Грядка', flat: 1, hide: 1 }, 33: { n: 'Скриня', hide: 1 }, 34: { n: 'Двері', solid: 1, hide: 1 },
     30: { n: 'Вежа', solid: 1, hide: 1 }, 31: { n: 'Шипи', hide: 1 }, 32: { n: 'Кристал', solid: 1, hide: 1 }, // used only by the crystal defence
   };
   const hash = (x, y, s = 0) => { let n = Math.imul(x + 374, 668265263) ^ Math.imul(y + 91, 374761393) ^ Math.imul(s + 7, 1274126177); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
@@ -81,6 +82,9 @@ const World = (() => {
     S[21] = make(1, 2, g => { dot(g, 'rgba(8,16,35,.35)', .3, 1.86, .2, .07); rr(g, '#d6d9ea', .24, .25, .08, 1.6, .04); dot(g, '#ffd45e', .28, .22, .08); g.fillStyle = '#7fbcff'; g.beginPath(); g.moveTo(.32, .34); g.quadraticCurveTo(.6, .22, .95, .38); g.lineTo(.95, .62); g.quadraticCurveTo(.6, .46, .32, .6); g.fill(); g.fillStyle = '#ffd45e'; g.beginPath(); g.moveTo(.32, .6); g.quadraticCurveTo(.6, .46, .95, .62); g.lineTo(.95, .86); g.quadraticCurveTo(.6, .7, .32, .86); g.fill(); });
     S[22] = make(1, 1, g => { box(g, '#c93f2e', 0, 0, 1.02, 1.02); dot(g, '#ff8a3c', .3, .34, .22, .13); dot(g, '#ffd45e', .3, .34, .12, .06); dot(g, '#ff8a3c', .72, .72, .2, .12); dot(g, '#ffd45e', .72, .72, .1, .05); dot(g, '#e8633a', .78, .2, .12, .07); });
     S[23] = make(1, 1 + TOP, g => { dot(g, 'rgba(8,16,35,.35)', .5, 1.5, .5, .16); dot(g, '#8a90a6', .5, 1.36, .48, .24); dot(g, '#bcc2d3', .5, 1.28, .48, .24); dot(g, '#3f8be0', .5, 1.28, .39, .18); rr(g, '#9aa0b5', .44, .72, .12, .56, .04); dot(g, '#bcc2d3', .5, .74, .22, .09); g.strokeStyle = '#bfe4ff'; g.lineWidth = .05; g.lineCap = 'round'; [-.34, -.18, .18, .34].forEach(d => { g.beginPath(); g.moveTo(.5, .62); g.quadraticCurveTo(.5 + d, .3, .5 + d, 1.2); g.stroke(); }); });
+    S[24] = make(1, 1, g => { box(g, '#6d4630', 0, 0, 1.02, 1.02); for (let i = 0; i < 4; i++) { rr(g, '#8a5c42', .06, .07 + i * .24, .88, .13, .06); rr(g, '#a3704f', .1, .07 + i * .24, .8, .05, .03); } });
+    S[33] = make(1, 1 + TOP, g => { dot(g, 'rgba(8,16,35,.4)', .5, 1.56, .46, .13); rr(g, '#8a5930', .08, .86, .84, .68, .08); rr(g, '#b97a3e', .08, .62, .84, .4, .16); rr(g, '#d99a55', .12, .65, .76, .12, .06); box(g, '#ffd45e', .44, .62, .12, .92); box(g, '#ffd45e', .08, .98, .84, .07); rr(g, '#fff0ac', .4, .94, .2, .2, .05); dot(g, '#8a5930', .5, 1.04, .035); });
+    S[34] = make(1, 1 + TOP, g => { box(g, '#4c5278', 0, .15, 1, 1.55); rr(g, '#7a4a2a', .1, .3, .8, 1.4, .14); for (const x of [.3, .5, .7]) box(g, '#5a3520', x, .32, .03, 1.38); box(g, '#aeb6c9', .1, .62, .8, .07); box(g, '#aeb6c9', .1, 1.3, .8, .07); dot(g, '#ffd45e', .78, 1.02, .05); });
     S[30] = make(1, 2, g => { dot(g, 'rgba(8,16,35,.4)', .54, 1.84, .46, .14); g.fillStyle = '#6d7389'; g.beginPath(); g.moveTo(.16, .8); g.lineTo(.84, .8); g.lineTo(.94, 1.84); g.lineTo(.06, 1.84); g.fill(); g.fillStyle = '#9aa0b5'; g.beginPath(); g.moveTo(.16, .8); g.lineTo(.55, .8); g.lineTo(.55, 1.84); g.lineTo(.06, 1.84); g.fill(); rr(g, '#33327a', .4, 1.3, .2, .34, .09); box(g, '#bcc2d3', .06, .62, .88, .22); [.06, .4, .74].forEach(x => box(g, '#bcc2d3', x, .46, .2, .2)); dot(g, '#5fe0b0', .5, .42, .17); dot(g, '#d5fff0', .45, .36, .07); });
     S[31] = make(1, 1, g => { rr(g, '#4c5278', .06, .1, .88, .84, .1); [[.2, .42], [.5, .42], [.8, .42], [.35, .8], [.65, .8]].forEach(([x, y]) => { g.fillStyle = '#8a90a6'; g.beginPath(); g.moveTo(x - .11, y); g.lineTo(x, y - .34); g.lineTo(x + .11, y); g.fill(); g.fillStyle = '#eceafd'; g.beginPath(); g.moveTo(x - .11, y); g.lineTo(x, y - .34); g.lineTo(x, y); g.fill(); }); });
     S[32] = make(2, 2.6, g => g.drawImage(S[13], 0, 0, 2, 2 * (1 + TOP) * .76));
@@ -128,7 +132,7 @@ const World = (() => {
       const wf = Math.floor(t / 700) % 2, img = (s, x, y, sw, sh) => g.drawImage(s, x, y, sw * T + .5, sh * T + .5);
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const b = at(x, y), px = ox + x * T, py = oy + y * T;
         if (b === 9) { img(S.water[(wf + x + y) & 1], px, py, 1, 1); if (y > 0 && at(x, y - 1) !== 9) img(S.bank, px, py, 1, .22); }
-        else if (BLOCKS[b]?.flat) img(S[b], px, py, 1, 1); else img(S.grass[Math.floor(hash(x, y, 5) * 4)], px, py, 1, 1); }
+        else if (BLOCKS[b]?.flat) img(S[b], px, py, 1, 1); else if (view?.floor) img(S[view.floor], px, py, 1, 1); else img(S.grass[Math.floor(hash(x, y, 5) * 4)], px, py, 1, 1); }
       const hl = opt.target?.(); if (hl) { g.lineWidth = 2; g.strokeStyle = hl.ok ? '#f3f1ff' : '#ff8f97'; g.strokeRect(ox + hl.x * T + 1, oy + hl.y * T + 1, T - 2, T - 2); }
       const ppl = opt.people().slice().sort((a, b) => a.y - b.y); let pi = 0, glows = [];
       for (let y = y0; y <= y1; y++) {
