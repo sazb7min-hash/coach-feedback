@@ -126,6 +126,33 @@ ul.sum li{margin-bottom:4px}
 /* зони «знайди на малюнку» завжди збігаються з малюнком */
 .hotw{max-width:400px;margin:8px auto}
 .hotw svg{max-width:none!important;margin:0!important;width:100%!important}
+/* текст-блок без flex (змішаний текст + теги) */
+.stmt.blk{display:block;min-height:0}
+.tstep{display:inline-block;background:#14213d;color:#fff;border-radius:999px;padding:3px 12px;font-weight:800;font-size:14px;margin-bottom:8px}
+/* «Правда чи неправда» / «Знайди пару»: екран правил */
+.tfi{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;text-align:left}
+.tfi-h{font-size:20px;font-weight:800;background:#fff6d6;border:2px dashed #e0a100;border-radius:12px;padding:8px 12px}
+.tfi-st{display:flex;gap:10px;align-items:flex-start;font-size:17px;font-weight:700;line-height:1.45}
+.tfi-n{flex:0 0 28px;height:28px;border-radius:50%;background:#14213d;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;margin-top:1px}
+.tfi-ex{display:flex;gap:10px;flex-wrap:wrap;margin-left:38px}
+.tfi-b{display:inline-flex;align-items:center;gap:4px;border:3px solid #14213d;border-radius:12px;padding:6px 14px;font-weight:900;color:#fff;font-size:17px;box-shadow:0 3px 0 #14213d}
+.tfi-b.tby{background:#3fbf6a}.tfi-b.tbn{background:#ff6b4a}
+.tfi-best{display:flex;flex-direction:column;gap:6px;font-size:15px;border-top:2px solid #e6e9f0;padding-top:10px}
+.tfdots{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.tfdots i{width:20px;height:20px;border-radius:50%;background:#e6e9f0;border:2px solid #c5cbd8;position:relative}
+.tfdots i.on{background:#3fbf6a;border-color:#2e9a52}
+.tfdots i.goal::after{content:"🎯";position:absolute;top:-19px;left:50%;transform:translateX(-50%);font-size:13px}
+/* екран результату */
+.tfr{text-align:center;border-radius:16px;padding:14px 10px;margin-bottom:10px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.tfr.win{background:#e7f8ec;border:3px solid #3fbf6a}.tfr.try{background:#fff3e6;border:3px solid #ff9f43}
+.tfr-ico{font-size:44px;line-height:1}.tfr-sc{font-size:30px;font-weight:900}.tfr-msg{font-size:17px;font-weight:700;margin-bottom:10px}
+.tfr-list{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;text-align:left}
+.tfr-row{display:flex;gap:8px;align-items:flex-start;border-radius:10px;padding:7px 10px;font-size:15px;line-height:1.4;background:#f6f7fb;border-left:5px solid #3fbf6a}
+.tfr-row.bad{border-left-color:#ff6b4a;background:#fff1ee}
+.tfr-fix{display:block;font-style:normal;color:#2e7d32;font-weight:700}
+.tfr-ans{display:block;color:#c62828}
+/* CSS-монетка (запасний варіант для 🪙) */
+.cn{display:inline-block;width:.92em;height:.92em;border-radius:50%;vertical-align:-.12em;margin:0 .08em;background:radial-gradient(circle at 35% 30%,#fff7b8 0 16%,#ffd43b 42%,#e5a400 78%);box-shadow:inset 0 0 0 .09em #b57d00}
 
 </style>
 <style>
@@ -676,6 +703,17 @@ function hotspot(el, svg, zones, key, pts, label){
 
 const LESSON_TITLE = "5 клас · Урок 45–46";
 const GROUPS = {"rep": ["Повторення", "Повторення"], "typ": ["Види презентацій", "Види"], "set": ["Налаштування показу", "Показ"], "tr": ["Переходи між слайдами", "Переходи"], "fin": ["Основні запитання", "Підсумк."]};
+/* Монетка 🪙: якщо пристрій не має цього емодзі (старі Windows/Android), малюємо її CSS-кружечком */
+(function(){ const CH = "🪙";
+  function ok(){ try { if(/[?&]coin=css/.test(location.search)) return false; const c = document.createElement("canvas"); c.width = c.height = 28; const x = c.getContext("2d"); if(!x) return true;
+    x.textBaseline = "top"; x.font = "22px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif"; x.fillText(CH, 0, 0); const d = x.getImageData(0, 0, 28, 28).data;
+    for(let i = 0; i < d.length; i += 4){ if(d[i+3] > 60 && Math.max(d[i], d[i+1], d[i+2]) - Math.min(d[i], d[i+1], d[i+2]) > 40) return true; } return false; } catch(e){ return true; } }
+  if(ok()) return;
+  function fix(root){ const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => n.nodeValue.indexOf(CH) >= 0 && !(n.parentNode && /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName)) ? 1 : 2}); const L = []; let n; while((n = w.nextNode())) L.push(n);
+    L.forEach(t => { const f = document.createDocumentFragment(); t.nodeValue.split(CH).forEach((part, i) => { if(i){ const s = document.createElement("span"); s.className = "cn"; s.setAttribute("aria-label", "монети"); f.appendChild(s); } if(part) f.appendChild(document.createTextNode(part)); }); t.parentNode.replaceChild(f, t); }); }
+  const go = () => { fix(document.body); new MutationObserver(ms => ms.forEach(m => { if(m.type === "characterData"){ if(m.target.nodeValue && m.target.nodeValue.indexOf(CH) >= 0 && m.target.parentNode) fix(m.target.parentNode); } else m.addedNodes.forEach(a => { if(a.nodeType === 3){ if(a.nodeValue.indexOf(CH) >= 0 && a.parentNode) fix(a.parentNode); } else if(a.nodeType === 1) fix(a); }); })).observe(document.body, {childList:true, subtree:true, characterData:true}); };
+  if(document.body) go(); else document.addEventListener("DOMContentLoaded", go); })();
+
 /* ===== спільні міні-ігри 5 кл. ===== */
 const C = s => `<code>${esc(s)}</code>`;
 const BAD = /дурн|ідіот|тупий|тупа|лох|відстій|придур|!!!/i;
@@ -687,24 +725,32 @@ function tfGame(el, items, key, pts, lab){
   const st = () => S.w[key] || (S.w[key] = {best:0, ok:0});
   let run = null;
   function draw(){ const v = st();
-    if(!run){ el.innerHTML = `<div class="stmt">${items.length} тверджень. Натискай <b>✅ Правда</b> або <b>❌ Неправда</b>. Щоб отримати монети, потрібно ${need} правильних.</div>
-      <p class="small">Найкращий результат: <b>${v.best} / ${items.length}</b>${v.ok ? " · монети отримано ✓" : ""}</p>
+    const dots = n => `<div class="tfdots" aria-hidden="true">${items.map((_, i) => `<i class="${i < n ? "on" : ""}${i === need - 1 ? " goal" : ""}"></i>`).join("")}</div>`;
+    if(!run){ el.innerHTML = `<div class="tfi">
+        <div class="tfi-h">🎯 Дай <b>${need} правильних</b> відповідей із ${items.length} — і отримаєш <b>🪙 ${pts}</b></div>
+        <div class="tfi-st"><span class="tfi-n">1</span><span>Прочитай твердження.</span></div>
+        <div class="tfi-st"><span class="tfi-n">2</span><span>Якщо воно правильне — натисни «Правда», якщо ні — «Неправда»:</span></div>
+        <div class="tfi-ex"><span class="tfi-b tby">✅ Правда</span><span class="tfi-b tbn">❌ Неправда</span></div>
+        <div class="tfi-best"><span>Найкращий результат: <b>${v.best} з ${items.length}</b>${v.ok ? " · монети отримано ✓" : ""}</span>${dots(v.best)}</div>
+      </div>
       <button type="button" class="btn y tfgo">${v.best ? "↻ Зіграти ще раз" : "▶ Почати гру"}</button>`; return; }
-    if(run.i >= run.ord.length){ const sc = run.ok; v.best = Math.max(v.best, sc);
-      if(sc >= need && !v.ok){ v.ok = 1; award(key, pts, "Гру пройдено! +" + pts + " 🪙"); }
+    if(run.i >= run.ord.length){ const sc = run.ok, win = sc >= need; v.best = Math.max(v.best, sc);
+      if(win && !v.ok){ v.ok = 1; award(key, pts, "Гру пройдено! +" + pts + " 🪙"); }
       LINK.saveNow();
-      el.innerHTML = `<div class="stmt" style="font-size:22px">${sc >= need ? "🏆" : "💪"} Результат: <b>${sc} / ${items.length}</b></div>
-        ${run.log.map(x => `<p class="small">${x[1] ? "✅" : "❌"} ${x[0]}</p>`).join("")}
+      el.innerHTML = `<div class="tfr ${win ? "win" : "try"}"><div class="tfr-ico">${win ? "🏆" : "💪"}</div>
+          <div class="tfr-sc">${sc} з ${items.length}</div>
+          <div class="tfr-msg">${win ? "Молодець! Гру пройдено." : `Потрібно ${need} правильних. Спробуй ще раз!`}</div>${dots(sc)}</div>
+        <div class="tfr-list">${run.log.map(x => `<div class="tfr-row ${x[1] ? "ok" : "bad"}"><span>${x[1] ? "✅" : "❌"}</span><span>${x[0]}</span></div>`).join("")}</div>
         <button type="button" class="btn y tfgo">↻ Зіграти ще раз</button>`; run = null; return; }
     const it = items[run.ord[run.i]];
-    el.innerHTML = `<div class="tfbar"><span>Питання ${run.i + 1} з ${items.length}</span><span>✓ ${run.ok}</span></div>
+    el.innerHTML = `<div class="tfbar"><span>Твердження ${run.i + 1} з ${items.length}</span><span>✅ ${run.ok}</span></div>
       <div class="stmt tfq">${it[0]}</div>
       <div class="row2"><button type="button" class="btn tfa tf-y" data-tf="1">✅ Правда</button><button type="button" class="btn tfa tf-n" data-tf="0">❌ Неправда</button></div>`; }
   el.addEventListener("click", e => {
     if(e.target.closest(".tfgo")){ run = {i:0, ok:0, ord:shuf(items.map((_, i) => i), Date.now() % 1000 + 3), log:[]}; draw(); return; }
     const b = e.target.closest("[data-tf]"); if(!b || !run) return;
     const it = items[run.ord[run.i]], good = (+b.dataset.tf === 1) === !!it[1];
-    if(good) run.ok++; run.log.push([it[0] + (it[2] ? " — " + it[2] : ""), good]);
+    if(good) run.ok++; run.log.push([it[0] + (!good ? ` <b class="tfr-ans">Насправді це ${it[1] ? "правда" : "неправда"}.</b>` : "") + (it[2] ? ` <i class="tfr-fix">Правильно: ${it[2]}</i>` : ""), good]);
     b.classList.add(good ? "tf-ok" : "tf-bad"); el.querySelectorAll("[data-tf]").forEach(x => x.disabled = true);
     setTimeout(() => { run.i++; draw(); }, 450); });
   WORDS.push({w:"", lab: lab || "Гра «Правда чи неправда»", key, draw});
@@ -716,7 +762,7 @@ function memGame(el, pairs, key, pts, lab){
   let deck = null, open = [], got = new Set(), moves = 0, lock = false;
   function deal(){ deck = shuf(pairs.flatMap((p, i) => [{t:p[0], i}, {t:p[1], i}]), Date.now() % 997 + 1); open = []; got = new Set(); moves = 0; el._deck = deck; }
   function draw(){ const v = st();
-    if(!deck){ el.innerHTML = `<div class="stmt">Відкривай по дві картки й знаходь пари: термін ↔ пояснення.</div>${v.ok ? `<p class="small">Гру пройдено ✓ (ходів: ${v.moves})</p>` : ""}<button type="button" class="btn y mgo">${v.ok ? "↻ Зіграти ще раз" : "▶ Почати гру"}</button>`; return; }
+    if(!deck){ el.innerHTML = `<div class="tfi"><div class="tfi-st"><span class="tfi-n">1</span><span>Відкривай по дві картки.</span></div><div class="tfi-st"><span class="tfi-n">2</span><span>Знаходь пари: <b>термін ↔ пояснення</b>.</span></div><div class="tfi-st"><span class="tfi-n">3</span><span>Знайди всі ${pairs.length} пар — і отримаєш монети 🪙 ${pts}.</span></div></div>${v.ok ? `<p class="small">Гру пройдено ✓ (ходів: ${v.moves})</p>` : ""}<button type="button" class="btn y mgo">${v.ok ? "↻ Зіграти ще раз" : "▶ Почати гру"}</button>`; return; }
     el.innerHTML = `<div class="tfbar"><span>Пар знайдено: ${got.size} / ${pairs.length}</span><span>Ходів: ${moves}</span></div>
       <div class="memg">${deck.map((c, k) => { const up = open.includes(k) || got.has(c.i); return `<button type="button" class="memc${up ? " up" : ""}${got.has(c.i) ? " got" : ""}" data-mc="${k}" ${got.has(c.i) ? "disabled" : ""}>${up ? c.t : "❓"}</button>`; }).join("")}</div>`; }
   el.addEventListener("click", e => {
@@ -737,10 +783,10 @@ function missionsTask(cfg){
     st(){ return S.w.tk || (S.w.tk = {k:0, sel:{}, got:[], done:0}); },
     items(){ const t = S.w.tk; if(!t) return []; return t.got.map((g, i) => ({q:M[i].t.replace(/<[^>]+>/g, ""), a:Object.entries(g).map(([k, v]) => (M[i].groups.find(x => x.id === k) || {label:k}).label + ": " + (Array.isArray(v) ? v.join(", ") : v)).join("; "), ok:1})); },
     draw(){ const t = this.st();
-      if(t.done){ $("task").innerHTML = `<div class="stmt">✓ Усі завдання виконано! 🏆</div>` + t.got.map((g, i) => `<p class="small"><b>${M[i].t}</b><br>${Object.values(g).map(v => esc(Array.isArray(v) ? v.join(", ") : String(v))).join(" · ")}</p>`).join(""); return; }
+      if(t.done){ $("task").innerHTML = `<div class="stmt blk">✓ Усі завдання виконано! 🏆</div>` + t.got.map((g, i) => `<p class="small"><b>${M[i].t}</b><br>${Object.values(g).map(v => esc(Array.isArray(v) ? v.join(", ") : String(v))).join(" · ")}</p>`).join(""); return; }
       const m = M[t.k];
-      $("task").innerHTML = `<div class="stmt" style="text-align:left">${m.t} <small>(${t.k + 1} з ${M.length})</small></div>`
-        + (m.prev ? `<div class="mprev">${m.prev(t.sel)}</div>` : "")
+      $("task").innerHTML = `<div class="tstep">Крок ${t.k + 1} з ${M.length}</div><div class="stmt blk" style="text-align:left">${String(m.t).replace(/^\s*\d+\.\s*/, "")}</div>`
+        + (m.prev ? (pv => /^\s*<div class="mprev"/.test(pv) ? pv : `<div class="mprev">${pv}</div>`)(m.prev(t.sel)) : "")
         + m.groups.map(g => `<label>${g.label}${g.multi ? " (можна кілька)" : ""}</label><div class="chips">${g.opts.map(o => { const on = g.multi ? (t.sel[g.id] || []).includes(o) : t.sel[g.id] === o; return `<button type="button" class="chip${on ? " on" : ""}" data-g="${g.id}" data-v="${esc(o)}">${o}</button>`; }).join("")}</div>`).join("")
         + `<button type="button" class="btn y" id="tGo" style="margin-top:10px">${cfg.btn || "Перевірити"}</button>`; }};
   $("task").addEventListener("click", e => { const t = TASK.st(); if(t.done) return; const b = e.target.closest("[data-g]"), fb = $("taskFb");
