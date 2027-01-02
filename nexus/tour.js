@@ -13,12 +13,17 @@ function Tour(A) {
     wins: ['⚔️', 'Дуелянт', 'Найбільше перемог у швидких іграх за день', v => 'перемог: ' + v, () => A.go('games')],
     def: ['🛡️', 'Нічна варта', 'Найбільше ночей оборони кристала', v => 'ночей: ' + v, () => A.newParty('def')],
     digg: ['💰', 'Купець дня', 'Найбільше золота з продажу в Dig за день', v => DigData.gold(v) + ' 💰', () => A.go('dig')],
+    tow: ['🗼', 'Вище хмар', 'Найбільша висота у «Вежі»', v => v + ' м', () => A.newParty('tow')],
+    train: ['🚂', 'Швидкий поїзд', 'Найдовший шлях у «Поїзді без гальм»', v => v + ' м', () => A.newParty('train')],
+    heist: ['💼', 'Майстер пограбувань', 'Найбільша здобич у музеї', v => v + ' ₴', () => A.newParty('heist')],
+    hide: ['📦', 'Невидимка', 'Найбільше очок у «Хованках»', v => 'очок: ' + v, () => A.newParty('hide')],
     xp: ['⭐', 'Набиваємо досвід', 'Найбільше досвіду за день', v => v + ' досвіду', () => A.go('games')],
   };
   // three columns turn at their own pace, so a set of cups comes back only after two months
   const COL = [['race', 'pizza', 'fest', 'dun', 'def'], ['digw', 'dign', 'dig', 'digg'], ['wins', 'xp', 'race', 'fest', 'pizza', 'dun', 'def']], PRIZE = [150, 90, 50], MEDAL = ['🥇', '🥈', '🥉'];
   const day = (t = now()) => Math.floor((t + 72e5) / 864e5), ends = () => (day() + 1) * 864e5 - 72e5; // a day turns at the same moment for all: midnight of Kyiv winter time
-  const cups = n => { const a = COL[0][n % 5], b = COL[1][n % 4]; let k = n % 7, c = COL[2][k]; while (c === a) c = COL[2][k = (k + 3) % 7]; return [a, b, c]; };
+  const NEW = [['race', 'tow', 'pizza', 'train', 'fest', 'heist', 'dun', 'hide', 'def'], COL[1], ['wins', 'train', 'xp', 'tow', 'race', 'hide', 'fest', 'heist', 'pizza', 'dun', 'def']], SINCE = 20823; // the new games joined the cups on this day
+  const cups = n => { if (n >= SINCE) { const a = NEW[0][n % 9], l = NEW[2]; let k = n % 11; while (l[k] === a) k = (k + 3) % 11; return [a, COL[1][n % 4], l[k]]; } const a = COL[0][n % 5], b = COL[1][n % 4]; let k = n % 7, c = COL[2][k]; while (c === a) c = COL[2][k = (k + 3) % 7]; return [a, b, c]; };
   let T = {}, D0 = 0, off = null, was = {};
   const rank = (t, k) => Object.entries(t?.[k] || {}).filter(([p, v]) => A.P()[p] && num(v) > 0 && !A.hid(p)).sort((a, b) => b[1] - a[1]);
   function watch() { const n = day(); if (off && D0 === n) return; off?.(); D0 = n; T = {}; was = {}; const r = A.raw('tour/' + n), f = s => { T = s.val() || {}; for (const k of cups(n)) { const l = rank(T, k), i = l.findIndex(e => e[0] === A.me()); if (was[k] !== undefined && i > was[k] && i <= 3) { A.toast(`${str(A.P()[l[i - 1][0]]?.nick, 16)} обходить тебе: «${CUP[k][1]}»`, 'Турніри', open); A.sound('msg'); } if (i >= 0) was[k] = i; } A.redraw('games'); }; r.on('value', f, () => {}); off = () => r.off('value', f); prizes(n - 1); }
