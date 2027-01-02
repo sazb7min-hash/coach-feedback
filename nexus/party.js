@@ -12,11 +12,12 @@ const PARTY_GAMES = {
   train: { n: 'Поїзд без гальм', d: 'Поїзд не зупиняється: рубайте ліс, робіть рейки й кладіть їх просто перед ним', c: '#9be08a', min: 1, max: 4, who: '1–4 гравці, допоможе робот' },
   hide: { n: 'Хованки 3D', d: 'Стань бочкою, кущем чи сніговиком і замри. Шукач уже йде! Вільні місця займуть боти', c: '#8fd6f5', min: 1, max: 8, who: '1–8 гравців' },
   heist: { n: 'Пограбування музею', d: 'Хакер, акробатка й силач проти лазерів, камер і охорони. Кого бракує, замінить бот', c: '#d9b8ff', min: 1, max: 3, who: '1–3 гравці' },
-  bomb: { n: 'Сапер', d: 'Один бачить бомбу, інший має інструкцію. Разом, наввипередки або проти бота', c: '#ff9f8a', min: 1, max: 4, who: '1–4 гравці' },
+  bomb: { n: 'Сапер: бомба', d: 'Один бачить бомбу, інший має інструкцію. Разом, наввипередки або проти бота', c: '#ff9f8a', min: 1, max: 4, who: '1–4 гравці' },
+  mines: { n: 'Сапер на двох', d: 'Класичний сапер: поле від 9×9 до 60×60. Сам або вдвох на одному полі, без черги', c: '#c9ced6', min: 1, max: 2, who: '1–2 гравці' },
   tank: { n: 'Танкова дуель', d: 'Кут, сила, вітер і вогонь! Земля розлітається від вибухів. Є боти трьох рівнів', c: '#ffd45e', min: 1, max: 4, who: '1–4 гравці' },
   tow: { n: 'Вежа', d: 'Стрибай платформами вгору, бо знизу підіймається лава. Хто забереться вище?', c: '#ffb38a', min: 1, max: 4, who: '1–4 гравці' },
 };
-const IMPL = () => ({ croc: Croc, def: Defence, piz: Pizzeria, dun: Dungeon, pet: PetArena, fest: Fest, race: Race, train: Train, hide: Hide, heist: Heist, bomb: Sapper, tank: Tanks, tow: Tower });
+const IMPL = () => ({ croc: Croc, def: Defence, piz: Pizzeria, dun: Dungeon, pet: PetArena, fest: Fest, race: Race, train: Train, hide: Hide, heist: Heist, bomb: Sapper, tank: Tanks, tow: Tower, mines: Mines });
 const PARTY_NODES = ['party/', 'draw/', 'def/', 'piz/', 'dun/', 'petb/', 'fest/', 'race/'];
 function Party(A) {
   const { h, $, now, num, str } = A, box = $('party');

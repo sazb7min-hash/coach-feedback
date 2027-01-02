@@ -173,7 +173,7 @@ const Lang = (() => {
 Стань бочкою, кущем чи сніговиком і замри. Шукач уже йде! Вільні місця займуть боти|Стань бочкой, кустом или снеговиком и замри. Водящий уже идёт! Свободные места займут боты|Become a barrel, a bush or a snowman and freeze. The seeker is coming! Bots fill the free places
 Пограбування музею|Ограбление музея|Museum heist
 Хакер, акробатка й силач проти лазерів, камер і охорони. Кого бракує, замінить бот|Хакер, акробатка и силач против лазеров, камер и охраны. Кого не хватает, заменит бот|A hacker, an acrobat and a strongman against lasers, cameras and guards. Bots take the free roles
-Сапер|Сапёр|Bomb squad
+Сапер|Сапёр|Minesweeper
 Один бачить бомбу, інший має інструкцію. Разом, наввипередки або проти бота|Один видит бомбу, у другого инструкция. Вместе, наперегонки или против бота|One sees the bomb, the other has the manual. Together, as a race or against a bot
 Танкова дуель|Танковая дуэль|Tank duel
 Кут, сила, вітер і вогонь! Земля розлітається від вибухів. Є боти трьох рівнів|Угол, сила, ветер и огонь! Земля разлетается от взрывов. Есть боты трёх уровней|Angle, power, wind and fire! Explosions tear the ground. Bots of three levels
@@ -495,8 +495,54 @@ const Lang = (() => {
 Печі зламалися|Печи сломались|Broken ovens
 Вечірка в Макса|Вечеринка у Макса|Party at Max's
 НЛО над містом|НЛО над городом|UFO over the city
-Тобі дзвонять…|Тебе звонят…|Someone is calling…`;
-  let D = null, ix = 0; const RX = [[/^Приватно для (.+)$/, 'Лично для $1', 'Private to $1'], [/^(.+) пише…$/, '$1 печатает…', '$1 is typing…'], [/^(.+) пишуть…$/, '$1 печатают…', '$1 are typing…'], [/^Привіт, (.+)! Я Некс.*$/, 'Привет, $1! Я Некс, бот-помощник игры. Лучше всего понимаю вопросы на украинском.', 'Hi, $1! I am Nex, the helper bot. I understand questions in Ukrainian best.'], [/^(.+) тепер твій друг$/, '$1 теперь твой друг', '$1 is now your friend'], [/^(.+) хоче дружити$/, '$1 хочет дружить', '$1 wants to be friends'], [/^Покликати (.+)$/, 'Позвать $1', 'Invite $1'], [/^Рівень (\d+), (?!ще|перемог)(.+)$/, 'Уровень $1, $2', 'Level $1, $2'], [/^Куплено: (.+)$/, 'Куплено: $1', 'Bought: $1'], [/^Подарунок для (.+)$/, 'Подарок для $1', 'A gift for $1']];
+Тобі дзвонять…|Тебе звонят…|Someone is calling…
+Сапер: бомба|Сапёр: бомба|Bomb squad
+Сапер на двох|Сапёр на двоих|Minesweeper for two
+Класичний сапер: поле від #×# до #×#. Сам або вдвох на одному полі, без черги|Классический сапёр: поле от #×# до #×#. Один или вдвоём на одном поле, без очереди|Classic minesweeper, from #×# to #×#. Alone or together on one field, no turns
+# на #|# на #|# by #
+Любитель|Любитель|Intermediate
+Професіонал|Профессионал|Expert
+Своє поле|Своё поле|Custom
+до #×#|до #×#|up to #×#
+Менше мін|Меньше мин|Fewer mines
+Звичайно|Обычно|Normal
+Більше мін|Больше мин|More mines
+Ширина|Ширина|Width
+Висота|Высота|Height
+Мін, %|Мин, %|Mines, %
+мін: #|мин: #|mines: #
+#×#, мін: #|#×#, мин: #|#×#, mines: #
+❤️ Одне життя|❤️ Одна жизнь|❤️ One life
+❤️❤️❤️ Три життя|❤️❤️❤️ Три жизни|❤️❤️❤️ Three lives
+Поле # на #, мін: #|Поле # на #, мин: #|Field # by #, mines: #
+Поле # на #, мін: #. Твій рекорд: #:#|Поле # на #, мин: #. Твой рекорд: #:#|Field # by #, mines: #. Your best: #:#
+Ліва кнопка відкриває, права ставить прапорець. Подвійний клік на цифрі відкриває клітинки навколо, якщо прапорців досить.|Левая кнопка открывает, правая ставит флажок. Двойной клик по цифре открывает клетки вокруг, если флажков достаточно.|Left button opens, right button puts a flag. Double-click a number to open the cells around it once the flags match.
+Торкнися, щоб відкрити. Тримай палець, щоб поставити прапорець. Торкнися цифри, щоб відкрити клітинки навколо, якщо прапорців досить.|Коснись, чтобы открыть. Держи палец, чтобы поставить флажок. Коснись цифры, чтобы открыть клетки вокруг, если флажков достаточно.|Tap to open. Hold to put a flag. Tap a number to open the cells around it once the flags match.
+Поле спільне, черги немає: відкривайте клітинки коли завгодно.|Поле общее, очереди нет: открывайте клетки когда угодно.|One field, no turns: both of you open cells whenever you like.
+Можна грати самому. Друг може приєднатися будь-коли.|Можно играть одному. Друг может присоединиться в любой момент.|You can play alone. A friend can join at any moment.
+📨 Покликати друга|📨 Позвать друга|📨 Call a friend
+Покликати друга|Позвать друга|Call a friend
+⛏️ Копати|⛏️ Открыть|⛏️ Open
+🚩 Прапорець|🚩 Флажок|🚩 Flag
+Почати спочатку?|Начать сначала?|Start over?
+Це поле зникне для всіх гравців.|Это поле исчезнет для всех игроков.|This field will be gone for all players.
+Нове поле|Новое поле|New field
+Змінити розмір|Изменить размер|Change size
+Грати далі|Играть дальше|Keep playing
+Інше поле|Другое поле|Another field
+😎 Розміновано!|😎 Разминировано!|😎 Cleared!
+💥 Бабах!|💥 Бабах!|💥 Boom!
+Час: #:#|Время: #:#|Time: #:#
+Час: #:#. Рекорд: #:#|Время: #:#. Рекорд: #:#|Time: #:#. Best: #:#
+Час: #:#. Твій перший рекорд!|Время: #:#. Твой первый рекорд!|Time: #:#. Your first record!
+Час: #:#. Новий рекорд! Було #:#|Время: #:#. Новый рекорд! Было #:#|Time: #:#. New record! It was #:#
+Час: #:#. Відкрито #%|Время: #:#. Открыто #%|Time: #:#. Opened #%
+Міна! Лишилося життів: #|Мина! Осталось жизней: #|A mine! Lives left: #
+Поле розміновано!|Поле разминировано!|Field cleared!
+Поле не здалося.|Поле не сдалось.|The field held out.
+Зменшити|Уменьшить|Zoom out
+Збільшити|Увеличить|Zoom in`;
+  let D = null, ix = 0; const RX = [[/^Приватно для (.+)$/, 'Лично для $1', 'Private to $1'], [/^(.+) пише…$/, '$1 печатает…', '$1 is typing…'], [/^(.+) пишуть…$/, '$1 печатают…', '$1 are typing…'], [/^Привіт, (.+)! Я Некс.*$/, 'Привет, $1! Я Некс, бот-помощник игры. Лучше всего понимаю вопросы на украинском.', 'Hi, $1! I am Nex, the helper bot. I understand questions in Ukrainian best.'], [/^(.+) тепер твій друг$/, '$1 теперь твой друг', '$1 is now your friend'], [/^(.+) хоче дружити$/, '$1 хочет дружить', '$1 wants to be friends'], [/^(.+) підриває міну\. Лишилося життів: (\d+)$/, '$1 подрывает мину. Осталось жизней: $2', '$1 hits a mine. Lives left: $2'], [/^(.+), вірних прапорців (\d+)(.*)$/, '$1, верных флажков $2$3', '$1, right flags $2$3'], [/^Покликати (.+)$/, 'Позвать $1', 'Invite $1'], [/^Рівень (\d+), (?!ще|перемог)(.+)$/, 'Уровень $1, $2', 'Level $1, $2'], [/^Куплено: (.+)$/, 'Куплено: $1', 'Bought: $1'], [/^Подарунок для (.+)$/, 'Подарок для $1', 'A gift for $1']];
   const EMO = /^((?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|[\u200d\ufe0f⭐⚔⏱])+ )(.+)$/u;
   function part(s, deep) { const nums = [], k = s.replace(/\d+/g, n => (nums.push(n), '#')), v = D.get(k); if (v) { let i = 0; return v[ix].replace(/#/g, () => nums[i++] ?? ''); } if (deep > 3) return null; let m = EMO.exec(s); if (m) { const r = part(m[2], deep + 1); return r && m[1] + r; } m = /^(.+) (\+\d+ 🪙)$/.exec(s); if (m) { const r = part(m[1], deep + 1); return r && `${r} ${m[2]}`; } m = /^(.+) \(([^()]+)\)$/.exec(s); if (m) { const a = part(m[1], deep + 1), b = part(m[2], deep + 1) ?? (/[а-яіїє]/i.test(m[2]) ? null : m[2]); if (a) return `${a} (${b ?? m[2]})`; } m = /^(.+) за (\d+) хв$/.exec(s) || /^(.+), ще (\d+) хв$/.exec(s); if (m) { const a = part(m[1], deep + 1) || m[1]; return s.includes(', ще') ? `${a}, ${ix ? m[2] + ' min left' : 'ещё ' + m[2] + ' мин'}` : ix ? `${a} in ${m[2]} min` : `${a} через ${m[2]} мин`; } m = /^(.*)ще (\d+) год (\d+) хв$/.exec(s); if (m) return m[1] + (ix ? `${m[2]} h ${m[3]} min left` : `ещё ${m[2]} ч ${m[3]} мин`); for (const [r, ru, en] of RX) if (r.test(s)) return s.replace(r, ix ? en : ru); return null; }
   const memo = new Map(); function tr(s) { if (!D || !/[а-яіїєґ]/i.test(s)) return s; if (memo.has(s)) return memo.get(s); const t = s.trim(), r = t && part(t, 0), v = r ? s.replace(t, () => r) : s; if (memo.size > 3000) memo.clear(); memo.set(s, v); return v; }
