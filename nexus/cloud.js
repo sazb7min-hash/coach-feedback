@@ -74,7 +74,10 @@ const Cloud = (() => {
     // the free plan allows 100 connections at once, so a tab left in the background lets go of its own
     let sleep; document.addEventListener('visibilitychange', () => { clearTimeout(sleep); if (document.hidden) sleep = setTimeout(() => fdb.goOffline(), 240000); else fdb.goOnline(); });
   }
-  return { raw: ref, connect, doc, collection, room, now, onLive: f => { liveFns.add(f); f(live); },
+  // accounts: sec/<player> keeps the sealed key nobody can read, sess/<device> says who plays on this device; the rules compare the two
+  const uid = () => firebase.auth().currentUser?.uid || 'test', session = (pid, k) => soon(ref('sess/' + uid()).set({ p: pid, k }));
+  const seal = async (pid, k) => { let was = null; try { was = (await soon(ref(`sec/${pid}/k`).once('value'))).val(); } catch (e) { if (e?.code === 'timeout') throw e; } if (was === null) await soon(ref(`sec/${pid}/k`).set(k)); };
+  return { session, seal, unsession: () => soon(ref('sess/' + uid()).remove()).catch(() => {}), raw: ref, connect, doc, collection, room, now, onLive: f => { liveFns.add(f); f(live); },
     // the very first account becomes the administrator
     claimAdmin: pid => soon(ref('admin').transaction(c => c === null ? pid : undefined)), onAdmin: f => on(ref('admin'), s => f(s.val())) };
 })();

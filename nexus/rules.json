@@ -1,0 +1,325 @@
+{
+ "rules": {
+  "rooms": {
+   "nexus": {
+    "admin": {
+     ".read": "auth != null",
+     ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && !data.exists() && newData.val() === root.child('rooms/nexus/sess/' + auth.uid + '/p').val()"
+    },
+    "sess": {
+     "$u": {
+      ".read": "auth != null && auth.uid === $u",
+      ".write": "auth != null && auth.uid === $u && (!newData.exists() || (newData.child('k').isString() && newData.child('k').val() === root.child('rooms/nexus/sec/' + newData.child('p').val() + '/k').val()))"
+     }
+    },
+    "sec": {
+     "$p": {
+      ".write": "auth != null && !data.exists() && newData.child('k').isString() && newData.child('k').val().length > 30 && (!root.child('rooms/nexus/players/' + $p).exists() || now < 1801000000000)"
+     }
+    },
+    "priv": {
+     "$p": {
+      ".read": "auth != null && (!root.child('rooms/nexus/sec/' + $p).exists() || (auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && root.child('rooms/nexus/sess/' + auth.uid + '/p').val() === $p))",
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && root.child('rooms/nexus/sess/' + auth.uid + '/p').val() === $p"
+     }
+    },
+    "nicks": {
+     ".read": "auth != null",
+     "$n": {
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && !data.exists() && newData.child('pid').val() === root.child('rooms/nexus/sess/' + auth.uid + '/p').val()"
+     }
+    },
+    "locks": {
+     "$k": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      ".validate": "newData.child('h').isString() && newData.child('h').val().length < 40 && newData.child('e').val() < now + 60000"
+     }
+    },
+    "bans": {
+     ".read": "auth != null",
+     "$p": {
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && root.child('rooms/nexus/admin').val() === root.child('rooms/nexus/sess/' + auth.uid + '/p').val()"
+     }
+    },
+    "players": {
+     ".read": "auth != null",
+     "$p": {
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && root.child('rooms/nexus/sess/' + auth.uid + '/p').val() === $p",
+      "nick": {
+       ".validate": "newData.isString() && newData.val().length <= 16 && (!data.exists() || data.val() === newData.val())"
+      },
+      "bio": {
+       ".validate": "newData.isString() && newData.val().length <= 140"
+      },
+      "coins": {
+       ".validate": "newData.isNumber() && (!data.exists() && newData.val() <= 4000 || newData.val() <= data.val() + 4000)"
+      },
+      "xp": {
+       ".validate": "newData.isNumber() && (!data.exists() && newData.val() <= 3000 || newData.val() <= data.val() + 3000)"
+      }
+     }
+    },
+    "chat": {
+     ".read": "auth != null",
+     "$id": {
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && !root.child('rooms/nexus/bans/' + root.child('rooms/nexus/sess/' + auth.uid + '/p').val()).exists() && ((!data.exists() && newData.child('p').val() === root.child('rooms/nexus/sess/' + auth.uid + '/p').val() && newData.child('t').val() < now + 120000 && newData.child('x').isString() && newData.child('x').val().length <= 300) || (!newData.exists() && (data.child('p').val() === root.child('rooms/nexus/sess/' + auth.uid + '/p').val() || root.child('rooms/nexus/admin').val() === root.child('rooms/nexus/sess/' + auth.uid + '/p').val() || data.child('t').val() < now - 3600000)))",
+      "r": {
+       "$p": {
+        ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && root.child('rooms/nexus/sess/' + auth.uid + '/p').val() === $p && data.parent().parent().child('p').exists()",
+        ".validate": "newData.isNumber()"
+       }
+      },
+      "v": {
+       "$p": {
+        ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && root.child('rooms/nexus/sess/' + auth.uid + '/p').val() === $p && data.parent().parent().child('p').exists()",
+        ".validate": "newData.isNumber()"
+       }
+      }
+     }
+    },
+    "shorts": {
+     ".read": "auth != null",
+     "$id": {
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && !root.child('rooms/nexus/bans/' + root.child('rooms/nexus/sess/' + auth.uid + '/p').val()).exists() && ((!data.exists() && newData.child('p').val() === root.child('rooms/nexus/sess/' + auth.uid + '/p').val() && newData.child('t').val() < now + 120000 && newData.child('x').isString() && newData.child('x').val().length <= 140) || (!newData.exists() && (data.child('p').val() === root.child('rooms/nexus/sess/' + auth.uid + '/p').val() || root.child('rooms/nexus/admin').val() === root.child('rooms/nexus/sess/' + auth.uid + '/p').val() || data.child('t').val() < now - 86400000)))",
+      "l": {
+       "$p": {
+        ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && root.child('rooms/nexus/sess/' + auth.uid + '/p').val() === $p && data.parent().parent().child('p').exists()",
+        ".validate": "newData.isNumber()"
+       }
+      }
+     }
+    },
+    "pics": {
+     "$id": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && !root.child('rooms/nexus/bans/' + root.child('rooms/nexus/sess/' + auth.uid + '/p').val()).exists() && ((!data.exists() && newData.child('p').val() === root.child('rooms/nexus/sess/' + auth.uid + '/p').val() && newData.child('t').val() < now + 120000 && newData.child('d').isString() && newData.child('d').val().length < 260000) || (!newData.exists() && (data.child('p').val() === root.child('rooms/nexus/sess/' + auth.uid + '/p').val() || root.child('rooms/nexus/admin').val() === root.child('rooms/nexus/sess/' + auth.uid + '/p').val() || data.child('t').val() < now - 3600000)))"
+     }
+    },
+    "picx": {
+     ".read": "auth != null",
+     "$id": {
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists()"
+     }
+    },
+    "dm": {
+     "$to": {
+      ".read": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && root.child('rooms/nexus/sess/' + auth.uid + '/p').val() === $to",
+      "$from": {
+       ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && root.child('rooms/nexus/sess/' + auth.uid + '/p').val() === $from",
+       ".validate": "newData.child('from').val() === $from"
+      }
+     }
+    },
+    "out": {
+     "$from": {
+      ".read": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && root.child('rooms/nexus/sess/' + auth.uid + '/p').val() === $from",
+      "$to": {
+       ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && root.child('rooms/nexus/sess/' + auth.uid + '/p').val() === $from"
+      }
+     }
+    },
+    "games": {
+     ".read": "auth != null",
+     "$id": {
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && ((!data.exists() && newData.child('a').val() === root.child('rooms/nexus/sess/' + auth.uid + '/p').val()) || data.child('a').val() === root.child('rooms/nexus/sess/' + auth.uid + '/p').val() || data.child('b').val() === root.child('rooms/nexus/sess/' + auth.uid + '/p').val() || (!data.child('b').exists() && newData.child('b').val() === root.child('rooms/nexus/sess/' + auth.uid + '/p').val()) || (!newData.exists() && data.child('t').val() < now - 3600000))"
+     }
+    },
+    "world": {
+     ".read": "auth != null",
+     "$c": {
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && root.child('rooms/nexus/admin').val() === root.child('rooms/nexus/sess/' + auth.uid + '/p').val()",
+      "c": {
+       "$cell": {
+        ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && !root.child('rooms/nexus/bans/' + root.child('rooms/nexus/sess/' + auth.uid + '/p').val()).exists()",
+        ".validate": "newData.isNumber()"
+       }
+      }
+     }
+    },
+    "signs": {
+     ".read": "auth != null",
+     "$k": {
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && !root.child('rooms/nexus/bans/' + root.child('rooms/nexus/sess/' + auth.uid + '/p').val()).exists()",
+      ".validate": "newData.child('p').val() === root.child('rooms/nexus/sess/' + auth.uid + '/p').val() && newData.child('x').isString() && newData.child('x').val().length <= 40"
+     }
+    },
+    "on": {
+     ".read": "auth != null",
+     "$k": {
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && (newData.child('p').val() === root.child('rooms/nexus/sess/' + auth.uid + '/p').val() || (!newData.exists() && data.child('p').val() === root.child('rooms/nexus/sess/' + auth.uid + '/p').val()))"
+     }
+    },
+    "pos": {
+     ".read": "auth != null",
+     "$p": {
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && root.child('rooms/nexus/sess/' + auth.uid + '/p').val() === $p"
+     }
+    },
+    "dpos": {
+     ".read": "auth != null",
+     "$p": {
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && root.child('rooms/nexus/sess/' + auth.uid + '/p').val() === $p"
+     }
+    },
+    "teams": {
+     ".read": "auth != null",
+     "$t": {
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && ((!data.exists() && newData.child('o').val() === root.child('rooms/nexus/sess/' + auth.uid + '/p').val()) || (!newData.exists() && data.child('o').val() === root.child('rooms/nexus/sess/' + auth.uid + '/p').val()))",
+      "m": {
+       "$p": {
+        ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && (root.child('rooms/nexus/sess/' + auth.uid + '/p').val() === $p || root.child('rooms/nexus/teams/' + $t + '/o').val() === root.child('rooms/nexus/sess/' + auth.uid + '/p').val())"
+       }
+      },
+      "o": {
+       ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && data.val() === root.child('rooms/nexus/sess/' + auth.uid + '/p').val()"
+      }
+     }
+    },
+    "tchat": {
+     "$t": {
+      ".read": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && root.child('rooms/nexus/teams/' + $t + '/m/' + root.child('rooms/nexus/sess/' + auth.uid + '/p').val()).exists()",
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && !newData.exists() && !root.child('rooms/nexus/teams/' + $t).exists()",
+      "$id": {
+       ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && !root.child('rooms/nexus/bans/' + root.child('rooms/nexus/sess/' + auth.uid + '/p').val()).exists() && root.child('rooms/nexus/teams/' + $t + '/m/' + root.child('rooms/nexus/sess/' + auth.uid + '/p').val()).exists() && ((!data.exists() && newData.child('p').val() === root.child('rooms/nexus/sess/' + auth.uid + '/p').val() && newData.child('x').isString() && newData.child('x').val().length <= 300) || (!newData.exists() && (data.child('p').val() === root.child('rooms/nexus/sess/' + auth.uid + '/p').val() || data.child('t').val() < now - 3600000)))"
+      }
+     }
+    },
+    "party": {
+     ".read": "auth != null",
+     "$id": {
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && (data.child('pl/' + root.child('rooms/nexus/sess/' + auth.uid + '/p').val()).exists() || newData.child('pl/' + root.child('rooms/nexus/sess/' + auth.uid + '/p').val()).exists() || (!newData.exists() && (!data.exists() || data.child('t').val() < now - 600000)))"
+     }
+    },
+    "ev": {
+     "$s": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists()"
+     }
+    },
+    "riddle": {
+     "$d": {
+      ".read": "auth != null",
+      "$p": {
+       ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && root.child('rooms/nexus/sess/' + auth.uid + '/p').val() === $p && !data.exists()",
+       ".validate": "newData.isNumber()"
+      }
+     }
+    },
+    "isl": {
+     "$p": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && root.child('rooms/nexus/sess/' + auth.uid + '/p').val() === $p",
+      "c": {
+       "$k": {
+        ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && data.parent().parent().child('open').val() === 1 && root.child('rooms/nexus/players/' + $p + '/add/' + root.child('rooms/nexus/sess/' + auth.uid + '/p').val()).val() === 1"
+       }
+      },
+      "f": {
+       "$k": {
+        ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && data.exists() && newData.exists() && newData.val().endsWith(',1') && newData.val().length === data.val().length"
+       }
+      },
+      "like": {
+       "$q": {
+        ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && root.child('rooms/nexus/sess/' + auth.uid + '/p').val() === $q"
+       }
+      },
+      "pos": {
+       "$q": {
+        ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && root.child('rooms/nexus/sess/' + auth.uid + '/p').val() === $q"
+       }
+      }
+     }
+    },
+    "dig": {
+     "$p": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && root.child('rooms/nexus/sess/' + auth.uid + '/p').val() === $p",
+      "g": {
+       ".validate": "newData.isNumber()"
+      }
+     }
+    },
+    "dnews": {
+     ".read": "auth != null",
+     "$id": {
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && ((!data.exists() && newData.child('p').val() === root.child('rooms/nexus/sess/' + auth.uid + '/p').val()) || (!newData.exists() && data.child('t').val() < now - 3600000))"
+     }
+    },
+    "digb": {
+     "$s": {
+      ".read": "auth != null",
+      "h": {
+       ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists()",
+       ".validate": "newData.val() === 1 || (data.exists() && newData.val() === data.val() + 1)"
+      },
+      "p": {
+       "$p": {
+        ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && root.child('rooms/nexus/sess/' + auth.uid + '/p').val() === $p",
+        ".validate": "newData.isNumber()"
+       }
+      }
+     }
+    },
+    "tour": {
+     "$d": {
+      ".read": "auth != null",
+      "$c": {
+       "$p": {
+        ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && root.child('rooms/nexus/sess/' + auth.uid + '/p').val() === $p",
+        ".validate": "newData.isNumber() && (!data.exists() || newData.val() > data.val())"
+       }
+      }
+     }
+    },
+    "draw": {
+     "$id": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && (root.child('rooms/nexus/party/' + $id + '/pl/' + root.child('rooms/nexus/sess/' + auth.uid + '/p').val()).exists() || !root.child('rooms/nexus/party/' + $id).exists())"
+     }
+    },
+    "def": {
+     "$id": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && (root.child('rooms/nexus/party/' + $id + '/pl/' + root.child('rooms/nexus/sess/' + auth.uid + '/p').val()).exists() || !root.child('rooms/nexus/party/' + $id).exists())"
+     }
+    },
+    "piz": {
+     "$id": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && (root.child('rooms/nexus/party/' + $id + '/pl/' + root.child('rooms/nexus/sess/' + auth.uid + '/p').val()).exists() || !root.child('rooms/nexus/party/' + $id).exists())"
+     }
+    },
+    "dun": {
+     "$id": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && (root.child('rooms/nexus/party/' + $id + '/pl/' + root.child('rooms/nexus/sess/' + auth.uid + '/p').val()).exists() || !root.child('rooms/nexus/party/' + $id).exists())"
+     }
+    },
+    "petb": {
+     "$id": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && (root.child('rooms/nexus/party/' + $id + '/pl/' + root.child('rooms/nexus/sess/' + auth.uid + '/p').val()).exists() || !root.child('rooms/nexus/party/' + $id).exists())"
+     }
+    },
+    "fest": {
+     "$id": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && (root.child('rooms/nexus/party/' + $id + '/pl/' + root.child('rooms/nexus/sess/' + auth.uid + '/p').val()).exists() || !root.child('rooms/nexus/party/' + $id).exists())"
+     }
+    },
+    "race": {
+     "$id": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && (root.child('rooms/nexus/party/' + $id + '/pl/' + root.child('rooms/nexus/sess/' + auth.uid + '/p').val()).exists() || !root.child('rooms/nexus/party/' + $id).exists())"
+     }
+    }
+   },
+   "$room": {
+    ".read": "auth != null",
+    ".write": "auth != null"
+   }
+  }
+ }
+}

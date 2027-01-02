@@ -39,13 +39,15 @@ const SHOP = [
   { id: 'm_blue', k: 'bub', n: 'Океан', p: 100, c: '#1f4f9a' }, { id: 'm_green', k: 'bub', n: 'Ліс', p: 100, c: '#1f6a4d' }, { id: 'm_wine', k: 'bub', n: 'Вишня', p: 160, c: '#8a2f4d' }, { id: 'm_amb', k: 'bub', n: 'Бурштин', p: 220, c: '#7a4a12' },
   { id: 'h_hero', k: 'hat', n: 'Шолом героя', p: 0, d: 1, e: '🪖', s: 'Трофей підземелля' }, { id: 'p_bat', k: 'pet', n: 'Кажан', p: 0, d: 1, e: '🦇', s: 'Трофей підземелля' }, { id: 't_deep', k: 'title', n: 'Гроза драконів', p: 0, d: 1, s: 'Трофей підземелля' }, { id: 'f_lava', k: 'fr', n: 'Вогняна рамка', p: 0, d: 1, c: '#ff6b3c', s: 'Трофей підземелля' }, { id: 't_arena', k: 'title', n: 'Чемпіон арени', p: 0, d: 1, s: 'Перемога в лізі' },
   ...SEASON_ITEMS,
+  { id: 'car_1', k: 'car', n: 'Торнадо', p: 200, e: '🏎️' }, { id: 'car_2', k: 'car', n: 'Ґринджоли', p: 350, e: '🛷' }, { id: 'car_3', k: 'car', n: 'Блискавка', p: 600, e: '🚗' }, { id: 'car_4', k: 'car', n: 'Піцамобіль', p: 900, e: '🍕' }, { id: 'car_5', k: 'car', n: 'Космоліт', p: 1500, e: '🛸' },
+  { id: 'p_badger', k: 'pet', n: 'Борсук', p: 0, d: 1, e: '🦡', s: 'За 120 знахідок у Dig' }, { id: 't_dig', k: 'title', n: 'Володар скарбів', p: 0, d: 1, s: 'За повний індекс Dig' }, { id: 'p_grav', k: 'pet', n: 'Кіт Гравітон', p: 0, d: 1, e: '🐈‍⬛', s: 'Сюжет, розділ 4' }, { id: 'h_astro', k: 'hat', n: 'Ракета на голові', p: 0, d: 1, e: '🚀', s: 'Фінал сюжету' }, { id: 't_crew', k: 'title', n: 'Екіпаж Зоряного', p: 0, d: 1, s: 'Фінал сюжету' },
   { id: 'x_ocean', k: 'th', n: 'Океан', p: 150, v: ['#08161f', '#102733', '#1b3a4a', '#274b5d', '#134a5e', '#5fd0f0'] }, { id: 'x_wood', k: 'th', n: 'Нічний ліс', p: 150, v: ['#0c1711', '#16261c', '#22392b', '#2f4b3a', '#1d4a33', '#7fe0a0'] }, { id: 'x_cherry', k: 'th', n: 'Вишневий сад', p: 200, v: ['#1b0d15', '#2c1723', '#422435', '#57324a', '#5a2344', '#ff9fc4'] }, { id: 'x_coffee', k: 'th', n: 'Кав’ярня', p: 200, v: ['#1a130e', '#2a1f18', '#3d2f25', '#524034', '#5a3d24', '#f5b878'] }, { id: 'x_mono', k: 'th', n: 'Графіт', p: 100, v: ['#111214', '#1c1e22', '#2b2e34', '#3c4049', '#3a3f4b', '#dfe4f0'] },
   { id: 'p_cat', k: 'pet', n: 'Кіт', p: 180, e: '🐈' }, { id: 'p_dog', k: 'pet', n: 'Пес', p: 180, e: '🐕' }, { id: 'p_pen', k: 'pet', n: 'Пінгвін', p: 260, e: '🐧' }, { id: 'p_dra', k: 'pet', n: 'Дракон', p: 800, e: '🐉' },
   { id: 'c_mint', k: 'nick', n: 'М’ятний нік', p: 100, c: '#5fe0b0' }, { id: 'c_pink', k: 'nick', n: 'Рожевий нік', p: 100, c: '#ff9fb0' }, { id: 'c_gold', k: 'nick', n: 'Золотий нік', p: 250, c: '#ffd45e' }, { id: 'c_rain', k: 'nick', n: 'Веселковий нік', p: 600, c: 'rain' },
   { id: 'b_gold', k: 'block', n: 'Блок золота', p: 150, b: 11 }, { id: 'b_crystal', k: 'block', n: 'Кристал', p: 200, b: 13 }, { id: 'b_rainbow', k: 'block', n: 'Веселковий блок', p: 250, b: 12 }, { id: 'b_lava', k: 'block', n: 'Лава', p: 180, b: 22 }, { id: 'b_font', k: 'block', n: 'Фонтан', p: 220, b: 23 },
 ];
 const ITEM = Object.fromEntries(SHOP.map(i => [i.id, i]));
-const KINDS = { title: 'Звання', hat: 'Капелюхи', pet: 'Улюбленці', nick: 'Колір ніка', fr: 'Рамки аватара', bub: 'Колір повідомлень', th: 'Теми оформлення', block: 'Блоки для пісочниці' };
+const KINDS = { title: 'Звання', hat: 'Капелюхи', pet: 'Улюбленці', nick: 'Колір ніка', fr: 'Рамки аватара', bub: 'Колір повідомлень', th: 'Теми оформлення', car: 'Машини для гонок', block: 'Блоки для пісочниці' };
 const GAMES = {
   ttt: { n: 'Хрестики-нулики', d: 'Три в ряд на полі 3 на 3', c: '#ff8f97', w: 3, h: 3, k: 3 },
   c4: { n: 'Чотири в ряд', d: 'Кидай фішки, збери четвірку', c: '#5fe0b0', w: 7, h: 6, k: 4 },
@@ -60,7 +62,7 @@ const FX = ['Дощ', 'Гойдалка', 'Пульс'], SEMO = ['🔥', '😂',
 let db, room, ready = false, owner = false, banned = new Set();
 let me = null, mine = {}, pend = {}, saving = false, priv = null;
 let P = {};                       // player id -> public profile
-let chat = [], dmIn = {}, dmOut = {}, games = [], shorts = [], parties = [], signs = {}, party, island, social, daily, we, online = new Map();
+let chat = [], dmIn = {}, dmOut = {}, games = [], shorts = [], parties = [], signs = {}, party, island, social, daily, tour, story, dig, we, online = new Map();
 let tab = 'chat', peer = null, gid = null, bot = null, unsub = [], playersReady = false;
 const plain = {};                 // decrypted private messages by cipher text
 const nickHex = n => Array.from(new TextEncoder().encode(n.toLowerCase()), b => b.toString(16).padStart(2, '0')).join('');
@@ -72,6 +74,8 @@ function setMode(m) { mode = m; $('mReg').setAttribute('aria-pressed', String(m 
 $('mReg').onclick = () => setMode('reg'); $('mLog').onclick = () => setMode('log');
 // The password never leaves the device: it only unlocks the player's sealed record
 const passKey = async (pass, salt) => crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: unb64(salt), iterations: 310000 }, await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+// A second key made from the password: the database compares it with the sealed one and lets only the owner write
+const tokenOf = async (pass, pid) => b64(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('nexus-login-' + pid), iterations: 310000 }, await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']), 256));
 async function register(nick, pass) {
   const nd = db.doc('nicks/' + nickHex(nick)); if ((await nd.get()).data()?.pid) throw 'Такий нік уже зайнятий.';
   const lease = await nd.acquire({ holder: rid(8), ttlMs: 8000 });
@@ -81,22 +85,26 @@ async function register(nick, pass) {
   const kp = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']), k = await crypto.subtle.exportKey('jwk', kp.privateKey), key = { kty: k.kty, crv: k.crv, x: k.x, y: k.y, d: k.d };
   const open = { nick, av: hero, col: COLORS[HEROES.indexOf(hero) % COLORS.length], pub: { x: k.x, y: k.y } };
   const box = b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await passKey(pass, salt), new TextEncoder().encode(JSON.stringify(key))));
+  const tok = await tokenOf(pass, pid); await db.seal(pid, tok); await db.session(pid, tok);
   await db.doc('priv/' + pid).set({ ...open, salt, i: b64(iv), c: box }); await nd.set({ pid, nick });
   await db.claimAdmin(pid).catch(() => {});
-  return enter(pid, { ...open, key });
+  return enter(pid, { ...open, key }, tok);
 }
 async function login(nick, pass) {
   const pid = (await db.doc('nicks/' + nickHex(nick)).get()).data()?.pid; if (!pid) throw 'Гравця з таким ніком немає.';
-  const r = (await db.doc('priv/' + pid).get()).data(); if (!r) throw 'Цей акаунт пошкоджено. Створи новий.';
+  const tok = await tokenOf(pass, pid); let sess = true; try { await db.session(pid, tok); } catch (e) { if (!denied(e)) throw e; sess = false; }
+  let r; try { r = (await db.doc('priv/' + pid).get()).data(); } catch (e) { if (denied(e)) throw 'Неправильний пароль.'; throw e; } if (!r) throw 'Цей акаунт пошкоджено. Створи новий.';
   let key; try { key = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(r.i) }, await passKey(pass, r.salt), unb64(r.c)))); } catch { throw 'Неправильний пароль.'; }
-  return enter(pid, { nick: r.nick, av: r.av, col: r.col, pub: r.pub, key });
+  await db.seal(pid, tok).catch(e => { if (!denied(e)) throw e; }); if (!sess) await db.session(pid, tok);
+  return enter(pid, { nick: r.nick, av: r.av, col: r.col, pub: r.pub, key }, tok);
 }
-async function enter(pid, rec) {
+const denied = e => /denied/i.test(e?.code || e?.message || '');
+async function enter(pid, rec, tok) {
   const pd = db.doc('players/' + pid), cur = (await pd.get()).data();
   if (!cur?.nick) { mine = { nick: rec.nick, av: rec.av, col: rec.col, pub: rec.pub, coins: 100, xp: 0, wins: 0, plays: 0, built: 0, title: 't_new', own: { t_new: 1 }, since: now(), bio: '' }; await pd.set(mine); }
   else mine = merge({}, cur);
   priv = await crypto.subtle.importKey('jwk', { ...rec.key, ext: true, key_ops: ['deriveKey'] }, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveKey']);
-  me = pid; pend = {}; store.set('sess', { pid, rec }); startApp();
+  me = pid; pend = {}; store.set('sess', { pid, rec, tok }); startApp();
 }
 $('authform').onsubmit = async e => {
   e.preventDefault(); if (!ready || $('authgo').disabled) return;
@@ -118,7 +126,7 @@ async function flush() {
   saving = false;
 }
 let inflight = {};
-const earn = (coins, xp, why) => { save({ coins: num(mine.coins) + coins, xp: num(mine.xp) + xp, ...social.points(xp) }); if (why) toast(`${why} +${coins} 🪙`); };
+const earn = (coins, xp, why) => { if (xp > 0) tour.sum('xp', xp); save({ coins: num(mine.coins) + coins, xp: num(mine.xp) + xp, ...social.points(xp) }); if (why) toast(`${why} +${coins} 🪙`); };
 const level = a => Math.floor(Math.sqrt(num(a?.xp) / 25)) + 1;
 
 // ---------- small shared pieces ----------
@@ -133,10 +141,10 @@ const friends = () => Object.keys(P).filter(p => p !== me && !banned.has(p) && r
 const TABS = [['chat', '💬', 'Чати'], ['friends', '👥', 'Друзі'], ['games', '🎮', 'Ігри'], ['shorts', '🎬', 'Шортси'], ['shop', '🛍️', 'Магазин'], ['me', '👤', 'Профіль'], ['ai', '🤖', 'Помічник']];
 for (const [id, e, n] of TABS) $('tabs').append(h('button', { 'data-t': id, onclick: () => go(id) }, h('i', null, e), n));
 function go(t) {
-  if (tab === 'world' && t !== 'world') leaveWorld(); if (tab === 'island') island.leave(); if ((t === 'world' || t === 'island') && party.walking()) party.leave();
+  if (tab === 'world' && t !== 'world') leaveWorld(); if (tab === 'island') island.leave(); if (tab === 'dig' && t !== 'dig') dig.leave(); if ((t === 'world' || t === 'island' || t === 'dig') && party.walking()) party.leave();
   tab = t; document.body.dataset.tab = t; $('toasts').replaceChildren(); for (const s of document.querySelectorAll('main>section')) s.hidden = s.id !== 'v-' + t;
-  for (const b of $('tabs').children) { const on = b.dataset.t === (['world', 'party', 'island', 'solo'].includes(t) ? 'games' : t); b.setAttribute('aria-current', String(on)); if (on) b.scrollIntoView({ block: 'nearest', inline: 'center' }); }
-  if (t === 'world') enterWorld(); if (t === 'island') island.enter(); if (t !== 'games') prev.stop();
+  for (const b of $('tabs').children) { const on = b.dataset.t === (['world', 'party', 'island', 'solo', 'dig'].includes(t) ? 'games' : t); b.setAttribute('aria-current', String(on)); if (on) b.scrollIntoView({ block: 'nearest', inline: 'center' }); }
+  if (t === 'world') enterWorld(); if (t === 'island') island.enter(); if (t === 'dig') dig.enter(); if (t !== 'games') prev.stop();
   if (t !== 'solo') $('solo').replaceChildren(); closeModal(); draw(t); seen(); presence();
 }
 function draw(t) { ({ chat: drawChat, friends: drawFriends, games: drawGames, shorts: drawShorts, shop: drawShop, me: drawMe, ai: drawAI, party: () => party.back() })[t]?.(); }
@@ -146,7 +154,7 @@ let linked = false, themeNow = '';
 function theme() { const t = wear(mine, 'th')?.id || ''; if (t === themeNow) return; themeNow = t; ['bg', 'panel', 'up', 'line', 'pill', 'ind'].forEach((k, i) => t ? document.documentElement.style.setProperty('--' + k, ITEM[t].v[i]) : document.documentElement.style.removeProperty('--' + k)); }
 function header() { theme();
   $('coins').textContent = num(mine.coins) + ' 🪙'; $('online').textContent = !linked ? 'з’єднуюся…' : online.size > 1 ? online.size + ' онлайн' : '';
-  const b = { chat: friends().filter(unread).length + (teamNew() ? 1 : 0) + (tab !== 'chat' && chat.length && num(chat.at(-1).t) > store.get('seen-' + me, now()) ? 1 : 0), friends: Object.keys(P).filter(p => p !== me && rel(p) === 'ask').length, me: due() + social.due(), games: daily.due() };
+  const b = { chat: friends().filter(unread).length + (teamNew() ? 1 : 0) + (tab !== 'chat' && chat.length && num(chat.at(-1).t) > store.get('seen-' + me, now()) ? 1 : 0), friends: Object.keys(P).filter(p => p !== me && rel(p) === 'ask').length, me: due() + social.due(), games: daily.due() + (story.ready() ? 1 : 0) };
   for (const el of $('tabs').children) { el.querySelector('.bdg')?.remove(); if (b[el.dataset.t]) el.append(h('span.bdg', null, b[el.dataset.t])); }
 }
 
@@ -168,7 +176,7 @@ async function dmArrived() {
   const now = {}; for (const p in dmIn) now[p] = lastT(p);
   if (known) for (const p in now) if (now[p] > num(known[p]) && rel(p) === 'friend' && !(tab === 'chat' && peer === p)) { const b = await open1(p, dmIn[p].at(-1)); const n = P[p]?.nick;
     sound('msg');
-    b.ch || b.cr || b.sk ? toast(b.ch ? `${n} кидає тобі виклик!` : b.cr ? `${n}: твій виклик побито!` : `${n} дарує наліпку`, 'Відкрити', () => openDM(p)) : b.inv ? toast(`${n} кличе: ${gameName(b.inv.g)}`, 'Грати', () => acceptInvite(b.inv)) : b.tm ? toast(`${n} кличе в команду «${str(b.tn, 20)}»`, 'Вступити', () => social.join(b.tm)) : b.gift ? toast(`${n} дарує тобі ${num(b.gift)} 🪙`, 'Відкрити', () => openDM(p)) : toast(`${n}: ${str(b.x, 60)}`, 'Відкрити', () => openDM(p)); }
+    b.dg ? toast(`${n} дарує тобі знахідку!`, 'Відкрити', () => openDM(p)) : b.ch || b.cr || b.sk ? toast(b.ch ? `${n} кидає тобі виклик!` : b.cr ? `${n}: твій виклик побито!` : `${n} дарує наліпку`, 'Відкрити', () => openDM(p)) : b.inv ? toast(`${n} кличе: ${gameName(b.inv.g)}`, 'Грати', () => acceptInvite(b.inv)) : b.tm ? toast(`${n} кличе в команду «${str(b.tn, 20)}»`, 'Вступити', () => social.join(b.tm)) : b.gift ? toast(`${n} дарує тобі ${num(b.gift)} 🪙`, 'Відкрити', () => openDM(p)) : toast(`${n}: ${str(b.x, 60)}`, 'Відкрити', () => openDM(p)); }
   known = now; seen(); redraw('chat');
 }
 const gameName = g => g === 'world' ? 'Пісочниця' : GAMES[g]?.n || PARTY_GAMES[g]?.n || 'гра';
@@ -189,14 +197,14 @@ async function drawChat() {
   log.firstElementChild.replaceChildren(...rows.length ? rows.map(m => h('div.msg' + (m.p === me ? '.me' : ''), null, m.p !== me && avatar(m.p),
     h('div.bub' + (isBig(m.b.x) ? '.big' : ''), { style: wear(P[m.p], 'bub') ? 'background:' + wear(P[m.p], 'bub').c : '' }, h('div.row', null, m.p !== me && nickEl(m.p, m.n), m.p !== me && titleEl(m.p), h('time', null, clock(m.t)), h('button.del', { 'aria-label': 'Дії з повідомленням', onclick: () => menu(m) }, '•••')),
       m.b.q && h('div.quo', null, h('b', null, str(m.b.q.n, 16)), ' ', str(m.b.q.x, 80)),
-      m.b.pic ? h('div', { style: 'display:grid;gap:6px;padding-top:4px' }, daily.picEl(str(m.b.pic, 40)), str(m.b.x)) : m.b.poll ? pollEl(m) : m.b.dice ? h('div', null, '🎲 випало ', h('b', { style: 'font-size:28px' }, num(m.b.dice))) : m.b.ch ? daily.chEl(m) : m.b.cr ? daily.chrEl(m) : m.b.sk ? daily.skEl(m) : m.b.inv ? h('div', { style: 'display:grid;gap:8px;padding-top:4px' }, `🎮 Запрошення: ${gameName(m.b.inv.g)}`, m.p !== me && h('button.go', { onclick: () => acceptInvite(m.b.inv) }, 'Приєднатися')) : m.b.tm ? h('div', { style: 'display:grid;gap:8px;padding-top:4px' }, `🛡️ Запрошення в команду «${str(m.b.tn, 20)}»`, m.p !== me && !social.my() && h('button.go', { onclick: () => social.join(m.b.tm) }, 'Вступити')) : m.b.gift ? giftEl(m) : str(m.b.x), reactEl(m)))) : [h('div.empty', null, h('i', null, peer ? '🤫' : '👋'), tm ? 'Чат вашої команди. Домовтеся про гру!' : peer ? 'Тут бачите повідомлення лише ви двоє.' : 'Поки тихо. Привітайся першим!')]);
+      m.b.pic ? h('div', { style: 'display:grid;gap:6px;padding-top:4px' }, daily.picEl(str(m.b.pic, 40)), str(m.b.x)) : m.b.poll ? pollEl(m) : m.b.dice ? h('div', null, '🎲 випало ', h('b', { style: 'font-size:28px' }, num(m.b.dice))) : m.b.ch ? daily.chEl(m) : m.b.cr ? daily.chrEl(m) : m.b.sk ? daily.skEl(m) : m.b.dg ? dig.dmEl(m) : m.b.inv ? h('div', { style: 'display:grid;gap:8px;padding-top:4px' }, `🎮 Запрошення: ${gameName(m.b.inv.g)}`, m.p !== me && h('button.go', { onclick: () => acceptInvite(m.b.inv) }, 'Приєднатися')) : m.b.tm ? h('div', { style: 'display:grid;gap:8px;padding-top:4px' }, `🛡️ Запрошення в команду «${str(m.b.tn, 20)}»`, m.p !== me && !social.my() && h('button.go', { onclick: () => social.join(m.b.tm) }, 'Вступити')) : m.b.gift ? giftEl(m) : str(m.b.x), reactEl(m)))) : [h('div.empty', null, h('i', null, peer ? '🤫' : '👋'), tm ? 'Чат вашої команди. Домовтеся про гру!' : peer ? 'Тут бачите повідомлення лише ви двоє.' : 'Поки тихо. Привітайся першим!')]);
   if (end) log.scrollTop = log.scrollHeight;
 }
 const isBig = x => /\p{Extended_Pictographic}/u.test(x || '') && !/[\p{L}\p{N}\p{P}]/u.test(x) && [...x].length < 9; // a message of emoji only is shown large
 const react = (m, i) => db.doc('chat/' + m.id).update({ r: { [me]: m.r?.[me] === i ? 0 : i } }).catch(fail);
 const reactEl = m => m.r && h('div.rx', null, REACT.map((e, i) => { const n = Object.values(m.r).filter(v => v === i + 1).length; return n > 0 && h('button', { 'aria-pressed': String(m.r[me] === i + 1), onclick: () => react(m, i + 1) }, e + ' ' + n); }));
 let quote = null;
-function setQuote(m) { quote = m && { n: str(P[m.p]?.nick || m.n, 16), x: m.b.tm ? 'Запрошення в команду' : m.b.gift ? 'Подарунок' : m.b.inv ? 'Запрошення' : str(m.b.x, 80) }; $('cq').hidden = !quote; $('cqx').textContent = quote ? `${quote.n}: ${quote.x}` : ''; if (quote) $('cin').focus(); }
+function setQuote(m) { quote = m && { n: str(P[m.p]?.nick || m.n, 16), x: m.b.dg ? 'Знахідка' : m.b.tm ? 'Запрошення в команду' : m.b.gift ? 'Подарунок' : m.b.inv ? 'Запрошення' : str(m.b.x, 80) }; $('cq').hidden = !quote; $('cqx').textContent = quote ? `${quote.n}: ${quote.x}` : ''; if (quote) $('cin').focus(); }
 function menu(m) {
   modal(!peer && h('div.pick', null, REACT.map((e, i) => h('button', { 'aria-pressed': String(m.r?.[me] === i + 1), onclick() { closeModal(); react(m, i + 1); } }, e))),
     h('button', { onclick() { closeModal(); setQuote(m); } }, 'Відповісти'),
@@ -237,9 +245,9 @@ $('cinv').onclick = () => invite(peer);
 // ---------- friends and profiles ----------
 function befriend(p) { const was = rel(p); $('toasts').replaceChildren(); save({ add: { [p]: 1 }, block: { [p]: 0 } }); toast(was === 'ask' ? `Ти і ${P[p].nick} тепер друзі!` : 'Запит надіслано'); redraw(tab); }
 const drop = p => { save({ add: { [p]: -1 } }); if (peer === p) peer = null; redraw(tab); };
-const WHERE = { world: 'у пісочниці', island: 'на острові', solo: 'тренує улюбленця' };
+const WHERE = { dig: 'копає скарби в Dig', world: 'у пісочниці', island: 'на острові', solo: 'тренує улюбленця' };
 const doing = p => { const a = online.get(p)?.a || ''; return !online.has(p) ? 'не в мережі' : WHERE[a] || (a[0] === 'g' && PARTY_GAMES[a.slice(1)] ? `грає: ${PARTY_GAMES[a.slice(1)].n}` : 'онлайн'); };
-function follow(p) { const a = online.get(p)?.a || ''; if (a === 'world') return () => go('world'); const o = a[0] === 'g' && parties.find(x => x.pl?.[p] && x.g === a.slice(1)); return o ? () => party.join(o.id) : null; }
+function follow(p) { const a = online.get(p)?.a || ''; if (a === 'world' || a === 'dig') return () => go(a); const o = a[0] === 'g' && parties.find(x => x.pl?.[p] && x.g === a.slice(1)); return o ? () => party.join(o.id) : null; }
 function relBtns(p) { const r = rel(p); return r === 'friend' ? [follow(p) && h('button.go', { onclick: () => { closeModal(); follow(p)?.(); } }, 'Приєднатися'), h('button.go', { onclick: () => { closeModal(); openDM(p); } }, 'Написати'), h('button', { onclick: () => invite(p) }, 'У гру'), h('button', { onclick: () => { closeModal(); island.visit(p); } }, '🏝️')] : r === 'ask' ? [h('button.go', { onclick: () => { closeModal(); befriend(p); } }, 'Прийняти'), h('button', { onclick: () => { closeModal(); drop(p); } }, 'Відхилити')] : r === 'sent' ? [h('button', { disabled: true }, 'Запит надіслано')] : r === 'block' ? [h('button', { onclick: () => { save({ block: { [p]: 0 } }); closeModal(); redraw(tab); } }, 'Розблокувати')] : [h('button.go', { onclick: () => { closeModal(); befriend(p); } }, 'Додати')]; }
 const card = p => h('div.pl', null, avatar(p), h('div.who', null, h('div.row.wrap', { style: 'gap:4px 8px' }, nickEl(p), titleEl(p)), h('div.sm.dim', null, `Рівень ${level(P[p])}, ` + doing(p))), relBtns(p));
 function drawFriends() {
@@ -251,7 +259,7 @@ function drawFriends() {
 }
 $('fq').oninput = drawFriends;
 let fview = 'fr', rk = 'xp';
-const RANK = { se: ['Сезон', a => social.sx(a), a => 'Очок: ' + social.sx(a)], xp: ['Рівень', a => num(a.xp), a => 'Рівень ' + level(a)], wins: ['Перемоги', a => num(a.wins)], built: ['Блоки', a => num(a.built)], piz: ['Піцерія', a => num(a.best?.pizza), a => num(a.best?.pizza) + ' ₴'], dun: ['Підземелля', a => num(a.best?.dun), a => 'Кімнат: ' + num(a.best?.dun)], lg: ['Ліга', a => num(a.lg), a => 'Тренерів: ' + num(a.lg)], def: ['Оборона', a => num(a.best?.def), a => 'Ночей: ' + num(a.best?.def)], croc: ['Крокодил', a => num(a.st?.croc), a => 'Слів: ' + num(a.st?.croc)] };
+const RANK = { dg: ['Dig', a => num(a.best?.dig), a => DigData.gold(num(a.best?.dig)) + ' 💰'], rc: ['Гонки', a => num(a.best?.race), a => (num(a.best?.race) / 10).toFixed(1) + ' км/год'], cp: ['Кубки', a => num(a.cups?.c0) * 100 + num(a.cups?.c1) * 10 + num(a.cups?.c2), a => tour.shelf(a)], se: ['Сезон', a => social.sx(a), a => 'Очок: ' + social.sx(a)], xp: ['Рівень', a => num(a.xp), a => 'Рівень ' + level(a)], wins: ['Перемоги', a => num(a.wins)], built: ['Блоки', a => num(a.built)], piz: ['Піцерія', a => num(a.best?.pizza), a => num(a.best?.pizza) + ' ₴'], dun: ['Підземелля', a => num(a.best?.dun), a => 'Кімнат: ' + num(a.best?.dun)], lg: ['Ліга', a => num(a.lg), a => 'Тренерів: ' + num(a.lg)], def: ['Оборона', a => num(a.best?.def), a => 'Ночей: ' + num(a.best?.def)], croc: ['Крокодил', a => num(a.st?.croc), a => 'Слів: ' + num(a.st?.croc)] };
 function drawRank() {
   const [, f, t] = RANK[rk], l = Object.keys(P).filter(p => !banned.has(p) && f(P[p]) > 0).sort((a, b) => f(P[b]) - f(P[a])).slice(0, 30);
   $('rank').replaceChildren(h('div.row.wrap', null, Object.entries(RANK).map(([k, [n]]) => h('button.chip', { 'aria-pressed': String(rk === k), onclick() { rk = k; drawRank(); } }, n))),
@@ -262,7 +270,7 @@ for (const [id, v] of [['fFr', 'fr'], ['fRk', 'rk'], ['fTm', 'tm']]) $(id).oncli
 function profile(p) {
   const a = P[p]; if (!a) return; if (p === me) return go('me');
   const pet = wear(a, 'pet');
-  modal(h('div.row', { style: 'gap:18px;padding-top:26px' }, avatar(p, '.big'), h('div', null, h('h2', null, nickEl(p)), titleEl(p), h('p.sm.dim', null, `Рівень ${level(a)}, перемог: ${num(a.wins)}`), pet && h('p', null, pet.e + ' ' + pet.n))), str(a.bio) && h('p', null, str(a.bio, 120)),
+  modal(h('div.row', { style: 'gap:18px;padding-top:26px' }, avatar(p, '.big'), h('div', null, h('h2', null, nickEl(p)), titleEl(p), h('p.sm.dim', null, `Рівень ${level(a)}, перемог: ${num(a.wins)}`), pet && h('p', null, pet.e + ' ' + pet.n), tour.shelf(a) && h('p', null, tour.shelf(a)))), str(a.bio) && h('p', null, str(a.bio, 120)),
     h('div.row.wrap', null, relBtns(p), rel(p) === 'friend' && h('button', { onclick: () => present(p) }, '🎁 Подарувати'), rel(p) === 'friend' && h('button', { onclick: () => daily.pickChallenge(p) }, '⚔️ Виклик')), h('div.row.wrap', null, rel(p) === 'friend' && h('button', { onclick: () => { closeModal(); drop(p); } }, 'Видалити з друзів'), rel(p) !== 'block' && h('button.no', { onclick: () => { save({ add: { [p]: -1 }, block: { [p]: 1 } }); closeModal(); toast('Гравця заблоковано. Його повідомлення приховано.'); redraw(tab); } }, 'Заблокувати'), owner && h('button.no', { async onclick() { closeModal(); try { banned.has(p) ? await db.doc('bans/' + p).delete() : await db.doc('bans/' + p).set({ t: now() }); toast(banned.has(p) ? 'Гравця вигнано' : 'Доступ повернено'); } catch (e) { fail(e); } } }, banned.has(p) ? 'Повернути у гру' : 'Вигнати для всіх'), h('span.sp'), h('button', { onclick: closeModal }, 'Закрити')));
 }
 
@@ -300,7 +308,7 @@ function settle() {
   const g = bot || G; if (!g) return; const r = result(g), key = g.id; if (!r || paid.has(key) || g.paid?.[me] || (g.a !== me && g.b !== me)) return; paid.add(key);
   const won = (r.w === 'a') === (g.a === me) && r.w !== 'd';
   if (!bot) db.doc('games/' + key).update({ paid: { [me]: 1 } }).catch(() => {});
-  save({ plays: num(mine.plays) + 1, wins: num(mine.wins) + (won ? 1 : 0) }); track('plays'); if (won) track('win'); sound(won ? 'win' : 'bad');
+  save({ plays: num(mine.plays) + 1, wins: num(mine.wins) + (won ? 1 : 0) }); track('plays'); if (won) { track('win'); if (!bot) tour.sum('wins'); } sound(won ? 'win' : 'bad');
   earn(bot ? (won ? 5 : 1) : won ? 30 : r.w === 'd' ? 12 : 6, bot ? 3 : won ? 25 : 10, won ? 'Перемога!' : r.w === 'd' ? 'Нічия.' : 'Гру завершено.');
 }
 async function move(m) {
@@ -334,6 +342,8 @@ ART.piz = '<path d="M30 30h140l8 20H22z" fill="#c8453c"/><path d="M58 30l-6 20M8
 ART.dun = '<path d="M30 94V44q0-36 36-36h68q36 0 36 36v50z" fill="#6a3350"/><path d="M46 94V48q0-26 26-26h56q26 0 26 26v46z" fill="#2a1730"/><path d="M100 84c-26 0-36-12-32-26 3-9 12-12 20-12l-6-14 12 8 6-10 6 10 12-8-6 14c8 0 17 3 20 12 4 14-6 26-32 26z" fill="#c9413c"/><circle cx="88" cy="58" r="5" fill="#ffd45e"/><circle cx="112" cy="58" r="5" fill="#ffd45e"/><path d="M88 55v6M112 55v6" stroke="#17172b" stroke-width="2.5"/><path d="M86 72h28l-5 7h-18z" fill="#17172b"/><path d="M90 72l3 5 3-5M104 72l3 5 3-5" fill="#fff"/><path d="M38 36v18M162 36v18" stroke="#a9744b" stroke-width="5"/><path d="M38 36q-7-8 0-18 7 10 0 18zM162 36q-7-8 0-18 7 10 0 18z" fill="#ffd45e"/>';
 ART.pet = '<ellipse cx="100" cy="88" rx="88" ry="9" fill="#2a8f6b"/><g font-size="50" text-anchor="middle"><text x="48" y="78">🐈</text><text x="152" y="78">🐉</text></g><path d="M104 16L86 52h13l-7 30 24-40h-14l10-26z" fill="#ffd45e" stroke="#14142a" stroke-width="3" stroke-linejoin="round"/>';
 ART.fest = '<path d="M0 0q50 26 100 12t100-8" fill="none" stroke="#14142a" stroke-width="2"/><g><path d="M18 9l16 4-10 16z" fill="#ff8f97"/><path d="M56 15l17 0-8 18z" fill="#62b3f0"/><path d="M100 12l16-3-5 19z" fill="#5fb573"/><path d="M146 6l17-1-8 18z" fill="#c98be8"/></g><path d="M70 94l22-52 30 30z" fill="#e0444f"/><path d="M78 75l16 12M86 57l25 20" stroke="#fff" stroke-width="5"/><ellipse cx="107" cy="57" rx="7" ry="21" transform="rotate(-45 107 57)" fill="#8f2b3a"/><path d="M116 44q4-18 22-20M122 54q16-12 30 2M112 36q-8-12 2-20" fill="none" stroke="#14142a" stroke-width="3" stroke-linecap="round"/><g fill="#fff"><circle cx="146" cy="36" r="4"/><circle cx="160" cy="62" r="4"/><circle cx="128" cy="32" r="3"/></g><path d="M44 50l4 9 10 1-8 7 3 10-9-6-9 6 3-10-8-7 10-1zM168 76l3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z" fill="#14142a"/>';
+ART.race = '<path d="M0 74q50-30 100-14t100-10v50H0z" fill="#575a70"/><path d="M10 84l26-8M62 74l26-3M118 76l26-3M172 70l20-5" stroke="#fff3e2" stroke-width="4"/><g><path d="M52 58l20-18h44l26 16 18 4v14H46z" fill="#e0444f"/><path d="M76 43h18v13H62zM99 43h15l20 13H99z" fill="#9fd4f2"/><path d="M46 68h114v7H46z" fill="#8f2b3a"/><circle cx="72" cy="76" r="12" fill="#17172b"/><circle cx="72" cy="76" r="5" fill="#eceafd"/><circle cx="136" cy="76" r="12" fill="#17172b"/><circle cx="136" cy="76" r="5" fill="#eceafd"/><path d="M34 46h22v5H40z" fill="#17172b"/></g><path d="M8 52h22M2 62h32M12 70h20" stroke="#14142a" stroke-width="4" stroke-linecap="round" opacity=".45"/><path d="M168 8v40" stroke="#14142a" stroke-width="4"/><path d="M168 8h26v18h-26z" fill="#fff"/><path d="M168 8h9v9h-9zM186 8h8v9h-8zM177 17h9v9h-9z" fill="#14142a"/>';
+ART.dig = '<path d="M0 66h200v34H0z" fill="#1f7fc4"/><path d="M18 74q82-48 164 0z" fill="#f2dca6"/><path d="M44 66q56-36 112 0-56 8-112 0z" fill="#7cc060"/><path d="M130 62q2-24-6-40" fill="none" stroke="#8a6340" stroke-width="5"/><path d="M124 22q-22-10-34 8 20-8 34-8 0-16 20-18-10 8-20 18 18-2 28 14-14-12-28-14-2 14-16 22 4-14 16-22z" fill="#3f9a4a"/><ellipse cx="84" cy="64" rx="18" ry="6" fill="#5a4030"/><g transform="rotate(28 88 42)"><path d="M85 8h6v32h-6z" fill="#a9744b"/><path d="M78 4h20v6H78z" fill="#a9744b"/><path d="M77 40h22v16q-11 14-22 0z" fill="#c9d3e6"/></g><path d="M58 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffd45e"/><path d="M158 72h28l-5 10h-20z" fill="#a9744b"/><path d="M171 70V50l14 18z" fill="#fff"/><path d="M0 84q12-6 24 0t24 0 24 0 24 0 24 0 24 0 24 0 24 0" fill="none" stroke="#6fd6ea" stroke-width="3"/>';
 const artEl = k => svg('0 0 200 100', ART[k]);
 for (const [k, g] of Object.entries(PARTY_GAMES)) $('gm2').append(h('article', { style: 'background:' + g.c }, artEl(k), h('div', null, h('h3', null, g.n), h('p.sm', null, `${g.d} (${g.who})`)), h('div.row', null, h('button', { onclick: () => newParty(k) }, 'Створити гру'), k === 'pet' && h('button', { onclick: () => PetArena.home(api) }, 'Улюбленці й ліга'))));
 function newParty(k) { // tidy up games everyone has left, then open a new lobby
@@ -347,7 +357,7 @@ function partyRows() {
 
 function drawGames() {
   const g = bot || G, on = !!(g || gid); $('hub').hidden = on; $('play').hidden = !on;
-  if (!on) { daily.today($('today')); prev.start(); const inW = [...online.values()].filter(o => o.w).length; $('wcount').textContent = inW ? `Зараз у світі гравців: ${inW}` : 'Спільний світ: гуляй, будуй, балакай';
+  if (!on) { daily.today($('today')); { const [e, t, s] = story.card(); $('hsto').replaceChildren(h('span', null, e), h('span', null, h('b', null, t), h('br'), s), h('span', null, '→')); $('hsto').classList.toggle('live', story.ready() || story.fresh()); } prev.start(); const inW = [...online.values()].filter(o => o.w).length; $('wcount').textContent = inW ? `Зараз у світі гравців: ${inW}` : 'Спільний світ: гуляй, будуй, балакай';
     const l = games.filter(o => o.st === 'wait' && o.a !== me && P[o.a] && online.has(o.a) && GAMES[o.g] && (!o.priv || o.priv === me) && now() - num(o.t) < 36e5 && !hid(o.a));
     const pr = partyRows();
     return $('open').replaceChildren(...pr.length + l.length ? pr.concat(l.map(o => h('div.pl', null, avatar(o.a), h('div.who', null, nickEl(o.a), h('div.sm.dim', null, GAMES[o.g].n + (o.priv ? ', для тебе' : ''))), h('button.go', { onclick: () => joinGame(o.id) }, 'Грати')))) : [h('p.dim', null, 'Ніхто не чекає на суперника. Створи гру, і її побачать усі.')]); }
@@ -436,7 +446,7 @@ function place(x, y, v) {
 }
 $('wcv').onpointerdown = e => { $('wsin').blur(); painting = 1; pk = ''; try { $('wcv').setPointerCapture(e.pointerId); } catch {} act(e); painting = 2; };
 $('wcv').onpointermove = e => painting && act(e); $('wcv').onpointerup = $('wcv').onpointercancel = () => painting = false;
-addEventListener('keydown', e => { if (!(inWorld || tab === 'island' || (tab === 'party' && party.walking())) || /INPUT|TEXTAREA/.test(document.activeElement?.tagName) || $('dlg').open) return; if (/^(Arrow|Key[WASD]$)/.test(e.code)) { keys.add(e.code); e.preventDefault(); } if (inWorld && e.code === 'Enter' && document.activeElement === document.body) $('wtalk').click(); });
+addEventListener('keydown', e => { if (!(inWorld || tab === 'island' || tab === 'dig' || (tab === 'party' && party.walking())) || /INPUT|TEXTAREA/.test(document.activeElement?.tagName) || $('dlg').open) return; if (/^(Arrow|Key[WASD]$)/.test(e.code)) { keys.add(e.code); e.preventDefault(); } if (inWorld && e.code === 'Enter' && document.activeElement === document.body) $('wtalk').click(); });
 addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
 $('wout').onclick = () => go('games'); $('wtalk').onclick = () => { $('wsay').hidden = !$('wsay').hidden; if (!$('wsay').hidden) { $('whint').hidden = true; $('wsin').focus(); }; };
 $('wsay').onsubmit = async e => { e.preventDefault(); const x = $('wsin').value.trim(); if (x && await sayAll(x)) { $('wsin').value = ''; } $('wsin').blur(); };
@@ -487,14 +497,25 @@ function drawMe() {
     h('button' + (gift ? '.go' : ''), { disabled: !gift, onclick() { save({ gift: today() }); earn(50, 5, 'Щоденний подарунок!'); drawMe(); } }, gift ? 'Забрати щоденний подарунок: 50 🪙' : 'Подарунок уже забрано. Приходь завтра.'),
     h('div.stat', null, [['Ігор', mine.plays], ['Перемог', mine.wins], ['Блоків', num(mine.built) + builtN], ['Друзів', friends().length]].map(([n, v]) => h('div', null, h('b', null, num(v)), h('span.sm.dim', null, n)))),
     social.seasonEl(), h('div.row.wrap', null, h('button', { onclick: () => island.home() }, '🏝️ Мій острів'), h('button', { onclick: () => PetArena.home(api) }, `🐾 Улюбленці (🍪 ${num(mine.food)})`), h('button', { onclick: () => daily.album() }, `📒 Альбом (${daily.count()}/24)`)),
-    daily.chList(), questsEl(), achEl(),
+    tour.shelf(mine) && h('div.pl', null, h('b', null, 'Кубки турнірів'), h('span', { style: 'font-size:20px' }, tour.shelf(mine))), installEl(), daily.chList(), questsEl(), achEl(),
     h('label', null, h('span.dim', null, 'Про себе'), h('input#bio', { maxLength: 120, value: str(mine.bio, 120), placeholder: 'Кілька слів для інших гравців', onchange(e) { save({ bio: e.target.value.trim() }); toast('Збережено'); } })),
     h('div', null, h('h3', { style: 'margin-bottom:8px' }, 'Герой'), h('div.pick', null, HEROES.map(e => h('button', { 'aria-pressed': String(mine.av === e), 'aria-label': 'Герой ' + e, onclick() { save({ av: e }); drawMe(); } }, e)))),
     h('div', null, h('h3', { style: 'margin-bottom:8px' }, 'Колір'), h('div.pick', null, COLORS.map((c, i) => h('button', { 'aria-pressed': String(mine.col === c), 'aria-label': 'Колір ' + (i + 1), style: 'background:' + c + (mine.col === c ? ';box-shadow:inset 0 0 0 4px #fff' : ''), onclick() { save({ col: c }); drawMe(); } })))),
     h('div', null, h('h3', { style: 'margin-bottom:10px' }, 'Мої речі'), h('div.shop', null, SHOP.filter(i => mine.own?.[i.id]).map(item))),
-    h('div.row.wrap', null, h('button', { onclick(e) { store.set('snd', !soundOn()); e.target.textContent = soundOn() ? '🔊 Звук увімкнено' : '🔇 Звук вимкнено'; sound('ok'); } }, soundOn() ? '🔊 Звук увімкнено' : '🔇 Звук вимкнено'), h('button', { onclick: logout }, 'Вийти з акаунта'), owner && h('button.no', { onclick() { modal(h('h2', null, 'Очистити світ?'), h('p', null, 'Усе, що збудували гравці, зникне назавжди.'), h('div.row', null, h('button.no', { onclick: async () => { closeModal(); for (const ck of Object.keys(chunks)) await d_del('world/' + ck); toast('Світ очищено'); } }, 'Очистити'), h('button', { onclick: closeModal }, 'Скасувати'))); } }, 'Очистити пісочницю')));
+    h('div.row.wrap', null, h('button', { onclick(e) { store.set('snd', !soundOn()); e.target.textContent = soundOn() ? '🔊 Звук увімкнено' : '🔇 Звук вимкнено'; sound('ok'); } }, soundOn() ? '🔊 Звук увімкнено' : '🔇 Звук вимкнено'), h('button', { onclick: logout }, 'Вийти з акаунта'), owner && h('button', { onclick: guard }, '🔐 Захист бази'), owner && h('button.no', { onclick() { modal(h('h2', null, 'Очистити світ?'), h('p', null, 'Усе, що збудували гравці, зникне назавжди.'), h('div.row', null, h('button.no', { onclick: async () => { closeModal(); for (const ck of Object.keys(chunks)) await d_del('world/' + ck); toast('Світ очищено'); } }, 'Очистити'), h('button', { onclick: closeModal }, 'Скасувати'))); } }, 'Очистити пісочницю')));
 }
-function logout() { if (tab === 'island') island.leave(); island.reset(); social.stop(); daily.stop(); party.leave(); setQuote(null); if (tab === 'world') leaveWorld(); unsub.forEach(f => f()); unsub = []; gOff?.(); store.set('sess', null); room?.presence({ pid: null, w: null }).catch(() => {}); prev.stop(); me = null; mine = {}; gid = G = bot = peer = known = null; for (const k in shared) delete shared[k]; aiLog = []; $('app').hidden = true; $('auth').hidden = false; owner = false; back.start(); setMode('log'); }
+// "Add to the Home Screen": the browser offers it on Android and PC, on iPhone it is done by hand
+let installEv = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; if (me) redraw('me'); });
+function installEl() { if (matchMedia('(display-mode:standalone)').matches || navigator.standalone) return false; return h('button', { async onclick() { if (installEv) { installEv.prompt(); installEv = null; return; } modal(h('h2', null, 'Nexus на головному екрані'), h('p', null, /iPhone|iPad/.test(navigator.userAgent) ? 'У Safari натисни «Поділитися» ⬆️ внизу екрана, а потім «На початковий екран».' : 'У меню браузера ⋮ обери «Додати на головний екран» або «Установити застосунок».'), h('button', { onclick: closeModal }, 'Зрозуміло')); } }, '📲 Додати гру на екран телефона'); }
+// The owner turns the protection on by pasting the rules into Firebase; here are the text, the address and a check
+async function guard() {
+  let text = ''; const st = h('p.say', null, 'Перевіряю…'), check = async () => { st.textContent = 'Перевіряю…'; try { await db.raw('sec/' + me + '/k').once('value'); st.textContent = '🔓 Захист ще не ввімкнено.'; } catch (e) { st.textContent = denied(e) ? '🔐 Захист працює!' : 'Не вдалося перевірити. Спробуй ще раз.'; } };
+  modal(h('h2', null, 'Захист бази'), st, h('ol', { style: 'margin:0;padding-left:22px;display:grid;gap:8px' }, h('li', null, 'Натисни «Скопіювати правила».'), h('li', null, 'Відкрий Firebase (той самий Google-акаунт, де створено базу).'), h('li', null, 'Видали весь старий текст у полі правил, встав новий і натисни Publish.'), h('li', null, 'Повернися сюди й натисни «Перевірити».')),
+    h('button.go', { async onclick(e) { const b = e.currentTarget; try { await navigator.clipboard.writeText(text); b.textContent = 'Скопійовано ✅'; } catch { modal(h('p', null, 'Скопіюй увесь цей текст:'), h('textarea#rulestx', { rows: 12, readOnly: true, value: text, onfocus() { this.select(); } }), h('button', { onclick: guard }, 'Назад')); } } }, 'Скопіювати правила'),
+    h('button', { onclick: () => open('https://console.firebase.google.com/project/tester-snizhky/database/tester-snizhky-default-rtdb/rules', '_blank', 'noopener') }, 'Відкрити Firebase'), h('button', { onclick: check }, 'Перевірити'), h('button', { style: 'background:none', onclick: closeModal }, 'Закрити'));
+  check(); try { text = await (await fetch('rules.json?v=5')).text(); JSON.parse(text); } catch { toast('Не вдалося завантажити правила. Перевір інтернет.'); }
+}
+function logout() { if (tab === 'island') island.leave(); island.reset(); social.stop(); daily.stop(); party.leave(); setQuote(null); if (tab === 'world') leaveWorld(); unsub.forEach(f => f()); unsub = []; gOff?.(); store.set('sess', null); room?.presence({ pid: null, w: null }).catch(() => {}); prev.stop(); setTimeout(() => !me && db.unsession(), 600); tour.stop(); dig.reset(); me = null; mine = {}; gid = G = bot = peer = known = null; for (const k in shared) delete shared[k]; aiLog = []; $('app').hidden = true; $('auth').hidden = false; owner = false; back.start(); setMode('log'); }
 
 // ---------- Nex, the built-in helper (answers from rules, no outside service) ----------
 let aiLog = []; const pickOne = a => a[Math.floor(Math.random() * a.length)];
@@ -512,6 +533,7 @@ const TALK = [
   [/підзем|подзем|дракон/, () => 'У підземеллі 8 кімнат: бос чекає в 4-й і 8-й. Ухиляйся від червоних куль, після кожної кімнати обирай підсилення. Удвох легше, а Цілителька піднімає полеглих.'],
   [/острів|остров|ферм|рибал|рыбал|грядк/, () => 'На острові зроби грядку 🟫, посади насіння і повертайся по врожай: він росте, навіть коли тебе немає. З вудкою 🎣 натисни на воду, а коли з’явиться «!», тисни ще раз.'],
   [/арен|бій|бой|корм|ліг|лиг/, () => 'Вогонь сильніший за природу, природа за воду, вода за вогонь. Годуй улюбленця кормом 🍪: він підростає, і вміння б’ють сильніше.'],
+  [/dig|діг|диг|копа|лопат|скарб|клад/, () => 'У Dig ходи островами й копай: тисни «Копай!» у зеленій зоні. Де блищить ✨, там кращі знахідки. Продавай речі торговцю, купуй лопати в ⚒️, а нові острови відкриє кращий човен. Уночі трапляються особливі речі.'], [/гонк|гонок|машин|дрифт/, () => 'У гонках машина їде сама. У повороті тримай «Дрифт», і після нього буде ривок. Збирай ❓: там прискорення, щит, масло або блискавка.'], [/турнір|турнир|кубок/, () => 'Щодня три різні турніри. Результат рахується сам, щойно ти граєш у потрібну гру. Призи приходять наступного дня.'], [/сюжет|ракет|розділ|макс/, () => 'Сюжет «Ракета Макса» чекає в розділі «Ігри»: 8 розділів із завданнями, вибором і нагородами.'],
   [/загад/, () => 'Загадка дня чекає вгорі розділу «Ігри». Щодня нова, а за дні поспіль приз більший.'], [/подія|подии|события|событ|метеор|торгов|велет/, () => { const w = Events.world(now()), p = Events.pizza(now()), m = x => Math.ceil(x / 6e4); return `Пісочниця: ${w.on ? w.n + ' просто зараз!' : `${w.nx[2]} за ${m(w.next - now())} хв`}\nПіцерія: ${p.on ? p.n + ' просто зараз!' : `${p.nx[2]} за ${m(p.next - now())} хв`}`; }], [/альбом|налі|накле|колек|коллек/, () => 'Наліпки дають піцерія, підземелля, острів, події, загадки й вечірки. Повтори можна дарувати друзям або міняти: 4 повтори на будь-яку нову.'], [/виклик|вызов/, () => 'Після гри натисни «Кинути виклик другові» або відкрий профіль друга. Хто поб’є рекорд за 7 днів, отримає 30 🪙.'], [/фото/, () => 'Кнопка 📷 є в пісочниці, на острові, у підземеллі й піцерії. Фото можна надіслати в чат або шортси.'],
   [/сезон/, () => `Зараз сезон «${social.season()[0]}». Очки дають усі ігри, а нагороди забирай у профілі.`], [/команд/, () => 'Команди є в розділі «Друзі». Разом виконуйте ціль тижня і отримуйте 80 🪙.'],
   [/крокод|малю|рису/, () => '«Крокодил»: один малює слово, решта пише відповіді. Хто вгадав швидше, має до 20 очок, а художник 8 за кожного, хто вгадав. Відповідати можна й російською.'],
@@ -570,7 +592,7 @@ function startApp() {
     (() => { const r = db.raw('teams'), f = s => social.set(s.val()); r.on('value', f, () => {}); return () => r.off('value', f); })(),
     db.onAdmin(p => { owner = p === me; feedKey = ''; redraw('chat', 'shorts', 'me'); }),
   ];
-  header(); go(TABS.some(x => x[0] === tab) ? tab : 'chat'); if (mine.gift !== today()) toast('На тебе чекає щоденний подарунок', 'Профіль', () => go('me'));
+  header(); go(TABS.some(x => x[0] === tab) ? tab : 'chat'); if (location.hash === '#zahyst') guard(); if (mine.gift !== today()) location.hash !== '#zahyst' && toast('На тебе чекає щоденний подарунок', 'Профіль', () => go('me'));
 }
 setInterval(() => { if (tab === 'games' && (G || !gid) && !bot) redraw('games'); }, 20000);
 
@@ -585,7 +607,7 @@ function sound(k) {
   if (!ac || ac.state !== 'running' || !soundOn() || document.hidden) return;
   for (const [f, at, len] of TUNE[k] || []) { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = k === 'boom' || k === 'bad' ? 'triangle' : 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.13, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len + .02); }
 }
-const QUEST = { msg: ['Напиши 5 повідомлень', 5, 15], plays: ['Зіграй 3 гри', 3, 25], win: ['Виграй у швидкій грі', 1, 20], pizza: ['Виконай 3 замовлення в піцерії', 3, 30], rooms: ['Пройди 4 кімнати підземелля', 4, 30], petwin: ['Виграй 2 бої улюбленців', 2, 25], ev: ['Візьми участь у події пісочниці', 1, 25], photo: ['Надішли фото з гри', 1, 15], fest: ['Зіграй на вечірці', 1, 25], crop: ['Збери 3 врожаї на острові', 3, 25], fish: ['Злови 6 рибин', 6, 20], water: ['Полий рослину на чужому острові', 1, 15], blk: ['Постав або прибери 30 блоків', 30, 20], croc: ['Вгадай 2 слова в «Крокодилі»', 2, 30], nights: ['Витримай 3 ночі в «Обороні кристала»', 3, 30], like: ['Постав 2 вподобайки шортсам', 2, 10], gift: ['Подаруй другові монети', 1, 15] };
+const QUEST = { dig: ['Викопай 8 речей у Dig', 8, 25], race: ['Фінішуй у 2 гонках', 2, 30], cup: ['Візьми участь у турнірі дня', 1, 20], digq: ['Виконай завдання острів’янина в Dig', 1, 25], msg: ['Напиши 5 повідомлень', 5, 15], plays: ['Зіграй 3 гри', 3, 25], win: ['Виграй у швидкій грі', 1, 20], pizza: ['Виконай 3 замовлення в піцерії', 3, 30], rooms: ['Пройди 4 кімнати підземелля', 4, 30], petwin: ['Виграй 2 бої улюбленців', 2, 25], ev: ['Візьми участь у події пісочниці', 1, 25], photo: ['Надішли фото з гри', 1, 15], fest: ['Зіграй на вечірці', 1, 25], crop: ['Збери 3 врожаї на острові', 3, 25], fish: ['Злови 6 рибин', 6, 20], water: ['Полий рослину на чужому острові', 1, 15], blk: ['Постав або прибери 30 блоків', 30, 20], croc: ['Вгадай 2 слова в «Крокодилі»', 2, 30], nights: ['Витримай 3 ночі в «Обороні кристала»', 3, 30], like: ['Постав 2 вподобайки шортсам', 2, 10], gift: ['Подаруй другові монети', 1, 15] };
 const ofDay = () => { let s = [...today()].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7); const k = Object.keys(QUEST), r = []; while (r.length < 3) { s = Math.imul(s ^ s >>> 15, 2246822519) + 13 >>> 0; r.push(k.splice(s % k.length, 1)[0]); } return r; };
 const qv = k => mine.q?.d === today() ? num(mine.q[k]) : 0;
 function track(k, n = 1) {
@@ -601,6 +623,8 @@ const ACH = [
   ['b1', '🧱', 'Муляр', '100 блоків', 100, () => mine.built, 50], ['b2', '🏰', 'Архітектор', '1000 блоків', 1000, () => mine.built, 220],
   ['c10', '🐊', 'Крокодил-профі', 'Вгадай 10 слів', 10, () => mine.st?.croc, 70], ['d5', '🛡️', 'Вартовий', '5 ночей оборони за одну гру', 5, () => mine.best?.def, 70], ['d10', '💎', 'Рятівник кристала', 'Пройди всі 10 ночей', 10, () => mine.best?.def, 250],
   ['z1', '🍕', 'Перша зміна', 'Відпрацюй зміну в піцерії', 1, () => mine.st?.shift, 30], ['z2', '👨‍🍳', 'Піцайоло', 'Каса 2000 ₴ за зміну', 2000, () => mine.best?.pizza, 120], ['u4', '🕯️', 'Шукач пригод', '4 кімнати підземелля за похід', 4, () => mine.best?.dun, 60], ['u8', '🐲', 'Переможець дракона', 'Пройди все підземелля', 8, () => mine.best?.dun, 250], ['a4', '🐾', 'Тренер', 'Переможи 4 тренерів ліги', 4, () => mine.lg, 60], ['a12', '🏟️', 'Чемпіон ліги', 'Переможи всіх тренерів', 12, () => mine.lg, 300], ['e1', '☄️', 'Завжди на місці', '5 подій у пісочниці', 5, () => mine.st?.ev, 80], ['r7', '🧩', 'Мудрець', 'Розгадай 7 загадок', 7, () => mine.st?.riddle, 100], ['k3', '⚔️', 'Виклик прийнято', 'Побий 3 виклики друзів', 3, () => mine.st?.chal, 90], ['g5', '🎉', 'Душа вечірки', '5 вечірок', 5, () => mine.st?.fest, 70], ['al', '📒', 'Колекціонер', 'Збери весь альбом', 24, () => daily.count(), 400], ['i1', '🧺', 'Фермер', 'Збери 20 врожаїв', 20, () => mine.st?.crop, 80], ['i2', '🎣', 'Рибалка', 'Злови 50 рибин', 50, () => mine.st?.fish, 90],
+  ['o1', '⛏️', 'Перша лопата', 'Викопай 10 речей у Dig', 10, () => mine.st?.dig, 20], ['o2', '🕳️', 'Кріт', '300 знахідок у Dig', 300, () => mine.st?.dig, 150], ['o3', '💎', 'Скарб століття', 'Знахідка дорожча за 50 000 золота', 50000, () => mine.best?.dig, 200], ['o4', '⛰️', 'Розкопки', 'Розкопай 5 великих курганів', 5, () => mine.st?.kurgan, 120],
+  ['q1', '🏁', 'Перший фініш', 'Доїдь до фінішу', 1, () => mine.st?.race, 20], ['q5', '🏎️', 'Гонщик', 'Виграй 5 гонок', 5, () => mine.st?.racewin, 120], ['j1', '🏆', 'Призер', 'Потрап у трійку турніру', 1, () => num(mine.cups?.c0) + num(mine.cups?.c1) + num(mine.cups?.c2), 60], ['j9', '👑', 'Володар кубків', 'Виграй 5 турнірів', 5, () => mine.cups?.c0, 250], ['y8', '🚀', 'До зірок', 'Пройди всі розділи сюжету', 8, () => mine.sy?.n, 200],
   ['l5', '⭐', 'Зірка сходить', 'Рівень 5', 5, () => level(mine), 60], ['l10', '🌟', 'Легенда Nexus', 'Рівень 10', 10, () => level(mine), 200], ['s5', '🛍️', 'Модник', '5 покупок', 5, () => Object.keys(mine.own || {}).length - 1, 50],
 ];
 const achDone = a => num(a[5]()) >= a[4];
@@ -616,21 +640,21 @@ function achEl() {
 }
 let lastB = 0; const api = { h, $, now, num, str, rid, toast, modal, closeModal, fail, sound, track, avatar, nickEl, friends, sendDM, go, actor, stick, keys, art: artEl,
   db: () => db, raw: x => db.raw(x), me: () => me, mine: () => mine, P: () => P, online: () => online, tab: () => tab, wasPaid: k => (mine.pk || []).includes(k),
-  best(k, v) { if (v > num(mine.best?.[k])) { if (mine.best?.[k]) toast('Новий особистий рекорд!'); save({ best: { [k]: v } }); } lastB = 1; daily.result(k, v); },
+  best(k, v) { if (v > num(mine.best?.[k])) { if (mine.best?.[k]) toast('Новий особистий рекорд!'); save({ best: { [k]: v } }); } lastB = 1; daily.result(k, v); tour.result(k, v); }, tally: (k, v) => tour.result(k, v), extraCells: () => [[...tour.cell(), false, () => tour.open()]],
   lastBest: () => lastB && daily.last(), clearBest: () => lastB = 0, challenge: () => daily.challenge(), snap: c => daily.snap(c), sticker: (i, f) => daily.sticker(i, f), shop: SHOP, sayAll, clock, newParty, team: () => social.my(), teamSay: (...a) => muted() ? false : social.say(...a),
   short: (x, pic) => { if (muted()) return false; return db.collection('shorts').add({ p: me, n: mine.nick, x, pic, e: '', bg: 4, fx: 0, t: now(), l: {} }); },
   reward(k, c, x, why) { save({ pk: [...(mine.pk || []), k].slice(-12), plays: num(mine.plays) + 1 }); earn(c, x, why); },
   save, earn, rel, hid, today, redraw, rid, icon: id => icons[id] ||= World.icon(id), food(n, quiet) { if (!(n > 0)) return; save({ food: num(mine.food) + n }); if (!quiet) toast(`+${n} 🍪 корму`); }, span: ms => { const m = Math.ceil(ms / 6e4); return m < 60 ? m + ' хв' : `${Math.floor(m / 60)} год ${m % 60} хв`; },
   drop(l) { const id = pickOne(l.filter(x => !mine.own?.[x]).length ? l.filter(x => !mine.own?.[x]) : ['']); if (!id) { earn(60, 0, 'Усі трофеї вже твої.'); return ''; } save({ own: { [id]: 1 } }); return ITEM[id].n; },
   talked(l) { const m = l.at(-1); if (m && m.p !== me && now() - num(m.t) < 8000 && !(tab === 'chat' && peer === 'team')) { sound('msg'); toast(`${str(P[m.p]?.nick || m.n, 16)} у чаті команди: ${str(m.x, 50)}`, 'Відкрити', () => openDM('team')); } seen(); redraw('chat'); }, openTeam: () => openDM('team') };
-daily = Daily(api); we = WorldEvents(api, self); social = Social(api); party = Party(api); island = Island(api);
-$('hisl').onclick = () => island.home(); if (window.NEXUS_TEST) window.__nx = { party, island, api, social, daily, we, self };
+daily = Daily(api); tour = Tour(api); story = Story(api); dig = Dig(api); we = WorldEvents(api, self); social = Social(api); party = Party(api); island = Island(api);
+$('hisl').onclick = () => island.home(); $('hsto').onclick = () => story.home(); $('hdig').prepend(artEl('dig')); $('hdig').onclick = () => go('dig'); if (window.NEXUS_TEST) window.__nx = { party, island, api, social, daily, tour, story, dig, we, self };
 async function boot() {
   const slow = setTimeout(() => $('err').textContent = 'З’єднання повільне. Зачекай ще трохи.', 9000);
   try { if (!window.crypto?.subtle) throw 'Цей браузер застарий. Відкрий гру в Chrome або Safari.'; await Cloud.connect(); }
   catch (e) { console.warn(e); clearTimeout(slow); $('err').textContent = typeof e === 'string' ? e : 'Не вдалося з’єднатися із сервером гри. Перевір інтернет.'; const b = $('authgo'); b.textContent = 'Спробувати ще раз'; b.disabled = false; b.type = 'button'; b.onclick = () => location.reload(); return; }
   clearTimeout(slow); $('err').textContent = ''; db = Cloud; room = Cloud.room; ready = true; room.onPeers(c => peersIn(c.peers)); Cloud.onLive(v => { linked = v; if (me) header(); });
-  const old = store.get('sess', null); if (old?.pid) try { await enter(old.pid, old.rec); } catch (e) { console.warn(e); }
+  const old = store.get('sess', null); if (old?.pid && !old.tok) { setMode('log'); $('nick').value = str(old.rec?.nick, 16); $('err').textContent = 'Ми посилили захист акаунтів. Увійди ще раз зі своїм паролем.'; } else if (old?.pid) try { await db.session(old.pid, old.tok); await enter(old.pid, old.rec, old.tok); } catch (e) { console.warn(e); if (denied(e)) { setMode('log'); $('nick').value = str(old.rec?.nick, 16); } }
   $('authgo').disabled = false; setMode2();
 }
 boot();

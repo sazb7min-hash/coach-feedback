@@ -3,14 +3,15 @@
 // Whoever joined first and is still here is the host: that device moves the game on. If they leave, the next one takes over.
 const PARTY_GAMES = {
   piz: { n: 'Піцерія 3D', d: 'Кухар, касир, кур’єр і постачальник. Кого бракує, замінить бот', c: '#ffb35c', min: 1, max: 5, who: '1–5 гравців' },
+  race: { n: 'Гонки 3D', d: 'Чотири траси, дрифт, прискорення і хитрі предмети. Вільні місця займуть боти', c: '#ffc27a', min: 1, max: 6, who: '1–6 гравців' },
   fest: { n: 'Вечірка', d: 'П’ять мінігор по пів хвилини поспіль, щоразу інші. Хто набере більше?', c: '#ffd45e', min: 1, max: 8, who: '1–8 гравців' },
   dun: { n: 'Підземелля', d: 'Вісім кімнат, чотири класи, підсилення на вибір і дракон у кінці', c: '#ff8f97', min: 1, max: 4, who: '1–4 гравці' },
   pet: { n: 'Арена улюбленців', d: 'Покрокові бої 1 на 1. Годуй улюбленця, і він сильнішатиме', c: '#5fe0b0', min: 2, max: 2, who: '2 гравці або ліга' },
   croc: { n: 'Крокодил', d: 'Один малює слово, решта вгадує. Чим швидше, тим більше очок', c: '#7fbcff', min: 2, max: 10, who: 'від 2 гравців' },
   def: { n: 'Оборона кристала', d: 'Удень будуй стіни та вежі, вночі відбивайте монстрів. Усі разом, 10 ночей', c: '#c5b9ff', min: 1, max: 4, who: '1–4 гравці' },
 };
-const IMPL = () => ({ croc: Croc, def: Defence, piz: Pizzeria, dun: Dungeon, pet: PetArena, fest: Fest });
-const PARTY_NODES = ['party/', 'draw/', 'def/', 'piz/', 'dun/', 'petb/', 'fest/'];
+const IMPL = () => ({ croc: Croc, def: Defence, piz: Pizzeria, dun: Dungeon, pet: PetArena, fest: Fest, race: Race });
+const PARTY_NODES = ['party/', 'draw/', 'def/', 'piz/', 'dun/', 'petb/', 'fest/', 'race/'];
 function Party(A) {
   const { h, $, now, num, str } = A, box = $('party');
   let id = null, p = null, off = null, game = null, shown = '';

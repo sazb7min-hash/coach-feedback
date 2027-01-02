@@ -1,0 +1,55 @@
+// Nexus Chat — a small 3D kit shared by «Dig» and the races: renderer, merged low-poly scenery, little people, sprites, sparks.
+const Kit3 = (() => {
+  let lib = null; const FONT = 'Onest,system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  const load = () => lib ||= window.THREE ? Promise.resolve() : new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'three.min.js?v=149'; e.onload = ok; e.onerror = () => { lib = null; no(new Error('three')); }; document.head.append(e); });
+  const rng = s => () => (s = Math.imul(s ^ s >>> 15, 2246822519) + 1013904223 | 0, ((s ^ s >>> 13) >>> 0) / 4294967296);
+
+  function make(cv, o = {}) {
+    const T = THREE, scene = new T.Scene(), cam = new T.PerspectiveCamera(55, 1, .15, o.far || 620), R = new T.WebGLRenderer({ canvas: cv, antialias: devicePixelRatio < 2, powerPreference: 'high-performance' });
+    R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; const SKY = new T.Color(o.sky || '#9fdcff'); scene.background = SKY; scene.fog = new T.Fog(SKY.clone(), o.fog?.[0] || 120, o.fog?.[1] || 430);
+    const hemi = new T.HemisphereLight('#ffffff', '#8f9a86', .62), sun = new T.DirectionalLight('#fff0d0', .55); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 110 }); sun.shadow.bias = -.0014; scene.add(hemi, sun, sun.target);
+    const mats = {}, M = (c, q) => mats[c + (q ? JSON.stringify(q) : '')] ||= new T.MeshLambertMaterial({ color: c, ...q }), B = c => mats['b' + c] ||= new T.MeshBasicMaterial({ color: c }), geos = {}, G = (k, f) => geos[k] ||= f(), junk = [];
+
+    // ---- many small shapes glued into one mesh: an island with its forest is a single draw call ----
+    const flat = g => { const q = g.index ? g.toNonIndexed() : g; q.computeVertexNormals(); return q; };
+    const SHAPE = { box: () => new T.BoxGeometry(1, 1, 1), ball: () => new T.IcosahedronGeometry(1, 1), rock: () => new T.DodecahedronGeometry(1, 0), cone: () => new T.ConeGeometry(1, 1, 7), cyl: () => new T.CylinderGeometry(1, 1, 1, 8), stick: () => new T.CylinderGeometry(.62, 1, 1, 6), gem: () => new T.OctahedronGeometry(1, 0), ring: () => new T.TorusGeometry(1, .16, 6, 14) };
+    function Batch() {
+      const P = [], N = [], C = [], m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), nm = new T.Matrix3(), c = new T.Color(); let gx = 0, gy = 0, gz = 0, ga = 0;
+      const b = { at(x = 0, y = 0, z = 0, a = 0) { gx = x; gy = y; gz = z; ga = a; return b; },
+        // shape, colour, place of the centre, size, turn
+        add(k, col, x, y, z, w, hh = w, d = w, rx = 0, ry = 0, rz = 0) { const g = G('sh_' + k, () => flat(SHAPE[k]())), p = g.attributes.position.array, n = g.attributes.normal.array, cs = Math.cos(ga), sn = Math.sin(ga); q.setFromEuler(e.set(rx, ry, rz)); m.compose(v.set(x, y, z), q, new T.Vector3(w, hh, d)); nm.getNormalMatrix(m); c.set(col);
+          for (let i = 0; i < p.length; i += 3) { v.set(p[i], p[i + 1], p[i + 2]).applyMatrix4(m); P.push(gx + v.x * cs + v.z * sn, gy + v.y, gz - v.x * sn + v.z * cs); v.set(n[i], n[i + 1], n[i + 2]).applyMatrix3(nm).normalize(); N.push(v.x * cs + v.z * sn, v.y, -v.x * sn + v.z * cs); C.push(c.r, c.g, c.b); } return b; },
+        tri(a, b2, c2, ca, cb = ca, cc = ca) { const ux = b2[0] - a[0], uy = b2[1] - a[1], uz = b2[2] - a[2], wx = c2[0] - a[0], wy = c2[1] - a[1], wz = c2[2] - a[2]; let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l; for (const [p, k] of [[a, ca], [b2, cb], [c2, cc]]) { P.push(...p); N.push(nx, ny, nz); c.set(k); C.push(c.r, c.g, c.b); } return b; },
+        get size() { return P.length / 9; },
+        mesh(opt = {}) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.computeBoundingSphere(); const x = new T.Mesh(g, opt.basic ? mats.vb ||= new T.MeshBasicMaterial({ vertexColors: true }) : mats.v ||= new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })); x.castShadow = opt.cast !== false && !opt.basic; x.receiveShadow = !opt.basic; junk.push(g); (opt.into || scene).add(x); return x; } };
+      return b;
+    }
+
+    // ---- single things ----
+    const box = (p, c, x, y, z, w, hh, d, basic) => { const m = new T.Mesh(G('box', () => new T.BoxGeometry(1, 1, 1)), basic ? B(c) : M(c)); m.scale.set(w, hh, d); m.position.set(x, y + hh / 2, z); m.castShadow = !basic; p.add(m); return m; };
+    const cyl = (p, c, x, y, z, r, hh, r2 = r, n = 14) => { const m = new T.Mesh(G(`c${(r2 / r).toFixed(2)}_${n}`, () => new T.CylinderGeometry(r2 / r, 1, 1, n)), M(c)); m.scale.set(r, hh, r); m.position.set(x, y + hh / 2, z); m.castShadow = true; p.add(m); return m; };
+    const ball = (p, c, x, y, z, r, sy = 1, basic) => { const m = new T.Mesh(G('s', () => new T.SphereGeometry(1, 16, 12)), basic ? B(c) : M(c)); m.scale.set(r, r * sy, r); m.position.set(x, y, z); m.castShadow = !basic; p.add(m); return m; };
+    const texs = {};
+    function pic(t, q = {}) { const k = t + JSON.stringify(q); if (texs[k]) return texs[k]; const c = document.createElement('canvas'), g = c.getContext('2d'), s = q.px || 64, f = `${q.w || 700} ${s}px ${FONT}`; g.font = f; const w = Math.ceil(g.measureText(t).width) + (q.bg ? 48 : 12); c.width = w; c.height = s * 1.45; g.font = f; if (q.bg) { g.fillStyle = q.bg; g.beginPath(); g.roundRect ? g.roundRect(0, 0, w, c.height, 30) : g.rect(0, 0, w, c.height); g.fill(); } g.fillStyle = q.c || '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, w / 2, c.height / 2 + 3); const x = new T.CanvasTexture(c); x.minFilter = T.LinearFilter; x.ratio = w / c.height; return texs[k] = x; }
+    function sprite(t, hh, q = {}) { const x = pic(t, q), s = new T.Sprite(new T.SpriteMaterial({ map: x, transparent: true, depthTest: !q.top, depthWrite: false, fog: !q.top })); s.renderOrder = 2; s.scale.set(hh * x.ratio, hh, 1); if (q.top) s.renderOrder = 5; return s; }
+    function person(q) { const g = new T.Group(), body = new T.Group(); g.add(body); const c = q.color || '#9391ff', leg = [], arm = []; for (const s of [-1, 1]) { const l = new T.Group(); l.position.set(s * .14, .52, 0); cyl(l, '#2f3358', 0, -.5, 0, .105, .5, .12, 8); box(l, '#23264a', 0, -.52, .05, .2, .1, .32); body.add(l); leg.push(l); const a = new T.Group(); a.position.set(s * .33, 1.06, 0); cyl(a, c, 0, -.42, 0, .075, .42, .09, 8); ball(a, q.skin || '#f0c29a', 0, -.45, 0, .09); body.add(a); arm.push(a); }
+      const t = new T.Mesh(G('cap', () => new T.CapsuleGeometry(.27, .36, 5, 12)), M(c)); t.position.y = .84; t.castShadow = true; body.add(t); const H = new T.Group(); H.position.y = 1.5; body.add(H); const s = sprite(q.emoji || '🙂', .84); s.position.y = .05; H.add(s); if (q.hat) { const k = sprite(q.hat, .5); k.position.y = .58; k.renderOrder = 1; H.add(k); }
+      const hand = new T.Group(); hand.position.set(0, -.44, .06); arm[1].add(hand); g.userData = { leg, arm, body, hand, H, tag: null, txt: '' }; scene.add(g); return g; }
+    function pose(g, mv, t, act) { const u = g.userData, s = mv ? Math.sin(t / 80) * .8 : 0; if (act === 'sit') { u.leg[0].rotation.x = u.leg[1].rotation.x = -1.35; u.arm[0].rotation.x = u.arm[1].rotation.x = -1.05; u.body.position.y = -.12; u.body.rotation.x = 0; return; } const d = act === 'dig' ? Math.sin(t / 130) : 0; u.leg[0].rotation.x = act === 'dig' ? -.35 : s; u.leg[1].rotation.x = act === 'dig' ? .3 : -s; u.arm[0].rotation.x = act === 'dig' ? -1.05 + d * .55 : -s; u.arm[1].rotation.x = act === 'dig' ? -.95 + d * .55 : s * .7; u.body.rotation.x = act === 'dig' ? .28 + d * .16 : 0; u.body.position.y = mv ? Math.abs(Math.cos(t / 80)) * .06 : 0; }
+    function tag(g, text, c) { const u = g.userData; if (u.txt === text) return; u.txt = text; if (u.tag) { g.remove(u.tag); u.tag.material.dispose(); } u.tag = text ? sprite(text, .3, { bg: 'rgba(20,20,44,.82)', w: 600, top: 1, c }) : null; if (u.tag) { u.tag.position.y = 2.5; g.add(u.tag); } }
+
+    // ---- sparks: dirt, smoke, splashes ----
+    const bits = []; for (let i = 0; i < 70; i++) { const m = new T.Mesh(G('bit', () => new T.TetrahedronGeometry(1, 0)), new T.MeshBasicMaterial({ color: '#fff', transparent: true })); m.visible = false; scene.add(m); bits.push({ m, t: 0 }); } let bi = 0;
+    function spark(x, y, z, c, n = 6, q = {}) { for (let i = 0; i < n; i++) { const b = bits[bi++ % bits.length], a = Math.random() * 6.28, v = (q.v || 2.4) * (.4 + Math.random()); b.t = b.l = (q.t || .8) * (.6 + Math.random() * .6); b.s = (q.s || .13) * (.6 + Math.random() * .8); b.g = q.g ?? 9; b.vx = Math.cos(a) * v; b.vz = Math.sin(a) * v; b.vy = (q.up ?? 3.4) * (.5 + Math.random() * .7); b.m.visible = true; b.m.material.color.set(Array.isArray(c) ? c[i % c.length] : c); b.m.position.set(x, y, z); } }
+
+    let avg = .02, slow = 0, frames = 0, fov = o.fov || 55; function size() { const r = cv.getBoundingClientRect(); if (!r.width) return; R.setPixelRatio(Math.min([1.6, 1.2, .9][slow], devicePixelRatio || 1)); R.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; cam.fov = cam.aspect < .8 ? fov + 10 : fov; cam.updateProjectionMatrix(); } const ro = new ResizeObserver(size); ro.observe(cv); size();
+    function render(dt, fx, fy, fz) { if (slow < 2 && ++frames > 20) { avg += (dt - avg) * .05; if (frames > 120 && avg > .036) { slow++; frames = 0; avg = .02; if (slow === 1) { R.shadowMap.enabled = false; scene.traverse(q => { if (q.material) q.material.needsUpdate = true; }); } size(); } } // a weak phone gets a simpler picture
+      for (const b of bits) if (b.t > 0) { b.t -= dt; b.vy -= b.g * dt; const p = b.m.position; p.x += b.vx * dt; p.y += b.vy * dt; p.z += b.vz * dt; b.m.rotation.x += dt * 7; b.m.rotation.y += dt * 5; b.m.scale.setScalar(b.s); b.m.material.opacity = Math.max(0, Math.min(1, b.t / b.l * 1.6)); if (b.t <= 0) b.m.visible = false; }
+      sun.position.set(fx + 22, fy + 38, fz + 18); sun.target.position.set(fx, fy, fz); R.render(scene, cam); }
+    return { T, scene, cam, R, SKY, hemi, sun, M, B, Batch, box, cyl, ball, pic, sprite, person, pose, tag, spark, render, slow: () => slow, shot() { R.render(scene, cam); return R.domElement; },
+      stop() { ro.disconnect(); scene.traverse(q => { if (q.isSprite) q.material.dispose(); }); Object.values(texs).forEach(x => x.dispose()); Object.values(geos).forEach(x => x.dispose()); junk.forEach(x => x.dispose()); R.dispose(); R.forceContextLoss?.(); } };
+  }
+  // the message shown where 3D cannot start
+  const sorry = (h, e, out) => h('div', null, h('h2', null, e === 'gl' ? '3D не запустилося' : 'Не вдалося завантажити 3D'), h('p', null, e === 'gl' ? 'Цей браузер не підтримує 3D-графіку. Спробуй Chrome або Safari.' : 'Перевір інтернет і спробуй ще раз.'), h('button.go', { onclick: out }, 'До ігор'));
+  return { load, make, rng, sorry, FONT };
+})();
