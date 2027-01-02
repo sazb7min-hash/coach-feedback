@@ -20,7 +20,7 @@
     "priv": {
      "$p": {
       ".read": "auth != null && (!root.child('rooms/nexus/sec/' + $p).exists() || (auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && root.child('rooms/nexus/sess/' + auth.uid + '/p').val() === $p))",
-      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && root.child('rooms/nexus/sess/' + auth.uid + '/p').val() === $p"
+      ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && root.child('rooms/nexus/sess/' + auth.uid + '/p').val() === $p && !data.exists()"
      }
     },
     "nicks": {
@@ -47,7 +47,7 @@
      "$p": {
       ".write": "auth != null && root.child('rooms/nexus/sess/' + auth.uid).exists() && root.child('rooms/nexus/sess/' + auth.uid + '/p').val() === $p",
       "nick": {
-       ".validate": "newData.isString() && newData.val().length <= 16 && (!data.exists() || data.val() === newData.val())"
+       ".validate": "newData.isString() && newData.val().length <= 16 && (!data.exists() || data.val() === newData.val() || newData.val() === root.child('rooms/nexus/priv/' + $p + '/nick').val())"
       },
       "bio": {
        ".validate": "newData.isString() && newData.val().length <= 140"

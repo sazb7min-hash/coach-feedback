@@ -60,7 +60,7 @@ const FX = ['Дощ', 'Гойдалка', 'Пульс'], SEMO = ['🔥', '😂',
 
 // ---------- state ----------
 let db, room, ready = false, owner = false, banned = new Set();
-let me = null, mine = {}, pend = {}, saving = false, priv = null;
+let realNick = '', me = null, mine = {}, pend = {}, saving = false, priv = null;
 let P = {};                       // player id -> public profile
 let chat = [], dmIn = {}, dmOut = {}, games = [], shorts = [], parties = [], signs = {}, party, island, social, daily, tour, story, dig, we, online = new Map();
 let tab = 'chat', peer = null, gid = null, bot = null, unsub = [], playersReady = false;
@@ -101,8 +101,11 @@ async function login(nick, pass) {
 const denied = e => /denied/i.test(e?.code || e?.message || '');
 async function enter(pid, rec, tok) {
   const pd = db.doc('players/' + pid), cur = (await pd.get()).data();
-  if (!cur?.nick) { mine = { nick: rec.nick, av: rec.av, col: rec.col, pub: rec.pub, coins: 100, xp: 0, wins: 0, plays: 0, built: 0, title: 't_new', own: { t_new: 1 }, since: now(), bio: '' }; await pd.set(mine); }
-  else mine = merge({}, cur);
+  if (!cur?.nick && !cur?.since) { mine = { nick: rec.nick, av: rec.av, col: rec.col, pub: rec.pub, coins: 100, xp: 0, wins: 0, plays: 0, built: 0, title: 't_new', own: { t_new: 1 }, since: now(), bio: '' }; await pd.set(mine); }
+  else { mine = merge({}, cur); const bad = mine.nick;
+    // an earlier version wrote the colour over the nickname: put the real one back and keep the colour
+    if (bad !== rec.nick) { const fix = { nick: rec.nick, ...(ITEM[bad]?.k === 'nick' ? { nc: bad } : {}) }; Object.assign(mine, fix); await pd.update(fix).catch(e => console.warn(e)); } }
+  realNick = rec.nick;
   priv = await crypto.subtle.importKey('jwk', { ...rec.key, ext: true, key_ops: ['deriveKey'] }, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveKey']);
   me = pid; pend = {}; store.set('sess', { pid, rec, tok }); startApp();
 }
@@ -131,7 +134,9 @@ const level = a => Math.floor(Math.sqrt(num(a?.xp) / 25)) + 1;
 
 // ---------- small shared pieces ----------
 const colorOf = a => /^#[0-9a-f]{6}$/i.test(a?.col) ? a.col : COLORS[0], heroOf = a => HEROES.includes(a?.av) ? a.av : '🙂';
-const wear = (a, k) => a?.own?.[a?.[k]] && ITEM[a[k]]?.k === k ? ITEM[a[k]] : null;
+// where the worn thing is kept in the profile: the nickname colour must not land in the nickname itself
+const slot = k => k === 'nick' ? 'nc' : k;
+const wear = (a, k) => a?.own?.[a?.[slot(k)]] && ITEM[a[slot(k)]]?.k === k ? ITEM[a[slot(k)]] : null;
 function avatar(pid, cls = '') { const a = P[pid], hat = wear(a, 'hat'); return h('button.av' + cls + (online.has(pid) ? '.on' : ''), { type: 'button', style: `background:${colorOf(a)}` + (wear(a, 'fr') ? `;box-shadow:0 0 0 2px var(--bg),0 0 0 5px ${wear(a, 'fr').c}` : ''), 'aria-label': 'Профіль ' + (a?.nick || ''), onclick: () => profile(pid) }, heroOf(a), hat && h('span.hat', null, hat.e)); }
 function nickEl(pid, fb) { const a = P[pid], c = wear(a, 'nick')?.c; return h('span.nk' + (c === 'rain' ? '.rain' : ''), { style: c && c !== 'rain' ? 'color:' + c : '' }, str(a?.nick, 16) || str(fb, 16) || 'Гравець'); }
 const titleEl = pid => { const t = wear(P[pid], 'title'); return t && h('span.tt', null, t.n); };
@@ -483,11 +488,11 @@ $('newsh').onclick = () => {
 // ---------- shop and profile ----------
 const picOf = i => i.k === 'th' ? h('span', { style: `display:flex;width:92px;height:54px;border-radius:12px;overflow:hidden;border:2px solid ${i.v[3]}` }, [0, 1, 4, 5].map(j => h('span', { style: `flex:1;background:${i.v[j]}` }))) : i.k === 'fr' ? h('span.av', { style: `background:${colorOf(mine)};box-shadow:0 0 0 2px var(--panel),0 0 0 5px ${i.c}` }, heroOf(mine)) : i.k === 'bub' ? h('span.bub', { style: `background:${i.c};font-size:15px` }, 'Привіт!') : i.k === 'block' ? h('img', { alt: '', src: icons[i.b] ||= World.icon(i.b) }) : i.e ? i.e : i.k === 'title' ? h('span.tt', { style: 'font-size:15px' }, i.n) : h('span.nk' + (i.c === 'rain' ? '.rain' : ''), { style: `font-size:22px;${i.c === 'rain' ? '' : 'color:' + i.c}` }, str(mine.nick, 16));
 function item(i) {
-  const has = mine.own?.[i.id], on = mine[i.k] === i.id;
+  const has = mine.own?.[i.id], on = mine[slot(i.k)] === i.id;
   return h('div.it' + (has ? '.has' : ''), null, h('div.pic', null, picOf(i)), i.k !== 'title' ? h('b', null, i.n) : h('span.sm.dim', null, 'Звання'),
     i.s && h('span.sm.dim', null, i.s),
-    has ? i.k === 'block' ? h('button', { onclick() { tool = i.b; go('world'); } }, 'Будувати') : h('button' + (on ? '' : '.go'), { disabled: on && i.k === 'title', onclick() { save({ [i.k]: on ? '' : i.id }); redraw(tab); } }, on ? i.k === 'title' ? 'Обрано' : 'Зняти' : 'Одягнути')
-      : h('button', { onclick() { if (num(mine.coins) < i.p) return toast(`Бракує ${i.p - num(mine.coins)} 🪙. Зіграй кілька ігор!`); save({ coins: num(mine.coins) - i.p, own: { [i.id]: 1 }, ...(i.k !== 'block' ? { [i.k]: i.id } : {}) }); toast(`Куплено: ${i.n}`); redraw(tab); } }, i.p + ' 🪙'));
+    has ? i.k === 'block' ? h('button', { onclick() { tool = i.b; go('world'); } }, 'Будувати') : h('button' + (on ? '' : '.go'), { disabled: on && i.k === 'title', onclick() { save({ [slot(i.k)]: on ? '' : i.id }); redraw(tab); } }, on ? i.k === 'title' ? 'Обрано' : 'Зняти' : 'Одягнути')
+      : h('button', { onclick() { if (num(mine.coins) < i.p) return toast(`Бракує ${i.p - num(mine.coins)} 🪙. Зіграй кілька ігор!`); save({ coins: num(mine.coins) - i.p, own: { [i.id]: 1 }, ...(i.k !== 'block' ? { [slot(i.k)]: i.id } : {}) }); toast(`Куплено: ${i.n}`); redraw(tab); } }, i.p + ' 🪙'));
 }
 function drawShop() { $('shop').replaceChildren(h('div', null, h('h2', null, 'Магазин'), h('p.dim', null, 'Монети дають за ігри, будівництво і щоденний подарунок.')), ...Object.entries(KINDS).map(([k, n]) => h('div', null, h('h3', { style: 'margin-bottom:10px' }, n), h('div.shop', null, SHOP.filter(i => i.k === k && i.p && !i.d).map(item))))); }
 function drawMe() {
@@ -513,7 +518,7 @@ async function guard() {
   modal(h('h2', null, 'Захист бази'), st, h('ol', { style: 'margin:0;padding-left:22px;display:grid;gap:8px' }, h('li', null, 'Натисни «Скопіювати правила».'), h('li', null, 'Відкрий Firebase (той самий Google-акаунт, де створено базу).'), h('li', null, 'Видали весь старий текст у полі правил, встав новий і натисни Publish.'), h('li', null, 'Повернися сюди й натисни «Перевірити».')),
     h('button.go', { async onclick(e) { const b = e.currentTarget; try { await navigator.clipboard.writeText(text); b.textContent = 'Скопійовано ✅'; } catch { modal(h('p', null, 'Скопіюй увесь цей текст:'), h('textarea#rulestx', { rows: 12, readOnly: true, value: text, onfocus() { this.select(); } }), h('button', { onclick: guard }, 'Назад')); } } }, 'Скопіювати правила'),
     h('button', { onclick: () => open('https://console.firebase.google.com/project/tester-snizhky/database/tester-snizhky-default-rtdb/rules', '_blank', 'noopener') }, 'Відкрити Firebase'), h('button', { onclick: check }, 'Перевірити'), h('button', { style: 'background:none', onclick: closeModal }, 'Закрити'));
-  check(); try { text = await (await fetch('rules.json?v=5')).text(); JSON.parse(text); } catch { toast('Не вдалося завантажити правила. Перевір інтернет.'); }
+  check(); try { text = await (await fetch('rules.json?v=6')).text(); JSON.parse(text); } catch { toast('Не вдалося завантажити правила. Перевір інтернет.'); }
 }
 function logout() { if (tab === 'island') island.leave(); island.reset(); social.stop(); daily.stop(); party.leave(); setQuote(null); if (tab === 'world') leaveWorld(); unsub.forEach(f => f()); unsub = []; gOff?.(); store.set('sess', null); room?.presence({ pid: null, w: null }).catch(() => {}); prev.stop(); setTimeout(() => !me && db.unsession(), 600); tour.stop(); dig.reset(); me = null; mine = {}; gid = G = bot = peer = known = null; for (const k in shared) delete shared[k]; aiLog = []; $('app').hidden = true; $('auth').hidden = false; owner = false; back.start(); setMode('log'); }
 
@@ -577,7 +582,7 @@ function startApp() {
   P = { [me]: mine }; online = new Map([[me, { w: null }]]);
   unsub = [
     db.collection('players').onSnapshot(s => { const n = {}; for (const d of s.docs) if (d.data()?.nick) n[d.id] = d.data();
-      if (n[me]) mine = merge(merge(merge({}, n[me]), inflight), pend); n[me] = mine; P = n; if (room) peersIn(room.peers());
+      if (n[me]) { mine = merge(merge(merge({}, n[me]), inflight), pend); mine.nick = realNick; } n[me] = mine; P = n; if (room) peersIn(room.peers());
       const as = Object.keys(P).filter(p => p !== me && rel(p) === 'ask'), fr = friends(); if (asked) { for (const p of as) if (!asked.includes(p)) toast(`${P[p].nick} хоче дружити`, 'Прийняти', () => befriend(p)); for (const p of fr) if (!wasFr.includes(p) && P[p].add?.[me] === 1 && !as.includes(p)) toast(`${P[p].nick} тепер твій друг`); }
       if (!s.metadata.fromCache) { asked = as; wasFr = fr; } redraw('chat', 'friends', 'games', 'shorts', 'me', 'shop'); }, err),
     db.collection('chat').orderBy('t', 'desc').limit(100).onSnapshot(s => { chat = rows(s).reverse(); seen(); redraw('chat'); }, err),
